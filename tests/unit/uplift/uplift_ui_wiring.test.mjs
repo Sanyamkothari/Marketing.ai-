@@ -214,9 +214,9 @@ test("the module paints no entry pill on other screens: the links are run action
   assert.ok(!("entry" in main), "nothing is inserted under a Phase 1 header");
 });
 
-test("a use case's header gets no uplift link: Plan H makes uplift step 4 and the workbench a Settings entry", () => {
+test("a use case's header gets no uplift link: Plan H makes uplift step 4 and the workbench a Configurations entry", () => {
   // UI_AUDIT §8.4 item 8: the related link "Also: target with uplift ›" is gone from every use case;
-  // the workbench stays reachable at #/uplift (the route below) and from Settings → Advanced.
+  // the workbench stays reachable at #/uplift (the route below) and from Configurations → Advanced.
   const winBack = { id: "win-back", name: "Win-back", ai_type: "predictive", status: "available" };
   assert.equal(router.runActionsHtml(winBack, null), "");
   assert.equal(router.runActionsHtml({ id: "assistant", ai_type: "generative" }, null), "");

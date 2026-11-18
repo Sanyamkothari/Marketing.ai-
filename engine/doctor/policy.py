@@ -1,6 +1,6 @@
 """A policy for every proposal kind (Plan O M233, DEC-1803; the design §5.4, §6.2, §6.6, §11).
 
-Data Doctor's PROPOSE tools - a step, a setting, a person's edit, a join, a stack, a build, a split - are each
+Data Quality Manager's PROPOSE tools - a step, a setting, a person's edit, a join, a stack, a build, a split - are each
 decided by a **rule set** in `configs/agentic/policy.yaml` (its `data:` section). The policy is Plan K's, applied to
 data (`engine.agentic.policy`): rules are pure functions of `(DataProposal, DataPolicyContext)` that return a
 Plan K `Decision` or nothing, the context is computed by the server, never taken from what a model wrote, and:
@@ -142,7 +142,7 @@ POLICY_KINDS: Final[Mapping[str, str]] = {
     "find_excel_serial_dates": "data.excel_serial_dates",
 }
 """The policy kind of each tool whose kind is not `data.<tool name>` (M232 named the chat's three; M240's
-`find_excel_serial_dates` is a READ tool whose step is the Data Doctor's own fix of Excel day numbers)."""
+`find_excel_serial_dates` is a READ tool whose step is the Data Quality Manager's own fix of Excel day numbers)."""
 
 
 def policy_kind_for(tool_name: str) -> str:
@@ -440,7 +440,7 @@ def step_kind(subject: DataProposal, ctx: DataPolicyContext, rules: DataRuleSet)
 def step_params(subject: DataProposal, ctx: DataPolicyContext, rules: DataRuleSet) -> Decision | None:
     """Each listed kind names only the parameters the rule set allows, with the values it requires.
 
-    M240: `parse_date`'s `excel_serial` and `date_1904` are the Data Doctor's own fix; the chat's rule set does not
+    M240: `parse_date`'s `excel_serial` and `date_1904` are the Data Quality Manager's own fix; the chat's rule set does not
     allow them. M241: `parse_indian_numbers` proposes `parse_number` with `indian_scale_words: true` only.
     """
     del ctx
@@ -623,7 +623,7 @@ def _level_of(kind: RecipeStepKind) -> AgentLevel:
 
 
 def level(subject: DataProposal, ctx: DataPolicyContext, rules: DataRuleSet) -> Decision | None:
-    """A step only at a level both the rule set and the use case allow (with O3's reshape when Data Doctor is on)."""
+    """A step only at a level both the rule set and the use case allow (with O3's reshape when Data Quality Manager is on)."""
     if not subject.steps:
         return None
     for step in subject.steps:

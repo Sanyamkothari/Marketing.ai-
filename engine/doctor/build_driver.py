@@ -1,6 +1,6 @@
-"""Data Doctor plans the onboarding build and prepares its sources (Plan O M237, DEC-1807; closes DEC-1550).
+"""Data Quality Manager plans the onboarding build and prepares its sources (Plan O M237, DEC-1807; closes DEC-1550).
 
-Data Doctor says how several files fit (DEC-1550). This module turns that into a plan, and reads the plan's
+Data Quality Manager says how several files fit (DEC-1550). This module turns that into a plan, and reads the plan's
 sources from their files:
 
 * `plan_build` is the **`build_dataset` proposal** (PROPOSE, rules): from the diagnosis (each file's role -
@@ -328,7 +328,7 @@ def plan_build(
                     upload_id=upload_id,
                     file_name=item.file_name,
                     code="BUILD_FILE_LEFT_OUT",
-                    summary=f"{item.file_name} is left out: Data Doctor cannot tell what kind of file it is.",
+                    summary=f"{item.file_name} is left out: Data Quality Manager cannot tell what kind of file it is.",
                 )
             )
             continue

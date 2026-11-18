@@ -1,4 +1,4 @@
-"""What a Data Doctor scenario must show: the seven invariants and the expectations of `expect.json`.
+"""What a Data Quality Manager scenario must show: the seven invariants and the expectations of `expect.json`.
 
 Pure functions over the JSON the app serves (`/cases/{id}` and `/cases/{id}/screen`), so each check can be tested on
 its own with a small made-up case. `scripts.doctor_scenarios` plays the person and calls them after every step.

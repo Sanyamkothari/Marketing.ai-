@@ -65,21 +65,21 @@ test("every action of today's Connections page is on the Data page", async () =>
   assert.deepEqual(missing, [], "nothing the Connections page can do is missing from the Data page");
 });
 
-test("the only things the Connections page draws that the Data page leaves to Settings are the two AI service cards", async () => {
+test("the only things the Connections page draws that the Data page leaves to Configurations are the two AI service cards", async () => {
   await show("#/connections");
   const aiLinks = $$("[data-cn-ai] a").map((a) => a.getAttribute("href")).sort();
   assert.deepEqual(aiLinks, ["#/connections/ai/deliverable", "#/connections/ai/product"]);
   await show("#/data");
-  // Plan M M192 (DEC-1622): straight to Settings › AI service, not to Settings (whose row used to open Connections,
+  // Plan M M192 (DEC-1622): straight to Configurations › AI service, not to Configurations (whose row used to open Connections,
   // which the campaigns layout redirects back here: a loop).
   assert.equal($("[data-dt-settings]").getAttribute("href"), "#/settings/ai", "the Data page says where the AI service is");
 });
 
-test("the Data page's note names the place in words and links it: Settings › AI service (M192)", async () => {
+test("the Data page's note names the place in words and links it: Configurations › AI service (M192)", async () => {
   await show("#/data");
   const note = $("[data-dt-settings]").closest("p");
-  assert.equal(note.textContent.replace(/\s+/g, " ").trim(), "Connect an AI service in Settings › AI service.");
-  assert.equal($("[data-dt-settings]").textContent, "Settings › AI service");
+  assert.equal(note.textContent.replace(/\s+/g, " ").trim(), "Connect an AI service in Configurations › AI service.");
+  assert.equal($("[data-dt-settings]").textContent, "Configurations › AI service");
 });
 
 test("the Sources tab says in one line whether the Product AI is connected", async () => {

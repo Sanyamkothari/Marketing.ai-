@@ -1989,5 +1989,5 @@ from engine.run_progress import install_progress_estimate  # noqa: E402
 
 install_progress_estimate(_TrainFlow, _ScoreFlow)
 # ---- END PLAN-M ----
-# ---- PLAN-O (Data Doctor) — append only below this line ----
+# ---- PLAN-O (Data Quality Manager) — append only below this line ----
 # ---- END PLAN-O ----

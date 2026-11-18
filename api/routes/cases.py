@@ -1,4 +1,4 @@
-"""Data Doctor's cases (Plan O M231, DEC-1801): one persistent object per piece of data work.
+"""Data Quality Manager's cases (Plan O M231, DEC-1801): one persistent object per piece of data work.
 
 Mounted by the `_install_cases` hook in `api/main.py`'s PLAN-O block. (The OpenAPI schema also gains the
 additive retention values `case_data`, `case_log`, `forget_upload`, `RetentionItem.upload_id` and
@@ -64,26 +64,26 @@ router: APIRouter = APIRouter(tags=["cases"])
 
 POLICIES: Final[dict[tuple[str, str], RoutePolicy]] = {
     ("POST", "/cases"): RoutePolicy(
-        role=Role.ANALYST, action="cases.create", purpose="open a Data Doctor case", object_type="case"
+        role=Role.ANALYST, action="cases.create", purpose="open a Data Quality Manager case", object_type="case"
     ),
     ("GET", "/cases/{case_id}"): RoutePolicy(
         role=Role.VIEWER,
         action="cases.read",
-        purpose="see a Data Doctor case",
+        purpose="see a Data Quality Manager case",
         object_type="case",
         object_param="case_id",
     ),
     ("POST", "/cases/{case_id}/files"): RoutePolicy(
         role=Role.ANALYST,
         action="cases.add_file",
-        purpose="add a file to a Data Doctor case",
+        purpose="add a file to a Data Quality Manager case",
         object_type="case",
         object_param="case_id",
     ),
     ("GET", "/cases/{case_id}/timeline"): RoutePolicy(
         role=Role.VIEWER,
         action="cases.timeline",
-        purpose="see what happened in a Data Doctor case",
+        purpose="see what happened in a Data Quality Manager case",
         object_type="case",
         object_param="case_id",
     ),
@@ -194,7 +194,7 @@ def _adapted(storage: Storage, client_id: str, case_id: str) -> Case | None:
     response_model=Case,
     status_code=201,
     responses=_ERRORS,
-    summary="Open a Data Doctor case, optionally with files",
+    summary="Open a Data Quality Manager case, optionally with files",
 )
 def create_case(
     body: CreateCaseRequest, request: Request, storage: StorageDep, principal: PrincipalDep
@@ -212,7 +212,7 @@ def create_case(
     "/cases/{case_id}",
     response_model=Case,
     responses=_ERRORS,
-    summary="A Data Doctor case",
+    summary="A Data Quality Manager case",
 )
 def get_case(
     case_id: str,
@@ -230,7 +230,7 @@ def get_case(
     "/cases/{case_id}/files",
     response_model=Case,
     responses=_ERRORS,
-    summary="Add a file to a Data Doctor case, against the version you read",
+    summary="Add a file to a Data Quality Manager case, against the version you read",
 )
 def add_case_file(
     case_id: str,
@@ -269,7 +269,7 @@ def add_case_file(
     "/cases/{case_id}/timeline",
     response_model=CaseTimeline,
     responses=_ERRORS,
-    summary="What happened in a Data Doctor case, oldest first",
+    summary="What happened in a Data Quality Manager case, oldest first",
 )
 def case_timeline(
     case_id: str,

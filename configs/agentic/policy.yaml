@@ -38,7 +38,7 @@ proposals:
   # A pending proposal no Approver decided within this many days expires and cannot be approved.
   expire_after_days: 14
 
-# Plan O M233 (DEC-1803): Data Doctor's rule sets, one per PROPOSE kind (engine/doctor/policy.py; the design
+# Plan O M233 (DEC-1803): Data Quality Manager's rule sets, one per PROPOSE kind (engine/doctor/policy.py; the design
 # §5.4, §6.2, §6.6). Default deny, as above: a kind with no rule set is refused (POLICY_NO_RULES), and a rule set
 # allows a proposal only when every rule that applies allows it. Plan G's own checks stay in the code as a second check. Rule names: data.step_kind,
 # data.step_params, data.spellings, data.protected_columns, data.personal_data, data.level, data.grounded,
@@ -82,7 +82,7 @@ data:
       proposes: setting
       rules: [data.setting]
     # The chat's data fix (M232 `propose_step`; loop._propose_step): the chat's kinds (loop.CHAT_STEP_KINDS; the
-    # Data Doctor's chat adds `remove_rows`, loop.DOCTOR_STEP_KINDS, whose own yes the approval still collects),
+    # Data Quality Manager's chat adds `remove_rows`, loop.DOCTOR_STEP_KINDS, whose own yes the approval still collects),
     # grounded in a look, tried on 1,000 rows, never ticked here (the visit may apply a clean one for the person
     # to undo); Excel day numbers stay the rules' fix (M240).
     data.recipe_step:
@@ -212,7 +212,7 @@ data:
       params:
         unpivot:
           allowed: [id_columns, value_columns, name_pattern, period_column, outcome, year]
-    # A query Data Doctor wrote (rules or AI; engine.agent.sql_step keeps it read-only and sandboxed): never
+    # A query Data Quality Manager wrote (rules or AI; engine.agent.sql_step keeps it read-only and sandboxed): never
     # ticked, tried on the first rows, APPROVE-class when its table has over 2% fewer rows than the file read.
     data.propose_sql_step:
       proposes: plan

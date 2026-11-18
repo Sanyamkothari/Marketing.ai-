@@ -1,6 +1,6 @@
 """Standing answers (Plan O M246, DEC-1816; the design §7.2, decision O12): an answer remembered per client.
 
-Data Doctor asks one clear question, remembers the answer **for this client** and applies it next time, visibly
+Data Quality Manager asks one clear question, remembers the answer **for this client** and applies it next time, visibly
 and revocably ([REQ] 8, 11):
 
 * When a person answers a question of a kind that may stand (:data:`STANDING_CODES`: the detectors of the design

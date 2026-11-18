@@ -1,15 +1,15 @@
-// The two pages Plan H adds (M82): Results (`#/results`) and Settings (`#/settings`).
+// The two pages Plan H adds (M82): Results (`#/results`) and Configurations (`#/settings`).
 //
 // Results is every run, newest first, straight from `GET /runs`: the use case, what the run did
 // (trained a model or scored a file), how it ended, its key outcome and a link to the run itself,
 // where the campaign results, the report, Model health and the Schedule are one click away. When
 // models wait for approval (`GET /approvals`), one calm notice says how many, with one way to them.
 // Plan J M104's Value Proof Packs list is frozen (v1 plan, stage 0): `proofsCardHtml` is kept but Results no longer
-// draws it or links to a pack; the packs stay open by address and are listed under Settings, Advanced.
+// draws it or links to a pack; the packs stay open by address and are listed under Configurations, Advanced.
 // Plan J M105: what needs attention and the value proven to date (`GET /campaigns/summary`) come first, drawn only
 // from the server's answer: a card appears only when the server sent it, and no number is made here.
 //
-// Settings is where everything a new user does not need went: the AI service, Privacy, Schedules,
+// Configurations is where everything a new user does not need went: the AI service, Privacy, Schedules,
 // Admin (only while sign-in is on) and, folded under "Advanced tools", the uplift workbench, the data
 // request kit, building a dataset from raw tables, Model health and the document assistant. Every
 // entry is a link to a screen that already exists, except "Build from raw tables", which lives inside
@@ -37,8 +37,8 @@ import {
   present,
   sortNote,
 } from "../../dom.js";
-import { icon, pageHeader } from "../../components.js"; // Plan M M188 (DEC-1618): the look of Settings
-import { AI_SETTINGS_HREF } from "../../availability.js"; // Plan M M192 (DEC-1622): Settings › AI service
+import { icon, pageHeader } from "../../components.js"; // Plan M M188 (DEC-1618): the look of Configurations
+import { AI_SETTINGS_HREF } from "../../availability.js"; // Plan M M192 (DEC-1622): Configurations › AI service
 import { AI_SERVICE_CSS } from "./ai_service.js";
 import { technicalSwitchHtml } from "../../technical.js"; // Plan M M180 (DEC-1610)
 import { RUNS_SHOWN } from "./api.js";
@@ -320,7 +320,7 @@ export function resultsHtml({
   return `<main class="screen sp" data-module="simple">${head}${approvalsNotice(waiting)}${summaryCardHtml(summary, names)}${body}${beside}</main>`;
 }
 
-// --- Settings ------------------------------------------------------------------------------------
+// --- Configurations ------------------------------------------------------------------------------------
 
 /**
  * One entry of a settings group, drawn as a row (M188): the label is the link and the whole row is its target, one short
@@ -338,14 +338,14 @@ const group = (title, entries, attrs = "") =>
     : "";
 
 /**
- * The Settings page. `can(method, path)` says what this person may open; `status` is the sign-in
+ * The Configurations page. `can(method, path)` says what this person may open; `status` is the sign-in
  * state ("off", "signed-in", ...); `version` the engine version, or null. `v1` (the campaigns layout) keeps only what
  * a marketer needs up top (AI service, Privacy); Schedules, Costs and the other tools fold into "More tools", which
  * no longer repeats the sidebar's Overview and Data.
  */
 export function settingsHtml({ can = () => true, status = null, version = null, v1 = false } = {}) {
-  // Settings is a top-level place: no breadcrumb (visual direction 3).
-  const head = pageHeader({ title: "Settings", subtitle: "Things you set up once. Your everyday work is in the main menu." });
+  // Configurations is a top-level place: no breadcrumb (visual direction 3).
+  const head = pageHeader({ title: "Configurations", subtitle: "Things you set up once. Your everyday work is in the main menu." });
   const schedules = can("GET", "/schedules")
     ? entry({ label: "Schedules", href: "#/monitoring/schedules", text: "Refresh contact lists every week or month without anyone starting them." })
     : "";
@@ -354,7 +354,7 @@ export function settingsHtml({ can = () => true, status = null, version = null, 
     ? entry({ label: "Costs", href: "#/cost", text: "What building and refreshing contact lists has cost each month, and the exchange rate that rupee amounts use." })
     : "";
   const main = [
-    // Plan M M192 (DEC-1622): its own page, Settings › AI service, for anyone who may read the AI service; that page
+    // Plan M M192 (DEC-1622): its own page, Configurations › AI service, for anyone who may read the AI service; that page
     // says who may connect one. It used to open Connections, which the campaigns layout sends to the Data page.
     can("GET", "/ai-service")
       ? entry({
@@ -399,7 +399,7 @@ export function settingsHtml({ can = () => true, status = null, version = null, 
       : "",
     // Plan M M173: a second way in to three screens that had one each (Home, Results, a run's links).
     can("POST", "/doctor/diagnosis")
-      ? entry({ label: "Data Doctor", href: "#/doctor", text: "Drop your files and see what each one is, what it can power and what to fix first." })
+      ? entry({ label: "Data Quality Manager", href: "#/doctor", text: "Drop your files and see what each one is, what it can power and what to fix first." })
       : "",
     can("POST", "/campaigns/audit")
       ? entry({ label: "Check a past campaign", href: "#/audit", text: "A campaign another tool ran: upload who was contacted and what happened, and see what it changed." })
@@ -430,12 +430,12 @@ export function settingsHtml({ can = () => true, status = null, version = null, 
     entry({
       label: "Document assistant",
       href: "#/uc/ai-onboarding-assistant",
-      // Plan M M192 (DEC-1622): the AI service's plain name, as Settings › AI service calls it.
+      // Plan M M192 (DEC-1622): the AI service's plain name, as Configurations › AI service calls it.
       text: "Answers questions from your own documents. Needs the AI that writes for your customers.",
     }),
   ].filter(Boolean);
   const about = [
-    `<p>Marketing AI${version ? `, version <span class="mono">${esc(version)}</span>` : ""}.</p>`,
+    `<p>Campaign Manager.ai${version ? `, version <span class="mono">${esc(version)}</span>` : ""}.</p>`,
     status === "off" ? `<p data-signin-off>Sign-in is off: this is a single-user tool, and whoever opens it can do everything.</p>` : "",
   ].join("");
   return `<main class="screen sp st" data-module="simple">${head}<div class="sp-stack">
@@ -489,7 +489,7 @@ const CSS = `
 .sp .sp-note{margin:0;padding:12px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .sp .notice-card{margin-bottom:16px}
 .sp .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-/* Settings and Help (M188): grouped cards of rows, a proper toggle, a quiet advanced list, the glossary and the dated news */
+/* Configurations and Help (M188): grouped cards of rows, a proper toggle, a quiet advanced list, the glossary and the dated news */
 .st .st-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s4);row-gap:2px;align-items:center;min-height:64px;padding:var(--s3) 20px;transition:background-color var(--dur) var(--ease)}
 .st .st-row .st-label{grid-column:1;font-size:var(--fs-body);line-height:var(--lh-body);font-weight:600;color:var(--brand-blue)}
 .st .st-row .st-desc{grid-column:1;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
@@ -552,6 +552,6 @@ export function injectStyles(doc = document) {
   if (!doc || !doc.head || doc.getElementById("sp-styles")) return;
   const style = doc.createElement("style");
   style.id = "sp-styles";
-  style.textContent = CSS + AI_SERVICE_CSS; // Plan M M192: Settings › AI service's cards
+  style.textContent = CSS + AI_SERVICE_CSS; // Plan M M192: Configurations › AI service's cards
   doc.head.appendChild(style);
 }

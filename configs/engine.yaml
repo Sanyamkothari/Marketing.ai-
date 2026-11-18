@@ -221,7 +221,7 @@ defaults:
       embedding_model_id: ""            # str; used by the index build and by every question
       temperature: 0.20                 # float 0..1; low, because every flow wants the same answer twice
       max_output_tokens: 800            # int 1..8192
-      data_agent_max_output_tokens: 16384  # int 1..32768; the answer allowance of one Product AI call (a Guided setup or Data Doctor step, the explain narrator, the campaign planner), which may reason before it replies. A ceiling, not a charge: only the tokens the model writes are paid for, thinking included
+      data_agent_max_output_tokens: 16384  # int 1..32768; the answer allowance of one Product AI call (a Guided setup or Data Quality Manager step, the explain narrator, the campaign planner), which may reason before it replies. A ceiling, not a charge: only the tokens the model writes are paid for, thinking included
       reasoning_effort: null            # low | medium | high | null; how long a reasoning model thinks before it writes (null: not sent). Lower it when answers come back empty because thinking used the allowance
       timeout_s: 180                    # int 1..600; a thinking model takes minutes to answer, and the larger allowance above needs the longer wait
       max_retries: 2                    # int 0..5; transport retries, not regenerations
@@ -378,8 +378,8 @@ defaults:
     ai_data_access: masked_data         # enum masked_data | summaries_only; what the chat model sees of cells: masked values, or only their shape (`Aaaaa 9999`)
     always_hide_columns: []             # list[str]; columns (case-insensitive) whose values the chat model never sees, whatever the profile says
 
-  # ---- PLAN-O (Data Doctor) — append only below this line ----
-  data_doctor:                          # Plan O (DEC-1800). The one Data Doctor agent; not overridable per run
+  # ---- PLAN-O (Data Quality Manager) — append only below this line ----
+  data_doctor:                          # Plan O (DEC-1800). The one Data Quality Manager agent; not overridable per run
     ai_limits:                          # the most the Doctor's AI may use on one case; when used up the Doctor carries on with its rules alone
       max_tokens_per_case: 2000000      # int >= 1; tokens read plus written
       max_calls_per_case: 200           # int >= 1; calls to the AI service

@@ -1,4 +1,4 @@
-"""P1, the Data Doctor: the public API for "is this file fit to run marketing on?".
+"""P1, the Data Quality Manager: the public API for "is this file fit to run marketing on?".
 
 Two endpoints, both stateless (the file is read, answered on and forgotten):
 

@@ -324,7 +324,7 @@ test("Ready, with notes always shows a plain note", async () => {
   assert.equal(s.view.verdict.reasons.length, 0, "this check's warnings have no sentence of their own to show");
   assert.equal($$("[data-dds-reasons] li").length, 0);
   assert.equal($("[data-dds-note]").textContent, s.view.verdict.note, "the plain note stands in for them");
-  assert.equal(s.view.verdict.note, "Data Doctor found a few small things to know about this data. None of them stops this goal.");
+  assert.equal(s.view.verdict.note, "Data Quality Manager found a few small things to know about this data. None of them stops this goal.");
 });
 
 // --- answers: change one, and what is remembered -------------------------------------------------------------
@@ -371,7 +371,7 @@ test("an answer remembered for next time says so where it was given, with its da
 
 // --- doubts and requests -------------------------------------------------------------------------------------
 
-test("a doubt says why, what Data Doctor would do, and what changes if not", async () => {
+test("a doubt says why, what Data Quality Manager would do, and what changes if not", async () => {
   const s = await show("question");
   const d = s.case.doubts[0];
   const card = $(`[data-dds-doubt="${d.doubt_id}"]`);
@@ -541,7 +541,7 @@ test("with no file yet: one sentence and Choose your files", async () => {
 
 // --- the chat --------------------------------------------------------------------------------------------------
 
-test("with no AI service the chat links to Settings › AI service, not Connections, and the rest works", async () => {
+test("with no AI service the chat links to Configurations › AI service, not Connections, and the rest works", async () => {
   await show("question");
   const chat = $("[data-dds-chat]");
   const link = chat.querySelector("[data-ai-settings-link]");

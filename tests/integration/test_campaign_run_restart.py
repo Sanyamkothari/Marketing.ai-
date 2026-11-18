@@ -49,7 +49,7 @@ def test_a_stopped_run_goes_through_the_same_checks_as_a_new_one(
 def test_the_runs_of_one_case_are_listed_by_case_id(
     app_and_store: tuple[TestClient, CampaignRunStore],
 ) -> None:
-    """The Data Doctor screen asks which run an approved case started, so it can say it is going."""
+    """The Data Quality Manager screen asks which run an approved case started, so it can say it is going."""
     client, store = app_and_store
     mine = store.create(use_case_id=USE_CASE, upload_id="u_gone", case_id="case_mine")
     store.create(use_case_id=USE_CASE, upload_id="u_gone", case_id="case_other")

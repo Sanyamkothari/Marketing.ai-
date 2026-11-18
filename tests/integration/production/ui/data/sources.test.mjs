@@ -14,7 +14,7 @@ const world = {
   uploads: fixture("uploads").uploads,
   uploadsStatus: 200,
   connectionsStatus: 200,
-  cases: [], // the Data Doctor checks (GET /data-doctor/cases)
+  cases: [], // the Data Quality Manager checks (GET /data-doctor/cases)
   total: null, // the `total` the fake API answers with; null means "every upload", like the real route
   gate: null, // a promise the connection test waits for, to answer after the person has left
 };
@@ -182,7 +182,7 @@ test("a name that carries markup is shown as text", async () => {
   }
 });
 
-test("files that belong to a Data Doctor check are listed once, under the check, with a link to it", async () => {
+test("files that belong to a Data Quality Manager check are listed once, under the check, with a link to it", async () => {
   const [a, b] = world.uploads;
   await session.loadMe();
   world.cases = [
@@ -223,7 +223,7 @@ test("prepared copies sit under the check that holds their source; unrelated fil
   await session.loadMe();
 });
 
-test("older Data Doctor checks are folded: the newest 3 show, the rest open on one button", async () => {
+test("older Data Quality Manager checks are folded: the newest 3 show, the rest open on one button", async () => {
   const [a] = world.uploads;
   await session.loadMe();
   world.cases = Array.from({ length: 5 }, (_, i) => ({
@@ -307,10 +307,10 @@ test("the other kinds of source open from the connect card; each links to the ex
   assert.equal(links.ai_service, undefined, "the AI service is not a data source");
 });
 
-test("the tabs link to Sources and Data Doctor", async () => {
+test("the tabs link to Sources and Data Quality Manager", async () => {
   await show("#/data");
   const tabs = $$("[data-dt-tab]");
-  assert.deepEqual(tabs.map(text), ["Sources", "Data Doctor"]);
+  assert.deepEqual(tabs.map(text), ["Sources", "Data Quality Manager"]);
   assert.deepEqual(tabs.map((t) => t.getAttribute("href")), ["#/data", "#/data/check"]);
   assert.equal($("[data-dt-tab][aria-current='page']").dataset.dtTab, "sources");
   await show("#/data/sources");
@@ -385,11 +385,11 @@ test("a connection test that answers after the person has left does not paint ov
   row(ids.pg).querySelector("[data-dt-test]").click();
   await until(() => sent.tests.length === 1, 2000, "the test call");
   w.history.replaceState(null, "", "/ui/#/doctor");
-  app.innerHTML = '<main class="screen"><h1 class="h1">Data Doctor</h1></main>'; // what the router drew for #/doctor
+  app.innerHTML = '<main class="screen"><h1 class="h1">Data Quality Manager</h1></main>'; // what the router drew for #/doctor
   release();
   world.gate = null;
   await settle(10);
-  assert.equal(text($("h1")), "Data Doctor", "Doctor is still on the screen");
+  assert.equal(text($("h1")), "Data Quality Manager", "Doctor is still on the screen");
   assert.equal($("main.dt"), null, "the Data page did not come back");
 });
 

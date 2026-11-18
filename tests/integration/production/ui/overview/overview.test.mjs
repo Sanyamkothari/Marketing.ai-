@@ -152,7 +152,7 @@ test("the demo: one H1, one sentence, the one primary button in the header, then
   // DEC-1605: the button sits in the page header, before the sections (the plan lists it fourth), as on every page.
   const first = $('[data-module="overview"] section');
   assert.ok(primary[0].compareDocumentPosition(first) & 4, "the button is in the header, above attention, value and live");
-  assert.equal(document.title, "Overview · Marketing AI");
+  assert.equal(document.title, "Overview · Campaign Manager.ai");
 });
 
 test("the demo: the server's card, with exactly one action that opens its campaign", async () => {

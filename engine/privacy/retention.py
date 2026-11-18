@@ -7,7 +7,7 @@ the real run deletes (`tests/unit/production/test_retention.py` proves the two e
 
 **What goes.** Uploads (the file and everything in its directory), onboarding raw sources (the file
 and its profile, plus the source's row in the client store when one is passed), built datasets (the
-whole directory), Data Doctor's memory of a shape's treatment (Plan L M159: with the upload holding its
+whole directory), Data Quality Manager's memory of a shape's treatment (Plan L M159: with the upload holding its
 recipe, or once it outlives the setting), and the **row-level** artefacts of finished runs - the files listed under
 `retention.row_level_run_artefacts` in `configs/privacy.yaml` (scores, row explanations, copy
 messages). **What stays.** Models, `run.json`, `status.json`, manifests and every aggregate report:
@@ -246,7 +246,7 @@ def plan_retention(
                 for key in _under(keys, f"uploads/{upload_id}/")
             )
 
-    # -- Data Doctor's memory (Plan L M159, DEC-1595) -----------------------------------------
+    # -- Data Quality Manager's memory (Plan L M159, DEC-1595) -----------------------------------------
     # An entry names a recipe kept in a prepared upload: it goes with that upload (deleted in this plan
     # or already gone), and in any case once it outlives its use case's setting, dated by its own
     # `remembered_at`. It holds column names and ids only, so nothing else is kept for it.
@@ -274,7 +274,7 @@ def plan_retention(
                 )
             )
 
-    # -- Data Doctor's cases (Plan O M231, DEC-1801) ------------------------------------------
+    # -- Data Quality Manager's cases (Plan O M231, DEC-1801) ------------------------------------------
     # The processing log (the case, its timeline, prescriptions) is kept `processing_log_days` after the
     # case's last change, then the whole case goes. Before that, what the case holds about an upload goes
     # with the upload: its evidence files are deleted and the case forgets it (file entry, items, questions).

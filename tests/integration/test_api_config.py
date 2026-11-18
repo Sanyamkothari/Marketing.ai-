@@ -520,7 +520,7 @@ def test_openapi_builds_and_documents_every_route(client: TestClient) -> None:
         "/runs/{run_id}/drift-events/{annotation_id}",
         # Plan J M107: a source and a consent table read from a saved connection (DEC-1317)
         "/clients/{client_id}/sources/from-connection",
-        # Plan L M151: Data Doctor, the place - what the files are and can power, and the hand-off (DEC-1512)
+        # Plan L M151: Data Quality Manager, the place - what the files are and can power, and the hand-off (DEC-1512)
         "/doctor/diagnosis",
         "/doctor/handoff",
         # Plan L M157: the outcome from events, agreed as a sentence (DEC-1573)
@@ -532,7 +532,7 @@ def test_openapi_builds_and_documents_every_route(client: TestClient) -> None:
         "/privacy/consent/imports/from-connection",
         # Plan M M175: the Overview page's four parts in one call, Viewer, from existing sources only (DEC-1605)
         "/overview",
-        # Plan O (Data Doctor): the case and its visit (M231, M235), next month's recheck, the protocol's routes
+        # Plan O (Data Quality Manager): the case and its visit (M231, M235), next month's recheck, the protocol's routes
         # outside a case (M246) and what the screen reads (M247) - always mounted since the `data_doctor.unified`
         # switch was removed - and the lessons the Doctor proposes for review
         "/cases",

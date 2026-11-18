@@ -870,7 +870,7 @@ def replay_recipe(
     date differences, and the leak check is the caller's (training `full`, scoring `narrow`) where a plan is
     always checked `full`.
 
-    A recipe approved under the guards (Data Doctor: `recipe.acknowledged_stops` is not None) replays under them:
+    A recipe approved under the guards (Data Quality Manager: `recipe.acknowledged_stops` is not None) replays under them:
     every step is counted by :func:`engine.doctor.guards.run_guarded`, and a *stop* raises `RECIPE_GUARD_STOP` instead
     of preparing the rows, unless a person said yes to that kind of stop at approval. Next month's file and the
     scoring file never go on silently when the same steps now lose or double customers. A recipe approved without
@@ -903,7 +903,7 @@ def replay_recipe(
         raise RecipeError(
             "RECIPE_GUARD_STOP",
             " ".join(f.message for f in stops[:3])
-            + " The rows were not prepared. Open the Data Doctor check to look at it, or change the plan.",
+            + " The rows were not prepared. Open the Data Quality Manager check to look at it, or change the plan.",
             order=stops[0].order,
         )
     if unchecked:

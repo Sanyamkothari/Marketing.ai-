@@ -2,7 +2,7 @@
 // inside the Review page by `ui/pages.js` (`renderPage` with `embedded`), not copied. Data and Model are the training
 // run's pages; Output has both parts of the campaign on one tab, the training run's (how well the top of the list is
 // picked out, tenth by tenth) and the scoring run's (who to contact, who not, and why). The Data tab adds one card,
-// "What the Data Doctor changed", for a run whose file came through a Data Doctor case.
+// "What the Data Quality Manager changed", for a run whose file came through a Data Quality Manager case.
 //
 // This file is pure: the tab bar and the parts that need no request (the Output tab's tenths table and its contact
 // part). `results_mount.js` fills the rest from the training and scoring runs' own artefacts, once, and keeps the answer,

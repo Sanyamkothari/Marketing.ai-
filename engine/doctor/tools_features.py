@@ -963,7 +963,7 @@ def register_feature_tools(registry: DataToolRegistry) -> tuple[str, ...]:
             route_policy=RoutePolicy(
                 role=Role.ANALYST,
                 action="doctor.propose_features",
-                purpose="ask Data Doctor for a suggestion",
+                purpose="ask Data Quality Manager for a suggestion",
             ),
             exposure=Exposure.SESSION_ONLY,
             run=_propose_features,

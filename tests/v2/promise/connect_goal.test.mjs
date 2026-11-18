@@ -1,5 +1,5 @@
 // Node checks for the Connect and Goal screens against the promises they carry (docs/v2/PROMISE_MAP.md rows
-// 6-14): what is connected, what the Data Doctor fixed and asks, how messages go out, sending health in words,
+// 6-14): what is connected, what the Data Quality Manager fixed and asks, how messages go out, sending health in words,
 // the goal's words read back as a budget and an end date, and opportunities sized in customers. Every number
 // checked here is one the sample files or the fake server sent. Run by tests/v2/promise/test_connect_goal.py,
 // or directly: `node tests/v2/promise/connect_goal.test.mjs`.
@@ -218,7 +218,7 @@ test("Connect (sample data): says where and what to upload, and shows what is co
   assert.match(tipOf("orders"), /^One row per order, with the order id, the customer id, the date, the amount and what they bought\.$/);
   assert.match(tipOf("Read-only access"), /never writes to your database/);
   const hrefs = root.querySelectorAll("a").map((a) => a.getAttribute("href"));
-  assert.ok(hrefs.includes("/") && hrefs.includes("/#/connections"), "links to the Data Doctor and to database connections");
+  assert.ok(hrefs.includes("/") && hrefs.includes("/#/connections"), "links to the Data Quality Manager and to database connections");
   const totals = byClass(root, "cn-total").map((n) => n.textContent);
   assert.deepEqual(totals, [`Customers${C.int(data.customers)}`, `Orders${C.int(data.orders)}`, `Products in those orders${C.int(data.products)}`]);
   assert.ok(text.includes("Uploaded file (csv)"));
@@ -227,7 +227,7 @@ test("Connect (sample data): says where and what to upload, and shows what is co
   assert.match(byClass(root, "cn-from")[0].textContent, /^From Uploaded file \(csv\) · latest data /);
 });
 
-test("Connect (sample data): what the Data Doctor fixed, and what it is waiting for you to answer", async () => {
+test("Connect (sample data): what the Data Quality Manager fixed, and what it is waiting for you to answer", async () => {
   const { ctx } = makeCtx(mockApi());
   const root = C.el("div");
   await connect.render(root, ctx);
@@ -246,7 +246,7 @@ test("Connect (sample data): what the Data Doctor fixed, and what it is waiting 
     assert.ok(text.includes(q.text), q.text);
     assert.ok(text.includes(`Would change ${C.int(q.rows_affected)} rows.`));
   }
-  assert.equal(byText(root, "a", "Answer in the Data Doctor").length, 1);
+  assert.equal(byText(root, "a", "Answer in the Data Quality Manager").length, 1);
 });
 
 test("Connect (sample data): how messages go out, and sending health explained line by line", async () => {
@@ -280,13 +280,13 @@ test("Connect on an API without the new routes: says what is not available, neve
   const text = root.textContent;
   assert.ok(text.includes("Data status is not available here"));
   assert.ok(text.includes("Channel status is not available here"));
-  assert.ok(!text.includes("What the Data Doctor fixed") && !text.includes("Waiting for your answer"));
+  assert.ok(!text.includes("What the Data Quality Manager fixed") && !text.includes("Waiting for your answer"));
   assert.ok(text.includes("Messages per customer per week0.28"), "rounded to 2 places");
   assert.ok(!text.includes("0.2817"));
   assert.ok(!text.includes("Safety stop"), "no limits without a goal and a limits route");
 });
 
-test("Connect when the Data Doctor's report is not linked, on a simulated shop", async () => {
+test("Connect when the Data Quality Manager's report is not linked, on a simulated shop", async () => {
   const report = {
     as_of: "2026-10-20T00:00:00Z",
     customers: 400,

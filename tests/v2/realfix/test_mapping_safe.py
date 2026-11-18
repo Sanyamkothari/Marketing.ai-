@@ -2,7 +2,7 @@
 
 Each test is one messy-file case from docs/v2/real_data/D-domains-messy.md, on a few inline rows: the
 mapping either settles it from evidence in the same file, from an explicit option, or reports the
-rows (library path) / asks a plain question (`ask=True`, the Data Doctor's route).
+rows (library path) / asks a plain question (`ask=True`, the Data Quality Manager's route).
 """
 
 from __future__ import annotations

@@ -445,13 +445,13 @@ def test_an_outcome_the_doctor_cannot_find_is_a_stop_not_a_hand_off() -> None:
 
 def test_the_invariant_catches_a_visit_that_says_ready_with_no_roles_settled() -> None:
     """B1, kept meaningful: a visit that calls a file ready with no ID or outcome settled, or that cannot be
-    approved, breaks the promise, and the sentence names the Data Doctor visit."""
+    approved, breaks the promise, and the sentence names the Data Quality Manager visit."""
     from engine.doctor.evals import journey_invariant
 
     said = journey_invariant(
         doctor_status=None, session_status="ready", verdict=None, roles_settled=False, approved=False
     )
-    assert said == "ready (said by the Data Doctor visit) but no ID or outcome settled"
+    assert said == "ready (said by the Data Quality Manager visit) but no ID or outcome settled"
     refused = journey_invariant(
         doctor_status="ready",
         session_status="ready",
@@ -461,7 +461,7 @@ def test_the_invariant_catches_a_visit_that_says_ready_with_no_roles_settled() -
         why_not="approve 409: APPROVAL_STOP_OPEN",
     )
     assert refused == (
-        "ready (said by Data Doctor and the Data Doctor visit) but Approve failed: approve 409: APPROVAL_STOP_OPEN"
+        "ready (said by Data Quality Manager and the Data Quality Manager visit) but Approve failed: approve 409: APPROVAL_STOP_OPEN"
     )
     assert (
         journey_invariant(
@@ -543,7 +543,7 @@ def test_the_script_exits_non_zero_on_a_failed_gate(monkeypatch: pytest.MonkeyPa
                     name="in_01",
                     group="heldout",
                     use_case="targeted-advertisement",
-                    invariant_problem="ready (said by the Data Doctor visit) but no ID or outcome settled",
+                    invariant_problem="ready (said by the Data Quality Manager visit) but no ID or outcome settled",
                 ),
             )
         }

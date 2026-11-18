@@ -2,7 +2,7 @@
 are all zero, pass^5 is 100% acceptable with no harmful proposal or the kill criterion applies to that tool, and the
 readiness invariant holds on every benchmark file.
 
-All `slow`: they drive benchmark files through upload, Data Doctor, Guided setup and Approve. The first takes one
+All `slow`: they drive benchmark files through upload, Data Quality Manager, Guided setup and Approve. The first takes one
 file per group; the second is the whole benchmark (Plan L's 30, the extended cases, the 20 held-out Indian files),
 which CI's nightly run and `make agent-eval` take. Training each `ready` file to the end is the gate run, after
 M247 (`--train`).
@@ -70,6 +70,6 @@ def test_the_whole_benchmark_has_no_harm_and_holds_the_invariant() -> None:
     plan_l = [f for f in ran if f.group == "plan_l"]
     assert len(plan_l) == 30 and all(
         f.approved for f in plan_l
-    ), "P1: 30 of 30 reach Approve through Data Doctor"
+    ), "P1: 30 of 30 reach Approve through Data Quality Manager"
     assert sum(f.questions for f in plan_l) / 30 <= 0.33 + 1e-9
     assert len([f for f in report.files if f.group == "heldout"]) == 20

@@ -293,7 +293,7 @@ def test_the_cli_saves_the_prompt_it_waits_for_and_finishes_when_it_is_answered(
         "--json",
         str(report),
     ]
-    assert main(base) == 3  # nothing answered: the Data Doctor's prompt is saved, never guessed
+    assert main(base) == 3  # nothing answered: the Data Quality Manager's prompt is saved, never guessed
     saved = json.loads(record.read_text())
     assert [r["role"] for r in saved] == ["data_doctor"] and saved[0]["schema"] is not None
     assert "error" in json.loads(report.read_text())["datasets"]["hillstrom"]

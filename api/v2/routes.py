@@ -341,7 +341,7 @@ def get_health_limits(services: ServicesDep, goal_id: str | None = None) -> Heal
 
 @router.get("/data/status")
 def get_data_status(services: ServicesDep) -> DataStatus:
-    """What customer data is connected, by source, and the Data Doctor's fixes and questions."""
+    """What customer data is connected, by source, and the Data Quality Manager's fixes and questions."""
     return services.data_status()
 
 

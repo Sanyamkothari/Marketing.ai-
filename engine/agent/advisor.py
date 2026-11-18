@@ -176,7 +176,7 @@ class Advice:
 def _call_tool(
     ctx: AgentContext, tool: str, args: Mapping[str, Any] | None, *, evidence_id: str
 ) -> ToolResult:
-    """One look tool for the rules, called through Data Doctor's registry (`session_call`; Plan O M232), which
+    """One look tool for the rules, called through Data Quality Manager's registry (`session_call`; Plan O M232), which
     returns the same result as Plan G's `call_tool` byte for byte."""
     from engine.doctor import registry as doctor_registry
 

@@ -1,4 +1,4 @@
-"""The one author of the Data Doctor's plan.
+"""The one author of the Data Quality Manager's plan.
 
 Two authors write the plan, and they write it the same way:
 

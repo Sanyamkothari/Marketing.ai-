@@ -99,7 +99,7 @@ test("the table says what Plan M §3 says (spec M174)", () => {
     "#/overview": "overview",
     "#/data/doctor": "data",
     "#/data/check": "data",
-    // Data Doctor keeps its page: M179's Data page has Sources and 'Check my data', which links to it
+    // Data Quality Manager keeps its page: M179's Data page has Sources and 'Check my data', which links to it
     "#/doctor": "data",
     "#/doctor/x": "data",
     "#/reports/check": "reports",
@@ -164,9 +164,9 @@ test("in the campaigns layout an old address goes to its new home, once that pag
     assert.equal(w.location.hash, to, `${from} -> ${to}`);
     assert.equal(w.history.length, before + 1, `${from}: the redirect replaced the entry (Back skips the old address)`);
   }
-  // `#/doctor` is Data Doctor's old address: it forwards to the one Data Doctor screen (Plan O M247, DEC-1817)
+  // `#/doctor` is Data Quality Manager's old address: it forwards to the one Data Quality Manager screen (Plan O M247, DEC-1817)
   await visit(state, "#/doctor");
-  assert.equal(w.location.hash, "#/data/check", "#/doctor forwards to the Data Doctor screen");
+  assert.equal(w.location.hash, "#/data/check", "#/doctor forwards to the Data Quality Manager screen");
   // kept addresses stay where they are
   for (const hash of ["#/connections/new/postgres", "#/approvals", "#/pilot/kit", "#/uc/hillstrom-email", "#/monitoring/alerts", "#/settings"]) {
     await visit(state, hash);

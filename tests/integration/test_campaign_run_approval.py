@@ -1,4 +1,4 @@
-"""A campaign run starts only from a Data Doctor case its person approved, as it stands."""
+"""A campaign run starts only from a Data Quality Manager case its person approved, as it stands."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The Data Doctor reads a file's ID by its name first, even with some blanks (the Data Doctor review, Phase A)."""
+"""The Data Quality Manager reads a file's ID by its name first, even with some blanks (the Data Quality Manager review, Phase A)."""
 
 from __future__ import annotations
 

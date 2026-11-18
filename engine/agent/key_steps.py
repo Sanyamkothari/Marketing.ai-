@@ -64,7 +64,7 @@ MAX_PREFIX_CHARS: Final[int] = 20
 
 KEY_JOIN_OK: Final[float] = 0.8
 """The share of one side's IDs that must meet the other's for a rule to be proposed: onboarding's own
-`JOIN_COVERAGE_OK`, so Data Doctor and `KEY_FORMAT_MISMATCH` use one bar."""
+`JOIN_COVERAGE_OK`, so Data Quality Manager and `KEY_FORMAT_MISMATCH` use one bar."""
 
 KEY_PREFIX_SHARE: Final[float] = 0.9
 """Share of one side's IDs that must start with the same letters for them to be read as a prefix (DEC-1551)."""

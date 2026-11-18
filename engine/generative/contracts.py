@@ -153,9 +153,9 @@ class GenerativePurpose(StrEnum):
     # enumerated choices; AGENT_NARRATIVE writes the structured, claim-checked narrative of a draft.
     AGENT_PLANNER = "agent_planner"
     AGENT_NARRATIVE = "agent_narrative"
-    # Plan O M236 (DEC-1806): Data Doctor's `explain` - a claim-checked explanation of data evidence.
+    # Plan O M236 (DEC-1806): Data Quality Manager's `explain` - a claim-checked explanation of data evidence.
     DATA_EXPLAIN = "data_explain"
-    # The Data Doctor: one turn for every event (a message, an answer, a new file, a goal): it looks at every table,
+    # The Data Quality Manager: one turn for every event (a message, an answer, a new file, a goal): it looks at every table,
     # proposes steps and queries, asks at most a few questions and replies.
     DOCTOR = "data_doctor"
 

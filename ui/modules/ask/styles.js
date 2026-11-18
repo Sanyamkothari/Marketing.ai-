@@ -1,4 +1,4 @@
-// "Ask your data" stylesheet (also used by the Data Doctor chat for "What the AI looked at"), injected once
+// "Ask your data" stylesheet (also used by the Data Quality Manager chat for "What the AI looked at"), injected once
 // rather than added to `ui/index.html`.
 //
 // Tokens only (docs/ui/FOUNDATION.md): every colour is a custom property `index.html` defines. Classes keep the

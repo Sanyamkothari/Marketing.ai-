@@ -54,7 +54,7 @@ const world = { me: STATES[0].me(), approvals: null };
 const { w, state } = installShellPage({ hash: "#/__start", world });
 // The page's <title> and icon, as ui/index.html has them (the harness page has neither).
 const title = document.createElement("title");
-title.textContent = "Marketing AI · Minfy";
+title.textContent = "Campaign Manager.ai · Minfy";
 document.head.appendChild(title);
 const icon = document.createElement("link");
 icon.setAttribute("rel", "icon");

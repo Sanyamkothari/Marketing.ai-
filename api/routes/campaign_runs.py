@@ -134,7 +134,7 @@ class CampaignRunRequest(StrictBase):
     dataset_id: str | None = None
     client_id: str | None = None
     case_id: str | None = Field(
-        default=None, pattern=CASE_ID_PATTERN, description="The Data Doctor case the prepared file came from."
+        default=None, pattern=CASE_ID_PATTERN, description="The Data Quality Manager case the prepared file came from."
     )
     primary_key: PrimaryKey | None = None
     target: str | None = None
@@ -202,7 +202,7 @@ def _started(result: object) -> str:
     detail = body.get("detail", {})
     raise StepError(
         str(detail.get("code", "VALIDATION_FAILED")),
-        f"{detail.get('message', 'The data did not pass the checks.')} Open the Data Doctor and check it again.",
+        f"{detail.get('message', 'The data did not pass the checks.')} Open the Data Quality Manager and check it again.",
     )
 
 
@@ -381,7 +381,7 @@ def _actions(app: FastAPI) -> StepActions:
 # Routes
 # ---------------------------------------------------------------------------
 def _require_approved_case(storage: StorageDep, body: CampaignRunRequest) -> None:
-    """Nothing is published to training from a Data Doctor case its person has not approved as it stands."""
+    """Nothing is published to training from a Data Quality Manager case its person has not approved as it stands."""
     if body.case_id is None or not body.case_id.startswith("case_"):  # guided_/doctor_ are read-only adapters
         return
     try:
@@ -392,7 +392,7 @@ def _require_approved_case(storage: StorageDep, body: CampaignRunRequest) -> Non
         raise http_error(
             409,
             "CASE_NOT_APPROVED",
-            "This Data Doctor check has not been approved as it stands. Approve it first, then start the campaign.",
+            "This Data Quality Manager check has not been approved as it stands. Approve it first, then start the campaign.",
         )
 
 
@@ -529,7 +529,7 @@ def list_campaign_runs(
         str | None, Query(description="Keep only the run that made this contact list.")
     ] = None,
     case_id: Annotated[
-        str | None, Query(description="Keep only the runs started from this Data Doctor case.")
+        str | None, Query(description="Keep only the runs started from this Data Quality Manager case.")
     ] = None,
 ) -> CampaignRunListResponse:
     runner = get_runner(request.app)

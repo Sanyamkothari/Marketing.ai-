@@ -37,6 +37,8 @@ use_case_purposes:                      # use-case id -> purpose; a use case lis
   card-default-propensity: account_servicing
   hillstrom-email: marketing_communication       # Plan J M110: the public e-mail test (library/hillstrom-email)
   customer-spend: account_servicing              # account care and loyalty offers by predicted spend
+  next-best-channel: marketing_communication
+  next-best-time: marketing_communication
   # Every use case with actions.contacts_customers true MUST be listed (CONSENT_PURPOSE_MISSING at load).
 
 retention:
@@ -86,7 +88,7 @@ erasure:
   tombstone: "[erased]"                 # what a tombstoned identifier or masked cell becomes
   consent_history: keep                 # keep | delete: the hashed consent ledger rows of an erased principal
 
-# Plan O M231 (DEC-1801): days a Data Doctor case's processing log is kept after its last change - the case
+# Plan O M231 (DEC-1801): days a Data Quality Manager case's processing log is kept after its last change - the case
 # without row data, its timeline of decisions and approvals (with user ids) and its prescriptions. The data
 # itself follows its uploads' retention. DPDP Rule 8(3) asks for at least one year.
 processing_log_days: 365

@@ -1,4 +1,4 @@
-"""Time each step of a Data Doctor visit on a big file, through the API with the fake AI (no network).
+"""Time each step of a Data Quality Manager visit on a big file, through the API with the fake AI (no network).
 
 Usage: .venv/bin/python scripts/bench_doctor_steps.py CSV [--goal retail-win-back] [--dump DIR] [--no-pool]
 

@@ -1,4 +1,4 @@
-"""The Data Doctor visit through the API (Plan O M235, DEC-1805).
+"""The Data Quality Manager visit through the API (Plan O M235, DEC-1805).
 
 A real upload, a real case, and the default ports: the visit goes generic -> goal -> approval -> M234's readiness
 report on the stored file -> hand-off, with no AI service. Also the routes' policies, their refusals, the goal

@@ -1,4 +1,4 @@
-// The one approval screen of the Data Doctor (roadmap 2.5): `view.review` of `GET /cases/{case_id}/screen`
+// The one approval screen of the Data Quality Manager (roadmap 2.5): `view.review` of `GET /cases/{case_id}/screen`
 // (`engine/doctor/review.py`) drawn as one page, in the order a person reads it: the plan in plain words, what was
 // decided or assumed (each with yes / change and, where an answer needs a value, the right input), the problems (a hard
 // stop is drawn apart, with its reason and what would fix it), the swaps (old beside new) and ONE Approve button.
@@ -24,7 +24,7 @@ const KIND_LABEL = Object.freeze({
 });
 const BY = Object.freeze({
   person: "You decided this.",
-  rules: "Data Doctor assumed this.",
+  rules: "Data Quality Manager assumed this.",
   agent: "The AI chose this.",
   earlier: "Your earlier answer, used again.",
 });

@@ -1,6 +1,6 @@
 /* Every screen's breadcrumb starts at the place the top bar marks for it (docs/UI_AUDIT.md §8.4
    items 3 and 12). Plan H M82 moved Build data, Schedules, Privacy, Admin and the Uplift workbench
-   under Settings, the campaign screens and Waiting for approval under Results and the AI service under
+   under Configurations, the campaign screens and Waiting for approval under Results and the AI service under
    Connections, but their crumbs still read "Home › Uplift modelling", "Home › Model health ›
    Schedules", "Home › Campaigns › …"; and a use case read "Home › Customer Lifecycle › …", two crumbs
    opening one page. The whole page as index.html loads it, sign-in off (the real `GET /auth/me` in
@@ -32,7 +32,7 @@ await import("../../../../ui/modules/connections/index.js");
 /** The breadcrumb as [label, href] pairs (href null for the screen itself). */
 const trail = () => $$("#app .crumbs a, #app .crumbs .cur").map((e) => [e.textContent, e.getAttribute("href")]);
 const marked = () => (($("#pb-bar .tn-item.on") || {}).textContent || "").trim().replace(/\s*\d+$/, "");
-const PLACE_HREF = { Home: "#/", Connections: "#/connections", Results: "#/results", Settings: "#/settings" };
+const PLACE_HREF = { Home: "#/", Connections: "#/connections", Results: "#/results", Configurations: "#/settings" };
 
 async function open(hash) {
   w.location.hash = hash;
@@ -41,11 +41,11 @@ async function open(hash) {
   return trail();
 }
 
-const SETTINGS = ["Settings", "#/settings"];
+const SETTINGS = ["Configurations", "#/settings"];
 const RESULTS = ["Results", "#/results"];
 
 const CASES = [
-  // Settings
+  // Configurations
   ["#/uplift", [SETTINGS, ["Campaign effect workbench", null]]],
   ["#/pilot/kit", [SETTINGS, ["Build data", null]]],
   ["#/pilot/view/readiness/ds-missing", [SETTINGS, ["Build data", "#/pilot/kit"], ["Data readiness", null]]],
@@ -77,10 +77,10 @@ for (const [hash, expected] of CASES) {
   });
 }
 
-test("the Privacy screens start at Settings, then Privacy", async () => {
+test("the Privacy screens start at Configurations, then Privacy", async () => {
   const got = await open("#/privacy/consent");
   assert.deepEqual(got.slice(0, 2), [SETTINGS, ["Privacy", "#/privacy/consent"]]);
-  assert.equal(marked(), "Settings");
+  assert.equal(marked(), "Configurations");
 });
 
 test("Campaign copy (marked Results) starts at Results and goes back to its scoring run", async () => {

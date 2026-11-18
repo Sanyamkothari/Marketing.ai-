@@ -340,7 +340,7 @@ from api.routes.drift_events import router as drift_events_router  # noqa: E402
 PHASE_ROUTERS.append(drift_events_router)
 # ---- END PLAN-J ----
 # ---- PLAN-L (data doctor) — append only below this line ----
-# Plan L M151 (DEC-1512): Data Doctor, the place - POST /doctor/diagnosis and POST /doctor/handoff (Analyst).
+# Plan L M151 (DEC-1512): Data Quality Manager, the place - POST /doctor/diagnosis and POST /doctor/handoff (Analyst).
 from api.routes.doctor import router as doctor_router  # noqa: E402
 
 PHASE_ROUTERS.append(doctor_router)
@@ -407,7 +407,7 @@ import mimetypes  # noqa: E402
 
 mimetypes.add_type("font/woff2", ".woff2")
 # ---- END PLAN-M ----
-# ---- PLAN-O (Data Doctor) — append only below this line ----
+# ---- PLAN-O (Data Quality Manager) — append only below this line ----
 
 
 # Plan O M231 (DEC-1801): the /cases routes. The OpenAPI schema gains the additive retention enum values
@@ -453,7 +453,7 @@ def _install_data_protocol(app: FastAPI) -> None:
 PHASE_APP_HOOKS.append(_install_data_protocol)
 
 
-# Plan O M247 (DEC-1817): what the Data Doctor screen reads (/cases/{id}/screen, /data-doctor/cases).
+# Plan O M247 (DEC-1817): what the Data Quality Manager screen reads (/cases/{id}/screen, /data-doctor/cases).
 def _install_case_screen(app: FastAPI) -> None:
     from api.routes.case_screen import router as case_screen_router
 

@@ -1,4 +1,4 @@
-# Data Doctor, next month's file: how big a move since last time is a flag ("needs a look"); a smaller move is
+# Data Quality Manager, next month's file: how big a move since last time is a flag ("needs a look"); a smaller move is
 # only a note. Read by engine/doctor/fingerprint.py.
 #
 # outcome_rate_flag_ratio: the yes-rate went up or down by more than this factor (1.8 = about doubled or halved).

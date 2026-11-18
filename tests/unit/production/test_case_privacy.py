@@ -1,4 +1,4 @@
-"""Data Doctor's cases under retention and erasure (Plan O M231, DEC-1801).
+"""Data Quality Manager's cases under retention and erasure (Plan O M231, DEC-1801).
 
 Acceptance (Plan O §M231): erasing an upload removes its file entry and evidence; erasing a person removes
 `correct_cells` corrections and standing answers holding their id; the retention job keeps the timeline for

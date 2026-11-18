@@ -1,5 +1,5 @@
 /* "What the AI looked at" and the access line (ui/modules/ask/sent.js), on plain objects: the cases the deleted
-   Guided-setup suite held, ported to the module's own functions. sent.js is still what the Data Doctor chat and
+   Guided-setup suite held, ported to the module's own functions. sent.js is still what the Data Quality Manager chat and
    Ask your data draw under each reply. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

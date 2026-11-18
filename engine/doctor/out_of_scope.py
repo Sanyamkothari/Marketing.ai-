@@ -1,4 +1,4 @@
-"""The sentences Data Doctor says when a situation is outside this version of the product.
+"""The sentences Data Quality Manager says when a situation is outside this version of the product.
 
 `configs/doctor/out_of_scope.yaml` holds them by code (docs/DATA_DOCTOR_SCENARIOS.md, section 4), so the
 agent, the rules and the screens say the same words about the same situation. `out_of_scope` returns the

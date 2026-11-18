@@ -1,4 +1,4 @@
-"""Data Doctor's cases through the API (Plan O M231, DEC-1801).
+"""Data Quality Manager's cases through the API (Plan O M231, DEC-1801).
 
 Acceptance (Plan O §M231): `POST /cases`, `GET /cases/{id}`, `POST /cases/{id}/files`, `GET /cases/{id}/timeline`;
 two writers of one version, the second `409 CASE_VERSION_CONFLICT`; another client's case `404 CASE_NOT_FOUND`;

@@ -1,7 +1,7 @@
 """The M157 outcome offer through `normalise_key` (Plan O M237, DEC-1807; M237 review).
 
 A customer list keyed `CUST-0001` and a recharge log keyed `1` meet on no ID as written, so until M237 the offer
-was None and a person had no Data Doctor route to agree the outcome. The offer now measures the two files through
+was None and a person had no Data Quality Manager route to agree the outcome. The offer now measures the two files through
 the rule `propose_key_rules` proposes - never a near match - and its counts are the same as on files whose IDs
 were written alike to begin with.
 """

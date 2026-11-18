@@ -1,4 +1,4 @@
-"""The case (Plan O M231, DEC-1801): one persistent object per piece of Data Doctor work.
+"""The case (Plan O M231, DEC-1801): one persistent object per piece of Data Quality Manager work.
 
 A **case** replaces three things that today do not know about each other: the one-upload Guided-setup
 session (`uploads/<id>/agent/agent_session.json`), the stateless Doctor diagnosis (DEC-1513) and the
@@ -21,7 +21,7 @@ store takes the case's lock file by *exclusive create* (`O_CREAT | O_EXCL` on a 
 storage's own `write_bytes_if_absent` where it has one), re-reads the case, and refuses with
 `CASE_VERSION_CONFLICT` when the version moved. So of two writers that read version 3, the first
 writes version 4 and the second is refused rather than silently overwriting it. This replaces the
-per-process thread lock of `docs/AGENTS.md` §11 for Data Doctor's own state. A lock left by a crashed
+per-process thread lock of `docs/AGENTS.md` §11 for Data Quality Manager's own state. A lock left by a crashed
 process is broken after `lock_stale_seconds`. A store with neither exclusive create (an S3 store before
 it gains a conditional put) falls back to a process-wide lock plus an exists check: correct within one
 API process only. (`cases/` is not yet among the AWS task role's S3 prefixes either; see
@@ -51,7 +51,7 @@ other occurrence like any JSON artefact.
 
 **Adapters, read-only.** `case_from_session` and `case_from_diagnosis` open an existing Guided-setup
 session or a Doctor diagnosis as a case, without writing anything: `read_only` is true and every
-change is refused with `CASE_READ_ONLY`. They let the Data Doctor screen (M247) show old work in one
+change is refused with `CASE_READ_ONLY`. They let the Data Quality Manager screen (M247) show old work in one
 shape until the switch-over (M249).
 
 The routes are in `api/routes/cases.py`.
@@ -195,7 +195,7 @@ class VisitState(StrEnum):
 
 
 class CaseSource(StrEnum):
-    """Where a case came from: Data Doctor itself, or a read-only adapter over older work."""
+    """Where a case came from: Data Quality Manager itself, or a read-only adapter over older work."""
 
     CASE = "case"
     GUIDED_SESSION = "guided_session"
@@ -731,7 +731,7 @@ class CaseCounters(StrictBase):
 
 
 class Case(Artefact):
-    """`cases/<client_id>/<case_id>/case.json`: one piece of Data Doctor work."""
+    """`cases/<client_id>/<case_id>/case.json`: one piece of Data Quality Manager work."""
 
     case_id: Annotated[str, Field(pattern=CASE_ID_PATTERN, description="The case's id.")]
     client_id: Annotated[str, Field(pattern=CLIENT_ID_PATTERN, description="Whose case it is.")]
@@ -741,7 +741,7 @@ class Case(Artefact):
     state: VisitState = Field(default=VisitState.INTAKE, description="Where the visit is.")
     version: Annotated[int, Field(ge=1, description="Bumped by every change; a stale writer is refused.")]
     title: str = Field(default="", max_length=200, description="What the person called it.")
-    source: CaseSource = Field(default=CaseSource.CASE, description="Data Doctor's own case, or an adapter.")
+    source: CaseSource = Field(default=CaseSource.CASE, description="Data Quality Manager's own case, or an adapter.")
     read_only: bool = Field(default=False, description="True for an adapter's view: nothing can change it.")
     files: tuple[CaseFile, ...] = Field(default=(), description="The files, in the order they were added.")
     diagnosis: dict[str, JsonValue] | None = Field(
@@ -1187,7 +1187,7 @@ def _read_only(case_id: str) -> CaseError:
     del case_id
     return CaseError(
         "CASE_READ_ONLY",
-        "This is an earlier Guided setup or Data Doctor result shown as a case; it cannot be changed here.",
+        "This is an earlier Guided setup or Data Quality Manager result shown as a case; it cannot be changed here.",
     )
 
 

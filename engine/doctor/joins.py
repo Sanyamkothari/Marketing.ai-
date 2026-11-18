@@ -5,7 +5,7 @@ Two questions a person with several files cannot answer alone, each answered by 
 * **Do the logs meet the customer list?** The customer list is the file the diagnosis named with the entity
   role; every file it named with an event role (bills, tickets, ...) is measured against it with onboarding's
   own `join_coverage` and `key_format_mismatch` - the functions `JOIN_KEY_COVERAGE_LOW` and
-  `KEY_FORMAT_MISMATCH` already use when the raw-tables builder maps the same files - so Data Doctor and the
+  `KEY_FORMAT_MISMATCH` already use when the raw-tables builder maps the same files - so Data Quality Manager and the
   builder can never disagree about whether two files join. One case those two do not try is a prefix on one
   side only (`CUST-00123` against `123`): when the IDs on one side nearly all start with the same letters, the
   letters are taken off that side and the same two functions are asked again, so the leading zeros left
@@ -262,7 +262,7 @@ def _link_summary(measured: _Measured, file_name: str, list_name: str, sampled: 
         )
     return (
         f"Only {_share(measured.coverage)} {rows} find their customer in {list_name}, and no tidy-up of the "
-        "IDs Data Doctor knows makes more of them meet."
+        "IDs Data Quality Manager knows makes more of them meet."
     )
 
 

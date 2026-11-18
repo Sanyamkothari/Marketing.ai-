@@ -15,7 +15,7 @@ adds its checks) and comes back to APPROVE. Asking for the whole plan again feel
 
 * **Next month, the same.** A new case of the same client whose files look like the table approved last month
   (:func:`last_month`, matched by columns the way the fingerprint matches last time's file) starts from that
-  approval: the steps approved then are carried again, in the name of who approved, and the Data Doctor opens only
+  approval: the steps approved then are carried again, in the name of who approved, and the Data Quality Manager opens only
   what is new or changed. A step that cannot apply (its column is gone), a step a person left out, consent and
   outcome, and anything with a stop or flag are never carried; they are asked.
 

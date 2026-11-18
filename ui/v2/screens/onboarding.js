@@ -1,7 +1,7 @@
 // Getting started (#/start): the safe path from "nothing connected" to Autopilot, one step at a time, with each
 // step's state read from the API, never assumed.
 //
-//   1 Connect your data        GET /v2/data/status (customers, orders, sources, Data Doctor questions)
+//   1 Connect your data        GET /v2/data/status (customers, orders, sources, Data Quality Manager questions)
 //   2 Set one goal             GET /v2/goals
 //   3 Shadow for two weeks     the goal's autonomy and status, GET /v2/today (what it would have done),
 //                              GET /v2/expected (its own forecast, labelled as one), the approval date
@@ -79,7 +79,7 @@ function stateTag(state, about) {
 
 /** The five steps: the title, and what the step means (the teaching), which is the title's description. */
 const STEPS = {
-  1: ["Connect your customer and order data", "Upload your files or connect your database. The Data Doctor cleans up messy data and asks you before it changes anything."],
+  1: ["Connect your customer and order data", "Upload your files or connect your database. The Data Quality Manager cleans up messy data and asks you before it changes anything."],
   2: ["Set one goal, in plain words", "Type what you want, for example “Win back customers who stopped buying, $5,000 this month.” Or pick one of the opportunities it found in your data."],
   3: ["Run in Shadow mode for two weeks", "It decides every day what it would do for each customer, and why, but sends nothing. You see what it expects to earn before a single message goes out."],
   4: ["Turn on Approve mode, with a small budget", "Then it sends, but only the batches you approve with one click on the Live page. Start with a small budget."],
@@ -142,7 +142,7 @@ function dataStep(report, err) {
         ? el(
             "p",
             { class: "notice ob-attention" },
-            withInfo(el("span", {}, `The Data Doctor has ${plural(questions.length, "question", "questions")} for you.`), "It won't change anything until you answer."),
+            withInfo(el("span", {}, `The Data Quality Manager has ${plural(questions.length, "question", "questions")} for you.`), "It won't change anything until you answer."),
           )
         : null,
     ],

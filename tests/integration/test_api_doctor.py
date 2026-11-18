@@ -1,4 +1,4 @@
-"""Data Doctor, the place, through the API (Plan L M151, DEC-1512).
+"""Data Quality Manager, the place, through the API (Plan L M151, DEC-1512).
 
 M151's done-when, without a person: three mixed files (a customer history workbook with a title row and
 the outcome, a bills log and a notes sheet) go in through `POST /uploads`, `POST /doctor/diagnosis` says

@@ -107,7 +107,7 @@ def _resolutions(*, hard: bool, item_id: str | None, ai: bool = False) -> tuple[
     if (
         ai
     ):  # offered only once the AI reads the ledger (through the egress gate): until then it would do nothing
-        out.append(Resolution(kind="ai_may_fix", label="Ask Data Doctor to fix it", item_ids=ids))
+        out.append(Resolution(kind="ai_may_fix", label="Ask Data Quality Manager to fix it", item_ids=ids))
     return tuple(out)
 
 

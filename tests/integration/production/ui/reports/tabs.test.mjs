@@ -2,7 +2,7 @@
    API answers recorded from the validated Hillstrom demo.
 
    Stage 0 of the v1 plan froze Value proof and Programme summary: they have no tab and are not the default (Check a
-   past campaign is), but both still draw at their own address, and Settings, Advanced lists them.
+   past campaign is), but both still draw at their own address, and Configurations, Advanced lists them.
    Value proof: the Value Proof Packs with the server's headline, a short name, what the result can claim in words
    (Proven / Estimated / Not yet proven) and the old pack and PDF links. Programme summary: the block Results
    draws, drawn here too from the same source. Check a past campaign: the audit form in three steps (the equality of its request with the old

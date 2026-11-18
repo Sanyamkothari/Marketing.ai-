@@ -1,4 +1,4 @@
-"""What the Data Doctor screen reads (Plan O M247, DEC-1817): a case with its view, and the client's cases.
+"""What the Data Quality Manager screen reads (Plan O M247, DEC-1817): a case with its view, and the client's cases.
 
 Mounted by the `PLAN-O (M247)` hook in `api/main.py`, beside M231's, M235's and M246's.
 
@@ -36,12 +36,12 @@ POLICIES: Final[dict[tuple[str, str], RoutePolicy]] = {
     ("GET", "/cases/{case_id}/screen"): RoutePolicy(
         role=Role.VIEWER,
         action="cases.screen",
-        purpose="see a Data Doctor case as its screen shows it",
+        purpose="see a Data Quality Manager case as its screen shows it",
         object_type="case",
         object_param="case_id",
     ),
     ("GET", "/data-doctor/cases"): RoutePolicy(
-        role=Role.VIEWER, action="cases.list", purpose="see the Data Doctor cases of a client"
+        role=Role.VIEWER, action="cases.list", purpose="see the Data Quality Manager cases of a client"
     ),
 }
 register(POLICIES)
@@ -64,7 +64,7 @@ class CaseList(StrictBase):
     "/cases/{case_id}/screen",
     response_model=CaseScreen,
     responses=_ERRORS,
-    summary="A Data Doctor case as its screen shows it",
+    summary="A Data Quality Manager case as its screen shows it",
 )
 def case_screen(
     case_id: str,
@@ -96,7 +96,7 @@ def case_screen(
     "/data-doctor/cases",
     response_model=CaseList,
     responses=_ERRORS,
-    summary="A client's Data Doctor cases, newest change first",
+    summary="A client's Data Quality Manager cases, newest change first",
 )
 def list_cases(
     storage: StorageDep,

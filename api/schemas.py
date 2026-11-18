@@ -871,7 +871,7 @@ class MeResponse(StrictBase):
     data_doctor: bool | None = Field(
         default=None,
         exclude_if=lambda value: value is None,
-        description="True: the one Data Doctor screen is always on.",
+        description="True: the one Data Quality Manager screen is always on.",
     )
 
 
@@ -1468,7 +1468,7 @@ class PilotFeedbackResponse(StrictBase):
 # ---- END PLAN-K ----
 # ---- PLAN-M (simple UI) — append only below this line ----
 # ---- END PLAN-M ----
-# ---- PLAN-O (Data Doctor) — append only below this line ----
+# ---- PLAN-O (Data Quality Manager) — append only below this line ----
 # In-place additions elsewhere in this file (a field must live in its model):
 # - MeResponse.data_doctor (M247, DEC-1817): always present (true).
 # ---- END PLAN-O ----

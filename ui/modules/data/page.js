@@ -3,15 +3,15 @@
 //   #/data          Sources: the saved connections and the uploaded files in one list, each with its health and when
 //                   it was last refreshed or uploaded. A connection keeps Test, Edit and Delete, and "+ Add a source"
 //                   opens the kinds of source to set up.
-//   #/data/check    Data Doctor: the one Data Doctor screen itself (`#/data/check/pick` opens it on "Pick from a
+//   #/data/check    Data Quality Manager: the one Data Quality Manager screen itself (`#/data/check/pick` opens it on "Pick from a
 //                   connection").
 //
 // Nothing here is new engine behaviour. The list, the test and the delete are the Connections module's own calls
 // (`../connections/api.js`) and its own badge and test report (`statusBadge`, `stepsHtml`); the set-up and edit forms
-// stay at `#/connections/new/<kind>` and `#/connections/<id>`; `#/doctor` redirects to the Data Doctor tab. The one
+// stay at `#/connections/new/<kind>` and `#/connections/<id>`; `#/doctor` redirects to the Data Quality Manager tab. The one
 // addition is the list of uploaded files, `GET /uploads`.
 //
-// The Data Doctor tab draws the Data Doctor component itself (it draws no H1 of its own).
+// The Data Quality Manager tab draws the Data Quality Manager component itself (it draws no H1 of its own).
 //
 // This page does not import `ui/layout.js`: it draws the same in the classic and the campaigns layout.
 
@@ -25,10 +25,10 @@ import { userText } from "../../labels.js";
 import { getUploads } from "./api.js";
 import { getCases } from "../datadoctor/api.js";
 import { injectDataStyles } from "./styles.js";
-// Plan M M192 (DEC-1622): the note under the sources opens Settings › AI service itself, not Settings (which used to
+// Plan M M192 (DEC-1622): the note under the sources opens Configurations › AI service itself, not Configurations (which used to
 // send the AI service back to Connections, which the campaigns layout redirects here: a loop).
 import { AI_SETTINGS_HREF, aiServiceStatus } from "../../availability.js";
-// Plan O M247 (DEC-1817): the Data Doctor tab is the one Data Doctor screen itself, drawn in the tab (a component that
+// Plan O M247 (DEC-1817): the Data Quality Manager tab is the one Data Quality Manager screen itself, drawn in the tab (a component that
 // draws no H1 of its own).
 import { mountDataDoctor } from "../datadoctor/screen.js";
 import { TABLE_FILE_TYPES } from "../intake/notes.js";
@@ -36,18 +36,18 @@ import { TABLE_FILE_TYPES } from "../intake/notes.js";
 export const DATA_HOME = "#/data";
 export const TABS = Object.freeze([
   { id: "sources", label: "Sources", href: DATA_HOME },
-  { id: "check", label: "Data Doctor", href: `${DATA_HOME}/check` },
+  { id: "check", label: "Data Quality Manager", href: `${DATA_HOME}/check` },
 ]);
 /** How many uploaded files the list shows before "Show all". */
 export const FILES_SHOWN = 25;
-/** How many Data Doctor checks (newest first, each holding its own uploads) the list shows before "Show older checks". */
+/** How many Data Quality Manager checks (newest first, each holding its own uploads) the list shows before "Show older checks". */
 export const CHECKS_SHOWN = 3;
 
 const state = {
   kinds: [],
   connections: [],
   uploads: [],
-  checks: [], // the Data Doctor checks (newest first): the files they hold are listed once, under the check
+  checks: [], // the Data Quality Manager checks (newest first): the files they hold are listed once, under the check
   ai: null, // whether the Product AI is connected: true | false | null (not known)
   uploadsTotal: 0, // how many uploaded files there are in all (the list holds only the newest)
   loadError: null,
@@ -63,7 +63,7 @@ const state = {
 
 let view = { app: null, tab: "sources", hash: "" };
 
-/** The files chosen on "Connect your data": kept while the page goes to the Data Doctor tab, which reads them. */
+/** The files chosen on "Connect your data": kept while the page goes to the Data Quality Manager tab, which reads them. */
 let handedFiles = null;
 
 /** True while the person is still on the screen this page drew: an answer that arrives after they left must not paint over it. */
@@ -220,7 +220,7 @@ function fileRow(u) {
   </li>`;
 }
 
-/** The uploads a Data Doctor check holds, and the prepared copies made from them: they are listed under the check,
+/** The uploads a Data Quality Manager check holds, and the prepared copies made from them: they are listed under the check,
  *  not a second time as files. */
 const inChecks = () => {
   const held = new Set(state.checks.flatMap((c) => c.upload_ids || []));
@@ -241,9 +241,9 @@ function checkRow(c) {
   const names = (c.files || []).map((n) => userText(n)).join(", ");
   return `<li class="dt-row" data-dt-source="check" data-dt-id="${esc(c.case_id)}">
     ${typeIcon("file")}<div><h3 class="dt-name">${userText(c.title || "Data check")}<span class="dt-sub">${esc(
-      `Data Doctor check · ${plural((c.files || []).length, "file", "files")}`,
+      `Data Quality Manager check · ${plural((c.files || []).length, "file", "files")}`,
     )}: ${names}</span></h3></div>
-    <div class="dt-cell" data-dt-health><span class="dt-sub">In a Data Doctor check</span></div>
+    <div class="dt-cell" data-dt-health><span class="dt-sub">In a Data Quality Manager check</span></div>
     <div class="dt-cell" data-dt-when>${esc(c.updated_at ? `Changed ${fmtStamp(c.updated_at)}` : "")}</div>
     <div class="dt-actions">${button({ label: "Open the check", href: `${DATA_HOME}/check/case/${encodeURIComponent(c.case_id)}`, kind: "secondary", size: "sm", attrs: `aria-label="Open the check ${esc(c.title || "")}"` })}</div>
   </li>`;
@@ -266,23 +266,23 @@ function chooserHtml() {
       return `<article class="dt-kind" data-dt-kind="${esc(k.kind)}"><div class="dt-kind-h">${typeIcon("connection")}<h3>${esc(k.label)}</h3></div>${action}</article>`;
     })
     .join("");
-  // A file or a pick from a connection is brought in on the Data Doctor tab.
+  // A file or a pick from a connection is brought in on the Data Quality Manager tab.
   const pick = state.connections.some((c) => c.available)
-    ? `<article class="dt-kind" data-dt-kind="pick"><div class="dt-kind-h">${typeIcon("connection")}<h3>Pick from a connection</h3></div><p class="dt-note">Choose a file or table in a source you have set up. Data Doctor reads it first.</p><div class="btn-row">${button(
+    ? `<article class="dt-kind" data-dt-kind="pick"><div class="dt-kind-h">${typeIcon("connection")}<h3>Pick from a connection</h3></div><p class="dt-note">Choose a file or table in a source you have set up. Data Quality Manager reads it first.</p><div class="btn-row">${button(
         { label: "Pick from a connection", href: `${DATA_HOME}/check/pick`, kind: "secondary", size: "sm", attrs: 'data-dt-new="pick"' },
       )}</div></article>`
     : "";
-  return `<section class="dt-chooser" id="dt-chooser" aria-labelledby="dt-chooser-h"${state.chooserOpen ? "" : " hidden"}><h2 id="dt-chooser-h">Other sources</h2><p>Marketing AI only reads from a source. It never changes anything there.</p><div class="dt-kinds">${cards}${pick}</div></section>`;
+  return `<section class="dt-chooser" id="dt-chooser" aria-labelledby="dt-chooser-h"${state.chooserOpen ? "" : " hidden"}><h2 id="dt-chooser-h">Other sources</h2><p>Campaign Manager.ai only reads from a source. It never changes anything there.</p><div class="dt-kinds">${cards}${pick}</div></section>`;
 }
 
 /**
  * The page starts with one action. Files are chosen here (several at once) and go straight
- * into the Data Doctor; the other kinds of source are a quiet link that opens the chooser below.
+ * into the Data Quality Manager; the other kinds of source are a quiet link that opens the chooser below.
  */
 function connectHtml() {
   const other = state.kinds.some((k) => k.creatable) || state.connections.some((c) => c.available);
   return `<section class="card dt-connect" data-dt-connect aria-labelledby="dt-connect-h"><h2 id="dt-connect-h">Connect your data</h2>
-    <p>Choose your customer files, CSV, Excel or Parquet, several at once if you have them. Data Doctor reads them, asks only what it cannot tell, and gets them ready. It never changes your files.</p>
+    <p>Choose your customer files, CSV, Excel or Parquet, several at once if you have them. Data Quality Manager reads them, asks only what it cannot tell, and gets them ready. It never changes your files.</p>
     <div class="btn-row"><label class="btn primary dt-files-label">${icon("upload")}<span>Connect your data</span><input type="file" class="sr" id="dt-files" multiple accept="${esc(
       TABLE_FILE_TYPES,
     )}" data-dt-files></label></div>${
@@ -349,24 +349,24 @@ function sourcesHtml() {
     // Said once: a connected Product AI is the status line above; the note says where to connect one only while it is not.
     state.ai === true
       ? ""
-      : `<p class="dt-foot">Connect an AI service in <a href="${AI_SETTINGS_HREF}" data-dt-settings>Settings › AI service</a>.</p>`
+      : `<p class="dt-foot">Connect an AI service in <a href="${AI_SETTINGS_HREF}" data-dt-settings>Configurations › AI service</a>.</p>`
   }`;
 }
 
-/** One line: whether the AI that helps your team (Data Doctor's chat) is connected, and where to connect it. */
+/** One line: whether the AI that helps your team (Data Quality Manager's chat) is connected, and where to connect it. */
 function aiStatusHtml() {
   if (state.ai === null) return "";
   return `<p class="dt-ai" data-dt-ai="${state.ai ? "connected" : "not-connected"}">${
     state.ai
       ? "Product AI connected."
-      : `Product AI not connected. <a href="${AI_SETTINGS_HREF}" data-dt-ai-link>Connect it in Settings</a>.`
+      : `Product AI not connected. <a href="${AI_SETTINGS_HREF}" data-dt-ai-link>Connect it in Configurations</a>.`
   }</p>`;
 }
 
-// --- the Data Doctor tab ---------------------------------------------------------------------------
+// --- the Data Quality Manager tab ---------------------------------------------------------------------------
 
-/** Plan O M247: the tab holds the Data Doctor screen: the case on the left, the chat on the right. */
-const DOCTOR_SLOTS = `<section class="dt-doctor" data-dt-doctor-screen aria-label="Data Doctor"><div class="dds-layout"><div class="dds-main" data-dds-main></div><aside class="dds-aside" data-dds-aside></aside></div></section>`;
+/** Plan O M247: the tab holds the Data Quality Manager screen: the case on the left, the chat on the right. */
+const DOCTOR_SLOTS = `<section class="dt-doctor" data-dt-doctor-screen aria-label="Data Quality Manager"><div class="dds-layout"><div class="dds-main" data-dds-main></div><aside class="dds-aside" data-dds-aside></aside></div></section>`;
 
 const checkHtml = () => DOCTOR_SLOTS;
 
@@ -389,7 +389,7 @@ function draw() {
     view.files = null; // the files are read once, not on every redraw
   }
   revealSelectedTab(app);
-  document.title = `${tab === "check" ? "Data Doctor" : "Data"} · Marketing AI`;
+  document.title = `${tab === "check" ? "Data Quality Manager" : "Data"} · Campaign Manager.ai`;
 }
 
 async function testFromList(id) {
@@ -442,7 +442,7 @@ function bind(app) {
     files.addEventListener("change", () => {
       if (!files.files || !files.files.length) return;
       handedFiles = [...files.files];
-      window.location.hash = `${DATA_HOME}/check`; // the Data Doctor tab reads them
+      window.location.hash = `${DATA_HOME}/check`; // the Data Quality Manager tab reads them
     });
   }
   app.querySelectorAll("[data-dt-test]").forEach((b) => b.addEventListener("click", () => testFromList(b.dataset.dtTest)));
@@ -483,7 +483,7 @@ export const tabOf = (parts) => (parts[1] === "check" ? "check" : "sources");
 /** `registerModule`'s render for `#/data[/<tab>]`: paint a skeleton, load, draw. */
 export async function renderData(app, parts) {
   const tab = tabOf(parts);
-  // `#/data/check/case/<id>` opens the Data Doctor on that case ("What the Doctor did" from a finished campaign).
+  // `#/data/check/case/<id>` opens the Data Quality Manager on that case ("What the Doctor did" from a finished campaign).
   const caseId = parts[2] === "case" && parts[3] ? safeDecode(parts[3]) : null;
   view = { app, tab, hash: window.location.hash, pick: parts[2] === "pick", caseId };
   injectDataStyles();
@@ -505,7 +505,7 @@ export async function renderData(app, parts) {
     aiServiceStatus(),
     getCases(),
   ]);
-  // Without the list of checks (Data Doctor not answering) every file is listed on its own, as before.
+  // Without the list of checks (Data Quality Manager not answering) every file is listed on its own, as before.
   state.checks = checks.status === "fulfilled" ? checks.value.cases || [] : [];
   const product = ai.status === "fulfilled" && ai.value && ai.value.slots && ai.value.slots.product;
   state.ai = product ? Boolean(product.connected) : null;

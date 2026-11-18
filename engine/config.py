@@ -922,7 +922,7 @@ class LlmConfig(_Base):
     embedding_model_id: str = ""
     temperature: Annotated[float, Field(ge=0.0, le=1.0)] = 0.20
     max_output_tokens: Annotated[int, Field(ge=1, le=8192)] = 800
-    # Guided setup, the Data Doctor and the campaign planner reason before they reply; 800 is all thinking for such a model.
+    # Guided setup, the Data Quality Manager and the campaign planner reason before they reply; 800 is all thinking for such a model.
     data_agent_max_output_tokens: Annotated[int, Field(ge=1, le=32768)] = 16384
     # How hard a reasoning model thinks before it writes; unset = not sent (the server's own default).
     reasoning_effort: Literal["low", "medium", "high"] | None = None
@@ -1331,7 +1331,7 @@ class UseCaseConfig(_Base):
     name: Annotated[str, Field(min_length=1)]
     description: str = ""
     lifecycle_stage: Annotated[str, Field(min_length=1)]
-    # The id of the use case this one repeats (the same outcome, offered twice): Data Doctor still offers it and says
+    # The id of the use case this one repeats (the same outcome, offered twice): Data Quality Manager still offers it and says
     # the same files also fit that goal. Empty for a goal that stands on its own.
     duplicates: Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]*$")] | None = None
     ai_type: AiType = AiType.PREDICTIVE
@@ -1381,7 +1381,7 @@ class UseCaseConfig(_Base):
     # other path moves. The type lives in `engine/agent/config.py`, which imports nothing from
     # this file (DEC-1003).
     agent: AgentConfig = AgentConfig()
-    # --- Plan O (Data Doctor) ----------------------------------------------------------------------
+    # --- Plan O (Data Quality Manager) ----------------------------------------------------------------------
     # The one declaration Plan O adds above its block, for Phase 2's, 3b's and Plan G's reason: `_Base`
     # forbids unknown keys, so a use case cannot carry a `data_doctor:` section until the model has a
     # field for it. Defaulted (its values stay at their defaults), not overridable per run, outside
@@ -4018,7 +4018,7 @@ def _plan_k_foundation_warnings(config: UseCaseConfig) -> tuple[str, ...]:
 # ---- END PLAN-K ----
 # ---- PLAN-M (simple UI) — append only below this line ----
 # ---- END PLAN-M ----
-# ---- PLAN-O (Data Doctor) — append only below this line ----
+# ---- PLAN-O (Data Quality Manager) — append only below this line ----
 # Plan O M230 (DEC-1800 (c)): `UseCaseConfig.data_doctor` is the one in-place edit: a model field cannot live in a
 # block, so it is declared on the model after Plan G's `agent`, defaulted and left out
 # of a dump while it holds only defaults. Its type is `engine/doctor/config.py`. It is listed in the register of

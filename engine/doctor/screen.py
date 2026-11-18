@@ -1,4 +1,4 @@
-"""What the Data Doctor screen shows of a case (Plan O M247, DEC-1817; the design §13).
+"""What the Data Quality Manager screen shows of a case (Plan O M247, DEC-1817; the design §13).
 
 The screen (`ui/modules/datadoctor/`) is ONE component opened in three places: the Data page, the "New campaign"
 wizard's Customers step and a goal's setup. It reads the case itself (`engine.doctor.case.Case`, as `GET
@@ -117,7 +117,7 @@ _REASONS: Final[int] = 4
 """Readiness sentences shown under a `not_ready` verdict at most."""
 
 WARNINGS_NOTE: Final[str] = (
-    "Data Doctor found a few small things to know about this data. None of them stops this goal."
+    "Data Quality Manager found a few small things to know about this data. None of them stops this goal."
 )
 """The plain note `ready_with_warnings` always carries (the warnings' own sentences may be technical)."""
 
@@ -393,7 +393,7 @@ def screen_view(
         carried=_carried(case),
         standing=_standing(storage, case),
         remembered=_remembered(storage, case),
-        start=_start(case, visit.hand_off if visit is not None else None),
+        start=_start(case, visit.hand_off if visit is not None else None, storage=storage),
         missing_for=visit.missing_for if visit is not None and goal is None else (),
     )
     conversation = build_conversation(
@@ -624,7 +624,9 @@ def _standing(storage: Storage, case: Case) -> tuple[ScreenStanding, ...]:
     return tuple(out)
 
 
-def _start(case: Case, hand_off: HandOffRecord | None) -> ScreenStart | None:
+def _start(
+    case: Case, hand_off: HandOffRecord | None, *, storage: Storage | None = None
+) -> ScreenStart | None:
     """The run's file, ID column and outcome column, once the visit handed the data on to a goal."""
     if hand_off is None or hand_off.target == "choose_goal" or hand_off.goal_id is None:
         return None
@@ -639,6 +641,19 @@ def _start(case: Case, hand_off: HandOffRecord | None) -> ScreenStart | None:
     # An approved join or stack made its files into one table: the run reads that table, with the outcome on it.
     upload_id = current_upload(case, upload_id)
     key = decided.key(upload_id)
+    if storage is not None and case.prescriptions:
+        try:
+            from engine.doctor.prescription import load_prescription
+
+            p = load_prescription(
+                storage, case.client_id, case.case_id, case.prescriptions[-1].prescription_hash
+            )
+            for r in p.recipes():
+                if r.primary_key:
+                    key = r.primary_key
+                    break
+        except Exception:
+            pass
     return ScreenStart(
         target=hand_off.target,
         goal_id=goal_id,
@@ -850,7 +865,7 @@ def _verdict(storage: Storage, case: Case, approve_class: tuple[ScreenApproveCla
             title="Checked",
             next="Pick a goal to check this data against it.",
         )
-    return ScreenVerdict(key="working", title="Checking", next="Data Doctor is looking at your data.")
+    return ScreenVerdict(key="working", title="Checking", next="Data Quality Manager is looking at your data.")
 
 
 def _accepted(case: Case, item_id: str) -> bool:

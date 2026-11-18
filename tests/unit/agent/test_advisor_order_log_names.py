@@ -1,4 +1,4 @@
-"""An order log's headers as clients write them: `CustomerID`, `InvoiceNo`, `StockCode` (the Data Doctor review, Phase A).
+"""An order log's headers as clients write them: `CustomerID`, `InvoiceNo`, `StockCode` (the Data Quality Manager review, Phase A).
 
 The UCI Online Retail log stopped with "No column holds a different value on every row" because the hint
 `customer_id` did not meet the header `CustomerID`, and a pre-ticked fix would have turned the invoice numbers into

@@ -1,4 +1,4 @@
-"""The Data Doctor's prompt and the code agree: every action and argument the prompt names exists, every action the
+"""The Data Quality Manager's prompt and the code agree: every action and argument the prompt names exists, every action the
 dispatch handles is in the registry, and every number the prompt states is a limit (`data_doctor.limits`)."""
 
 from __future__ import annotations

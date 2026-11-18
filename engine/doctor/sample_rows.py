@@ -1,4 +1,4 @@
-"""The rows Data Doctor's checks read: the whole file when it fits, else a random sample of the whole file.
+"""The rows Data Quality Manager's checks read: the whole file when it fits, else a random sample of the whole file.
 
 A file sorted by date or by outcome read from the top shows one end of itself: the first months, only the churners
 or only the customers whose ID starts with A. The checks (profile, joins, dates, outcome) therefore read a

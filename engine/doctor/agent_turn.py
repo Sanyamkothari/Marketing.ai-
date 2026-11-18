@@ -1,4 +1,4 @@
-"""The Data Doctor's AI, as one turn: one loop, one prompt (`data_doctor`), one action set (`engine.doctor.actions`).
+"""The Data Quality Manager's AI, as one turn: one loop, one prompt (`data_doctor`), one action set (`engine.doctor.actions`).
 
 Every event is a turn of the same loop: a person's message, an answer, a tick, a new file, a goal chosen. The model
 reads the case as it stands (`DoctorTurn.state`), looks with the registry's look tools, and answers with one JSON
@@ -894,7 +894,7 @@ class DoctorTurn:
             upload_id=ctx.upload_id,
             use_case_id=ctx.use_case_id,
             mode=ctx.mode.value,
-            agent_name="Data Doctor",
+            agent_name="Data Quality Manager",
             status=SessionStatus.NEEDS_REVIEW,
             proposals=tuple(roles),
             tool_results=(stub,) if roles else (),

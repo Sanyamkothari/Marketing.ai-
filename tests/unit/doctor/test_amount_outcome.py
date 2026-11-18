@@ -188,7 +188,7 @@ def test_an_order_file_makes_a_missing_spend_goal_offer_its_outcome(config_root:
     assert verdict.status == "missing" and verdict.reason_code == "NO_OUTCOME"
     assert offer is not None and verdict.first_fix == offer.sentence
     # the offer decides nothing: its sentence asks for the definition, and the columns are hints
-    assert "Ask Data Doctor to propose it" in offer.sentence and "order_total" not in offer.sentence
+    assert "Ask Data Quality Manager to propose it" in offer.sentence and "order_total" not in offer.sentence
     assert (offer.entity_key, offer.time_column) == ("customer_id", "ordered_on")
     assert offer.amount_candidates[0] == "order_total"
     # the AI's proposal, with its own choices, is what builds the pending step

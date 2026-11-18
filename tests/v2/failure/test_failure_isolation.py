@@ -136,7 +136,7 @@ class FlakyFeed:
     """An `EventStore` whose read path (the feed the runtime folds from) can go down.
 
     Only `scan` fails: appends and per-decision lookups still work, so the dispatcher can record
-    and de-duplicate sends. This is the Data Doctor / ingest side being unreachable."""
+    and de-duplicate sends. This is the Data Quality Manager / ingest side being unreachable."""
 
     def __init__(self, inner: InMemoryEventStore) -> None:
         self.inner = inner
@@ -343,7 +343,7 @@ def build(
     return World(runtime, log, events, workspace, decisions, states, adapter, queue)
 
 
-# --- P1 Data Doctor / ingest down ------------------------------------------------------------------
+# --- P1 Data Quality Manager / ingest down ------------------------------------------------------------------
 
 
 def test_p1_ingest_stalled_runtime_keeps_deciding_on_cached_states() -> None:

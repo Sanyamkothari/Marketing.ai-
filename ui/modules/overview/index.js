@@ -70,7 +70,7 @@ function wire(app) {
     if (!target || !shown || hashParts()[0] !== "overview") return;
     hideChecklist();
     paintInto(app, shown);
-    document.title = "Overview · Marketing AI";
+    document.title = "Overview · Campaign Manager.ai";
   });
 }
 
@@ -91,7 +91,7 @@ async function renderOverview(app) {
   // Paint only while the route still names this page and no newer paint has started.
   if (seq !== paintSeq || hashParts()[0] !== "overview") return;
   paintInto(app, state);
-  document.title = "Overview · Marketing AI";
+  document.title = "Overview · Campaign Manager.ai";
 }
 
 registerModule({

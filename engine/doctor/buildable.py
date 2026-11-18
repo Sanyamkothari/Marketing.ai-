@@ -1,7 +1,7 @@
 """Can a goal's outcome be built from the events in the files? (the goal fit judges what can be built)
 
 A raw order log has no `reactivated_90d` column, so a fit that looks only for the outcome's name says "nothing fits"
-for every goal, and the person is stuck: the column the goal asks for is exactly what Data Doctor can build. When a
+for every goal, and the person is stuck: the column the goal asks for is exactly what Data Quality Manager can build. When a
 goal allows `reshape` (`agent.levels`: many rows per customer combined into one) and its outcome is defined by a window after a snapshot
 (`configs/outcomes.yaml`: `event_presence` or `event_absence`, with its windows), an event table - an ID column
 and a date column, with an amount when there is one - is enough to build one row per customer with the outcome.

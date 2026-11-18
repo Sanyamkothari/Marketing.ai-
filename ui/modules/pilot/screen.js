@@ -206,7 +206,7 @@ async function renderReports(app, demo) {
       ${card("proof", `Value Proof Packs${sortNote("newest first")}`)}
     </div><p class="pe-foot" data-pe-export></p></main>`,
   );
-  document.title = "Reports · Marketing AI";
+  document.title = "Reports · Campaign Manager.ai";
   const { main, live } = screen;
   const industriesP = settle(getIndustries());
   // "Open the latest report" is offered only once a report exists: an approved model's results
@@ -490,7 +490,7 @@ async function renderKit(app, demo) {
       ${card("readiness", `Data readiness${sortNote("newest first")}`)}
     </div></main>`,
   );
-  document.title = "Build data · Marketing AI";
+  document.title = "Build data · Campaign Manager.ai";
   const { main, live } = screen;
   const industriesP = settle(getIndustries());
 
@@ -571,14 +571,14 @@ if (typeof window !== "undefined") {
 async function renderReport(app, kind, id) {
   const readiness = kind === "readiness";
   const noun = readiness ? "Data readiness" : "Model results";
-  // Build data is under Settings, the Reports hub under Results (`navFor`): the crumbs start there.
+  // Build data is under Configurations, the Reports hub under Results (`navFor`): the crumbs start there.
   const place = readiness ? SETTINGS_CRUMB : RESULTS_CRUMB;
   const parent = readiness ? { label: "Build data", href: "#/pilot/kit" } : { label: "Reports", href: "#/pilot" };
   const screen = mount(
     app,
     `<main class="screen">${head([place, parent, { label: noun }], noun, null)}<div data-pe-body>${loadingRows}</div></main>`,
   );
-  document.title = `${noun} · Marketing AI`;
+  document.title = `${noun} · Campaign Manager.ai`;
   const { main, live } = screen;
   const industriesAsked = settle(getIndustries());
   if (readiness) {
@@ -682,7 +682,7 @@ async function renderReport(app, kind, id) {
       }${headActions(actions)}`,
     );
     body = frame(page.value, title);
-    document.title = `${title} · Marketing AI`;
+    document.title = `${title} · Campaign Manager.ai`;
   }
   main.innerHTML = `${headHtml}${body}`;
   wireFrames(main);
@@ -844,7 +844,7 @@ async function renderValue(app, runId, rerender, demo) {
     app,
     `<main class="screen">${head(crumbsFor(null), "Value in rupees", null)}<div data-pe-body>${loadingRows}</div></main>`,
   );
-  document.title = "Value in rupees · Marketing AI";
+  document.title = "Value in rupees · Campaign Manager.ai";
   const { main, live } = screen;
   const [view, page, runs] = await Promise.all([
     settle(getRoi(runId)),
@@ -897,7 +897,7 @@ async function renderValue(app, runId, rerender, demo) {
   main.innerHTML = `${pageHead(
     `${crumbs(crumbsFor(name, campaignHref))}<h1 class="h1">Value in rupees</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${actions}`,
   )}<div class="stack">${answer}${estimates}</div>`;
-  document.title = `Value in rupees · ${name} · Marketing AI`;
+  document.title = `Value in rupees · ${name} · Campaign Manager.ai`;
   wireFrames(main);
   screen.commit();
 
@@ -1045,7 +1045,7 @@ async function renderProof(app, campaignId, rerender) {
     app,
     `<main class="screen">${head(crumbsFor("Value Proof Pack"), "Value Proof Pack", null)}<div data-pe-body>${loadingRows}</div></main>`,
   );
-  document.title = "Value Proof Pack · Marketing AI";
+  document.title = "Value Proof Pack · Campaign Manager.ai";
   const { main, live } = screen;
   // Ask the list first: a campaign with nothing to prove yet says so there, so the pack itself is not requested
   // only to be refused (a 409 would show as an error in the browser console).
@@ -1116,7 +1116,7 @@ async function renderProof(app, campaignId, rerender) {
       primary: { label: "Download PDF", href: proofUrl(campaignId, "pdf"), attrs: "download" },
     })}`,
   )}<div class="stack">${proofTilesHtml(view)}${proposalsCard(view, canApprove)}${estimates}${frame(page.value, `Value Proof Pack · ${names.short}`)}</div>`;
-  document.title = `Value Proof Pack · ${names.short} · Marketing AI`;
+  document.title = `Value Proof Pack · ${names.short} · Campaign Manager.ai`;
   wireFrames(main);
   screen.commit();
 

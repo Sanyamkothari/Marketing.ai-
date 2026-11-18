@@ -1,6 +1,6 @@
 /* Plan H M81/M82: the whole page on an empty installation, sign-in off, demo mode off. The bar is the
    four places; Home is the generic journey with no industry chooser, no client chooser and nothing
-   from the demo; a use case's Setup opens on the Data Doctor. */
+   from the demo; a use case's Setup opens on the Data Quality Manager. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { $, $$, settle, until } from "../harness.mjs";
@@ -17,7 +17,7 @@ test("the page loads the Plan H module with every other one", () => {
   assert.ok(pageScripts().includes("modules/datadoctor/index.js"));
 });
 
-test("the top bar is exactly Home, Connections, Results and Settings", async () => {
+test("the top bar is exactly Home, Connections, Results and Configurations", async () => {
   await until(() => places().length === 4, 3000, "the bar");
   await settle(4);
   assert.deepEqual(
@@ -26,7 +26,7 @@ test("the top bar is exactly Home, Connections, Results and Settings", async () 
       ["Home", "#/"],
       ["Connections", "#/connections"],
       ["Results", "#/results"],
-      ["Settings", "#/settings"],
+      ["Configurations", "#/settings"],
     ],
   );
   for (const gone of ["#/pilot/kit", "#/pilot", "#/monitoring/runs", "#/monitoring/alerts", "#/uplift", "#/approvals", "#/admin/users", "#/privacy/consent"]) {
@@ -80,13 +80,13 @@ test("demo mode off: no sample-data chip, no sample tags, no demo client, no sig
   assert.match($("main").textContent, /No models yet/, "an empty start says what to do first");
 });
 
-test("a use case's Setup opens on the Data Doctor, with Manual setup one click away", async () => {
+test("a use case's Setup opens on the Data Quality Manager, with Manual setup one click away", async () => {
   const id = fixture("ids").use_case;
   w.location.hash = `#/uc/${id}`;
   await until(() => $(".setup-tabs"), 3000, "the Setup tabs");
   assert.equal($('[data-setup-tab="datadoctor"]').getAttribute("aria-pressed"), "true");
   assert.equal($('[data-setup-tab="manual"]').getAttribute("aria-pressed"), "false");
-  assert.ok($("[data-dds-place=\"setup\"]"), "the Data Doctor screen");
+  assert.ok($("[data-dds-place=\"setup\"]"), "the Data Quality Manager screen");
   assert.equal($("#f-file"), null);
   $('[data-setup-tab="manual"]').click();
   await until(() => $("#f-file"), 2000, "Manual setup's upload");

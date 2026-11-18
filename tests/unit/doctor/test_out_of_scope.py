@@ -1,4 +1,4 @@
-"""The sentences Data Doctor says for what is out of scope (docs/DATA_DOCTOR_SCENARIOS.md section 4)."""
+"""The sentences Data Quality Manager says for what is out of scope (docs/DATA_DOCTOR_SCENARIOS.md section 4)."""
 
 from __future__ import annotations
 

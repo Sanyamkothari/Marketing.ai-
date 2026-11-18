@@ -1,9 +1,9 @@
-// "What the Data Doctor changed": the Data tab's card for a run whose file came through a Data Doctor case (pure: it
+// "What the Data Quality Manager changed": the Data tab's card for a run whose file came through a Data Quality Manager case (pure: it
 // draws from the case's own screen answer, `GET /cases/{id}/screen`, so the jsdom tests call it with recorded answers).
 // Every kind of change the approved plan made is listed, grouped, each with its before and after numbers where the
 // case counted them (the plan's ledger): value fixes, rows left out, columns removed, columns added (the outcome and
 // every column of the training table), files joined or reshaped, the person's own decisions, and who approved and when.
-// Nothing here is a cell value: only names, counts and the plan's own sentences, as the Data Doctor screen shows them.
+// Nothing here is a cell value: only names, counts and the plan's own sentences, as the Data Quality Manager screen shows them.
 
 import { button } from "../../components.js";
 import { esc, fmtStamp } from "../../dom.js";
@@ -191,7 +191,7 @@ export function doctorChangesHtml(changes, caseId) {
   if (!caseId) return "";
   const link = `<div class="pg-p">${button({ label: "See the full approved plan", href: doctorHref(caseId), kind: "tertiary", attrs: "data-dd-plan" })}</div>`;
   if (!changes) {
-    return `<section class="card" data-dd-changes><h3>What the Data Doctor changed</h3><p class="pg-p muted" data-dd-error>The Data Doctor's record of the changes could not be loaded just now. Reload the page to try again.</p>${link}</section>`;
+    return `<section class="card" data-dd-changes><h3>What the Data Quality Manager changed</h3><p class="pg-p muted" data-dd-error>The Data Quality Manager's record of the changes could not be loaded just now. Reload the page to try again.</p>${link}</section>`;
   }
   const who = `${changes.entity}s`;
   const funnel = changes.funnel
@@ -242,5 +242,5 @@ export function doctorChangesHtml(changes, caseId) {
   const body = nothing
     ? `<p class="pg-p muted" data-dd-none>The approved plan made no change to the file itself.</p>`
     : `${funnel}${changes.groups.slice(0, 2).map(group).join("")}${removed}${added}${changes.groups.slice(2).map(group).join("")}`;
-  return `<section class="card" data-dd-changes><h3>What the Data Doctor changed</h3>${body}${decided}${approved}${link}<div class="pg-body"></div></section>`;
+  return `<section class="card" data-dd-changes><h3>What the Data Quality Manager changed</h3>${body}${decided}${approved}${link}<div class="pg-body"></div></section>`;
 }

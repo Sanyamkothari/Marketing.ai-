@@ -1,6 +1,6 @@
-/* "Connect your data" (Plan O, v1): with the Data Doctor on, the Data page starts with ONE action. Choosing files there
-   (several at once) goes straight into the Data Doctor, which reads them together as one new check; the other kinds of
-   source stay behind a quiet button. The fake API is the one of the other Data Doctor suites (`common.mjs`). */
+/* "Connect your data" (Plan O, v1): with the Data Quality Manager on, the Data page starts with ONE action. Choosing files there
+   (several at once) goes straight into the Data Quality Manager, which reads them together as one new check; the other kinds of
+   source stay behind a quiet button. The fake API is the one of the other Data Quality Manager suites (`common.mjs`). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -63,7 +63,7 @@ if (!process.env.DDS_FIXTURES) {
     const files = [new File(["a,b\n1,2\n"], "customers.csv"), new File(["a,b\n1,2\n"], "orders.csv")];
     Object.defineProperty(input, "files", { value: files });
     input.dispatchEvent(new window.Event("change", { bubbles: true }));
-    await until(() => window.location.hash === "#/data/check", 3000, "the Data Doctor tab");
+    await until(() => window.location.hash === "#/data/check", 3000, "the Data Quality Manager tab");
     await until(() => world.posted.some((p) => p.path === "/cases"), 4000, "the check opened");
     assert.equal(world.uploads, 2, "both files were sent");
     const made = world.posted.find((p) => p.path === "/cases");

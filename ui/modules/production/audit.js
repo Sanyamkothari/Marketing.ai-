@@ -64,7 +64,7 @@ export const FAMILIES = [
   ["copy.", "Campaign copy"],
   ["indexes.", "AI assistant"],
   ["pilot.", "Reports and feedback"],
-  ["settings.", "Settings"],
+  ["settings.", "Configurations"],
   ["audit.", "Use of the audit log"],
 ];
 
@@ -331,7 +331,7 @@ const detailsText = (details) =>
     .map(([key, value]) => `${key}=${value === null ? EM_DASH : value}`)
     .join(" · ");
 
-/** Who did it, as a name: a signed-in person, "someone not signed in", or Marketing AI itself. */
+/** Who did it, as a name: a signed-in person, "someone not signed in", or Campaign Manager.ai itself. */
 function who(event) {
   if (event.actor_kind === "anonymous") return "Someone not signed in";
   const name = personName(event.actor_id);

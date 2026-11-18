@@ -381,7 +381,7 @@ def read_roi(
         client_name=client_name,
         campaign_title=campaign.title if campaign else "",
         simulated_note=campaign.simulated_effect if campaign else "",
-        # Plan O M242 (DEC-1812 (h)): only a run the Data Doctor flow  gave a money basis has
+        # Plan O M242 (DEC-1812 (h)): only a run the Data Quality Manager flow  gave a money basis has
         # one; every other run reads None and the document is byte-identical.
         money=report_money(load_money_basis(storage, run_id)),
     )
@@ -664,7 +664,7 @@ def read_proof(
         return view
     if fmt == "json":
         return Response(view.model_dump_json(), media_type="application/json")
-    # Plan O M242 (DEC-1812 (h)): the currency lines of the campaign's run, when the Data Doctor flow gave it a basis.
+    # Plan O M242 (DEC-1812 (h)): the currency lines of the campaign's run, when the Data Quality Manager flow gave it a basis.
     money = report_money(money_basis_for_campaign(storage, campaign_id))
     return _report(proof_document(view, money=money), fmt, f"value_proof_{campaign_id}")
 

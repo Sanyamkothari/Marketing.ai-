@@ -80,7 +80,7 @@ const { w, calls, forms } = installOps({
 await import("../../../../../ui/app.js");
 await import("../../../../../ui/modules/production/index.js");
 const session = await import("../../../../../ui/modules/production/session.js");
-// Plan H M82 (DEC-1113): the links that were in the top bar are on the Settings page; this is what
+// Plan H M82 (DEC-1113): the links that were in the top bar are on the Configurations page; this is what
 // that page offers to the person signed in now, drawn by its own pure builder.
 const { settingsHtml } = await import("../../../../../ui/modules/simple/pages.js");
 const offers = (href) => settingsHtml({ can: (m, p) => session.can(m, p), status: "signed-in" }).includes(`href="${href}"`);
@@ -92,13 +92,13 @@ const heading = () => ($("main h1") || {}).textContent || "";
 const cardTitles = () => $$("main .card h3").map((h) => h.textContent).join(" | ");
 /** The breadcrumb as [label, href] pairs, href null for the screen itself (docs/UI_AUDIT.md §8.4 item 12). */
 const crumbTrail = () => $$("#app .crumbs a, #app .crumbs .cur").map((e) => [e.textContent, e.getAttribute("href")]);
-const SETTINGS = ["Settings", "#/settings"];
+const SETTINGS = ["Configurations", "#/settings"];
 const RESULTS = ["Results", "#/results"];
 
-test("the Analyst's schedule list shows every schedule with its cadence, and Settings links here", async () => {
+test("the Analyst's schedule list shows every schedule with its cadence, and Configurations links here", async () => {
   await until(() => $$("tr[data-schedule]").length === fixture("schedules").schedules.length, 3000, "the schedules");
-  assert.ok(offers("#/monitoring/schedules"), "Schedules on the Settings page");
-  assert.deepEqual(crumbTrail(), [SETTINGS, ["Schedules", null]], "Settings › Schedules, not Home › Model health › Schedules");
+  assert.ok(offers("#/monitoring/schedules"), "Schedules on the Configurations page");
+  assert.deepEqual(crumbTrail(), [SETTINGS, ["Schedules", null]], "Configurations › Schedules, not Home › Model health › Schedules");
   assert.match(rowOf(ids.score_schedule).textContent, /Monthly · 02:00 Asia\/Kolkata/);
   assert.match(rowOf(ids.drift_schedule).textContent, /0 \* \* \* \* · UTC/);
   assert.equal($("#pb-schedule-create-submit").disabled, false);
@@ -322,7 +322,7 @@ test("a Viewer reads everything but every change is refused in place, and a refu
 test("an Admin is not an Analyst: the Privacy link is offered, running a schedule is not", async () => {
   session.storeToken("tok-admin", null);
   await session.loadMe();
-  assert.ok(offers("#/privacy/consent"), "Privacy on the Settings page");
+  assert.ok(offers("#/privacy/consent"), "Privacy on the Configurations page");
   w.location.hash = "#/monitoring/runs";
   w.location.hash = "#/monitoring/schedules";
   await until(() => $$("tr[data-schedule]").length > 0 && $$(".pb-why").length > 0, 3000, "the list");

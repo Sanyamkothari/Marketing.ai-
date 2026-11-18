@@ -1,11 +1,11 @@
-# Outcomes from events (Plan L M157, DEC-1570): the sentences Data Doctor offers when no file has a use
+# Outcomes from events (Plan L M157, DEC-1570): the sentences Data Quality Manager offers when no file has a use
 # case's outcome but an event log can define it ("a customer has churned when there is no recharge for
 # 60 days after the snapshot").
 #
 # Read by engine/doctor/outcomes.py. Each template is a sentence with blanks, the kind of outcome it
 # builds (an onboarding `LabelSpec`: `event_absence` - nothing happened in the window - or
 # `event_presence` - something did) and the choices the person picks from. Only those two kinds are
-# offered: they need nothing but a customer ID and a date, so every count Data Doctor shows is one the
+# offered: they need nothing but a customer ID and a date, so every count Data Quality Manager shows is one the
 # onboarding label builder measured on the files. A `column` outcome is a column a file already has
 # (that is M151's diagnosis), and a `value_threshold` outcome needs a condition the person writes
 # (Build from raw tables). Nothing here is ever built until the person picks one sentence and says yes.
@@ -44,7 +44,7 @@ event_words:
   - call
   - session
 
-# What happened, in plain words, by what Data Doctor read the file as, when its name has none of the
+# What happened, in plain words, by what Data Quality Manager read the file as, when its name has none of the
 # words above.
 kind_words:
   activity: activity

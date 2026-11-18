@@ -1,4 +1,4 @@
-"""Plan O M247 (DEC-1817): one flow from the Data page to the campaign, on ONE Data Doctor case, in a real browser.
+"""Plan O M247 (DEC-1817): one flow from the Data page to the campaign, on ONE Data Quality Manager case, in a real browser.
 
 The real app runs under uvicorn with the campaigns layout, on an empty store with no AI
 service connected. Chromium opens the Data page's "Check my data" (no goal), and a marketer goes:
@@ -12,7 +12,7 @@ service connected. Chromium opens the Data page's "Check my data" (no goal), and
 
 The screen is the chat (`ui/modules/datadoctor/chat.js`): the cards of `view.conversation`, one approval card.
 The clicks from the file to the started campaign are pinned (`CLICKS_PINNED`): a change that adds one fails here.
-CHANGED ON PURPOSE (agent-style Data Doctor plan): the earlier screen made the person approve, and then choose to
+CHANGED ON PURPOSE (agent-style Data Quality Manager plan): the earlier screen made the person approve, and then choose to
 continue without the change left out, as a second click (`CHOICES_AFTER_APPROVE`); the one card now carries that choice
 - the change is listed in the card as a checkbox, unticked and "Left out unless you agree", right above the button - so
 Approve and the start are one click. The server's rules are untouched: the card sends the exact sentence, and the own
@@ -81,7 +81,7 @@ def config_root(workdir: Path) -> Path:
 @pytest.fixture(scope="module")
 def customers(workdir: Path, config_root: Path) -> Path:
     """One row per customer, with a second column that holds a different value on every row: which one names the
-    customer is the one thing Data Doctor cannot tell from the values, so it asks."""
+    customer is the one thing Data Quality Manager cannot tell from the values, so it asks."""
     frame = generate(GenerationSpec(GOAL, rows=ROWS, seed=SEED, variant=CLEAN, config_root=config_root))
     frame.insert(1, "member_code", [f"M{700000 + 3 * i}" for i in range(len(frame))])
     path = workdir / "customers.csv"

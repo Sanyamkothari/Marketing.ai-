@@ -9,7 +9,7 @@ stops there (`AnswerPending`): no answer is ever guessed.
 The order of one dataset, and what each step may read:
 
 1. **Profile** (numbers only, no customer rows) of the TRAIN half. TEST is never read.
-2. **Data Doctor** and **Proposer** read that profile. The Proposer's up-to-three candidates come from the
+2. **Data Quality Manager** and **Proposer** read that profile. The Proposer's up-to-three candidates come from the
    fixed menu; `candidate_from_spec` turns them into typed candidates (nothing is executed).
 3. **Evaluate** on TRAIN only: the same inner customer split the fixed-list Scientist uses
    (`autonomy.scientist.run_scientist`), every candidate fitted on one half and scored on the other.
@@ -205,7 +205,7 @@ class AiPlan:
 
 
 def plan(data: BenchData, train: IntArray, setup: AiSetup) -> AiPlan:
-    """Profile of TRAIN, then the Data Doctor, then the Proposer. Raises `AnswerPending` at the first
+    """Profile of TRAIN, then the Data Quality Manager, then the Proposer. Raises `AnswerPending` at the first
     prompt that has no answer (cheap: only the profile has been built)."""
     profile = train_profile(data, train)
     diagnosis = run_data_doctor(setup.llm, profile)

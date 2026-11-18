@@ -1,4 +1,4 @@
-"""Data Doctor's intake through the API (Plan L M150, DEC-1501, DEC-1504).
+"""Data Quality Manager's intake through the API (Plan L M150, DEC-1501, DEC-1504).
 
 `POST /uploads` and `POST /clients/{id}/sources` run intake between the write and ingest: a workbook
 becomes its table, a report export loses its title and total rows, the response says what was done,

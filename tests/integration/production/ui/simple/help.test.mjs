@@ -1,6 +1,6 @@
 /* Plan M M173 (DEC-1603): the Help (?) menu in the whole page, with demo mode OFF. Take the tour (the real
    pages, skipping a step whose elements are not there), Glossary, Send feedback and What's new; the page each
-   of them opens; the orphan routes now linked from Settings; `#/industry/<id>` going Home; and a readiness
+   of them opens; the orphan routes now linked from Configurations; `#/industry/<id>` going Home; and a readiness
    link by goal. The fake API is the one `fake.mjs` builds from the real app's answers. */
 import { test } from "node:test";
 import fs from "node:fs";
@@ -78,7 +78,7 @@ test("the tour starts from the Help menu outside demo mode, on the real pages, e
     ["Home", "#/"],
     ["Connections", "#/connections"],
     ["Results", "#/results"],
-    ["Settings", "#/settings"], // the pilot Reports page is frozen for v1 (stage 0): the tour skips it
+    ["Configurations", "#/settings"], // the pilot Reports page is frozen for v1 (stage 0): the tour skips it
     ["Help", null],
   ];
   assert.equal($("#tn-help").hidden, true, "starting the tour closes the menu");
@@ -97,7 +97,7 @@ test("the tour starts from the Help menu outside demo mode, on the real pages, e
 test("a step whose elements are not on the page is skipped, and Back skips the same way", async () => {
   await go("#/");
   TOUR_TIMING.skipAfterMs = 700; // long enough for a page to draw, short enough to wait for a missing element
-  hidden = (el) => el.matches("[data-settings-main], [data-settings-advanced]"); // Settings draws, but its elements are not there
+  hidden = (el) => el.matches("[data-settings-main], [data-settings-advanced]"); // Configurations draws, but its elements are not there
   w.document.querySelector("#pb-bar .tb-help-btn").click();
   $("[data-pe-tour-start]").click();
   await until(() => $("#pe-tour"), 2000, "the tour card");
@@ -110,10 +110,10 @@ test("a step whose elements are not on the page is skipped, and Back skips the s
   next();
   await until(() => title() === "Results", 2000, "Results");
   next();
-  await until(() => title() === "Settings", 2000, "Settings is shown first");
-  await until(() => title() === "Help", 3000, "Settings is skipped after a moment: no element of its page");
+  await until(() => title() === "Configurations", 2000, "Configurations is shown first");
+  await until(() => title() === "Help", 3000, "Configurations is skipped after a moment: no element of its page");
   back();
-  await until(() => title() === "Settings", 2000, "back to Settings");
+  await until(() => title() === "Configurations", 2000, "back to Configurations");
   await until(() => title() === "Results", 3000, "going back skips it too");
   hidden = () => false;
   TOUR_TIMING.skipAfterMs = 120;
@@ -204,7 +204,7 @@ test("Glossary: Plan M's words and what they mean, with the engine's names folde
   // What is visible outside the folded section never uses an engine word (Plan M §4.1's right-hand column).
   const visible = [...$("main").children].filter((el) => !el.querySelector("[data-technical]")).map((el) => el.textContent).join(" ");
   assert.doesNotMatch(visible, /\b(use case|treat list|scored list|holdout|control group|uplift|propensity|AUUC|Qini|SHAP|PSI|champion|challenger|recipe|arbitration)\b/i);
-  assert.equal(w.document.title, "Glossary · Marketing AI");
+  assert.equal(w.document.title, "Glossary · Campaign Manager.ai");
   assert.equal($("#pb-bar .tn-item.on"), null, "no place of the bar is marked");
 });
 
@@ -216,7 +216,7 @@ test("What's new: the short list in whats-new.json, newest first", async () => {
   const titles = $$("[data-news] strong").map((el) => el.textContent);
   assert.deepEqual(titles, file.entries.map((e) => e.title));
   assert.equal(titles[0], "A Help menu");
-  assert.equal(w.document.title, "What's new · Marketing AI");
+  assert.equal(w.document.title, "What's new · Campaign Manager.ai");
 });
 
 test("whats-new.json is a short list of entries that each have a day, a title and one sentence", () => {
@@ -263,7 +263,7 @@ test("#/industry/<id> goes Home, which lists the goals of the other industries",
   assert.equal($(`[data-other-goals] a[href="#/uc/${generic.stages[0].use_cases[0].id}"]`), null);
 });
 
-test("Settings links every orphan route (Costs, Data Doctor, Check a past campaign, campaigns waiting, approvals) and hides what a role may not open", async () => {
+test("Configurations links every orphan route (Costs, Data Quality Manager, Check a past campaign, campaigns waiting, approvals) and hides what a role may not open", async () => {
   const { settingsHtml } = await import("../../../../../ui/modules/simple/pages.js");
   const draw = (can) => {
     const holder = w.document.createElement("div");

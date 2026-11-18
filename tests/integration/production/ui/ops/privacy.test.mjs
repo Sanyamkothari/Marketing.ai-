@@ -75,7 +75,7 @@ const { w, calls, forms, saved } = installOps({
 await import("../../../../../ui/app.js");
 await import("../../../../../ui/modules/production/index.js");
 const session = await import("../../../../../ui/modules/production/session.js");
-// Plan H M82 (DEC-1113): the links that were in the top bar are on the Settings page; this is what
+// Plan H M82 (DEC-1113): the links that were in the top bar are on the Configurations page; this is what
 // that page offers to the person signed in now, drawn by its own pure builder.
 const { settingsHtml } = await import("../../../../../ui/modules/simple/pages.js");
 const offers = (href) => settingsHtml({ can: (m, p) => session.can(m, p), status: "signed-in" }).includes(`href="${href}"`);
@@ -101,10 +101,10 @@ function nowhereBut(id, body) {
 
 test("the Admin's consent screen lists the purposes and which use cases they gate", async () => {
   await until(() => $("#pb-consent-import"), 3000, "the consent screen");
-  assert.ok(offers("#/privacy/consent"), "Privacy on the Settings page");
-  // docs/UI_AUDIT.md §8.4 item 12: Settings › Privacy › …, not Home › Admin › Privacy › …
+  assert.ok(offers("#/privacy/consent"), "Privacy on the Configurations page");
+  // docs/UI_AUDIT.md §8.4 item 12: Configurations › Privacy › …, not Home › Admin › Privacy › …
   const trail = $$("#app .crumbs a, #app .crumbs .cur").map((e) => [e.textContent, e.getAttribute("href")]);
-  assert.deepEqual(trail.slice(0, 2), [["Settings", "#/settings"], ["Privacy", "#/privacy/consent"]]);
+  assert.deepEqual(trail.slice(0, 2), [["Configurations", "#/settings"], ["Privacy", "#/privacy/consent"]]);
   assert.equal(trail.length, 3);
   for (const purpose of fixture("purposes").purposes) assert.match(text(), new RegExp(purpose.label));
   assert.match(text(), /not legal advice/);

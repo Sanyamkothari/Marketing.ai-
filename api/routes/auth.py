@@ -283,7 +283,7 @@ def me(request: Request, principal: PrincipalDep, settings: SettingsDep) -> MeRe
             logo_alt=settings.brand_logo_alt,
             color=settings.brand_color,
         ),
-        data_doctor=True,  # PLAN-O (M247): the one Data Doctor screen is always on
+        data_doctor=True,  # PLAN-O (M247): the one Data Quality Manager screen is always on
     )
 
 

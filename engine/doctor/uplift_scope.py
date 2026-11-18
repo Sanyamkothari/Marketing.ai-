@@ -1,4 +1,4 @@
-"""Uplift goals in the Data Doctor: is this a campaign test with a random control group? (roadmap 2.2).
+"""Uplift goals in the Data Quality Manager: is this a campaign test with a random control group? (roadmap 2.2).
 
 A campaign test (Hillstrom's e-mail file: treated customers, a control group, the outcome of the next two
 weeks) can answer "who is changed by the campaign" - but only when who got the campaign was decided at random.

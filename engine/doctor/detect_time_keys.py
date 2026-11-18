@@ -1,4 +1,4 @@
-"""The Data Doctor checks the keys, the dates and the newest rows of every file, with no AI.
+"""The Data Quality Manager checks the keys, the dates and the newest rows of every file, with no AI.
 
 One detector (`engine.doctor.visit.DetectorPort`) runs the guards of `engine.doctor.checks_time_keys` on the rows
 the visit read (the whole file, or a random sample of it) and gives back, by how serious each finding is:

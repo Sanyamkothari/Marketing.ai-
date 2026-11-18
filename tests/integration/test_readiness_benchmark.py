@@ -1,12 +1,12 @@
 """Plan O M234 acceptance: on the 30 Plan L benchmark files, every `ready` file's split and training finish
 (DEC-1804 (e)).
 
-Each benchmark file goes the way Plan L M160 takes it - upload, then the Data Doctor visit to Approve with
+Each benchmark file goes the way Plan L M160 takes it - upload, then the Data Quality Manager visit to Approve with
 no person - and the readiness report is computed on the prepared copy Approve wrote. One
 test takes the plainest and the messiest file and runs the engine's own prepare, split and train-only fit
 on every `ready` copy; the other takes all thirty and trains each `ready` copy to the end through
 `POST /runs`, with plan §10's quick settings, and a last test holds the number of ready files to the
-Plan L run's, so the claim cannot pass by finding no file ready. All three are slow (they drive the Data Doctor
+Plan L run's, so the claim cannot pass by finding no file ready. All three are slow (they drive the Data Quality Manager
 visit to Approve on real benchmark files).
 """
 

@@ -15,11 +15,11 @@ agents) started after Plan E, so its `PLAN-G` block follows Plan E's (DEC-1000).
 value first) was set up after Plan I, so its `PLAN-J` block follows Plan G's in the code files and Plan
 I's in `docs/DECISIONS.md`, the last block either file has (DEC-1300). Plan I and Plan D carry blocks
 of their own in `docs/DECISIONS.md` and the old README only (now `docs/history/README_MILESTONES.md`); they are not in `PHASES`, so this test does
-not pin them. Plan L (Data Doctor) was set up after Plan J, so its `PLAN-L` block follows Plan J's in every
+not pin them. Plan L (Data Quality Manager) was set up after Plan J, so its `PLAN-L` block follows Plan J's in every
 shared file (DEC-1500). Plan K (agents that check) was set up after Plan L reached `main`, so its
 `PLAN-K` block follows Plan L's in every shared file (DEC-1400). Plan M (a product a marketer
 understands in minutes) was set up after Plan K, so its `PLAN-M` block follows Plan K's in every shared
-file (DEC-1600 (j)). Plan O (Data Doctor, the one data agent) was set up after Plan M, so its `PLAN-O` block
+file (DEC-1600 (j)). Plan O (Data Quality Manager, the one data agent) was set up after Plan M, so its `PLAN-O` block
 follows Plan M's in every shared file (DEC-1800 (a)); Plan N's range is proposed, not claimed, and has no block.
 
 `docs/API.md` is in §4's list and deliberately absent from this one: it is generated and `make

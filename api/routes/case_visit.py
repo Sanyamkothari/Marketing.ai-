@@ -1,4 +1,4 @@
-"""The Data Doctor visit over a case (Plan O M235, DEC-1805): resume it, choose a goal, answer, decide, approve, chat.
+"""The Data Quality Manager visit over a case (Plan O M235, DEC-1805): resume it, choose a goal, answer, decide, approve, chat.
 
 Mounted by the `PLAN-O (M235)` hook in `api/main.py`, beside M231's.
 
@@ -10,7 +10,7 @@ Mounted by the `PLAN-O (M235)` hook in `api/main.py`, beside M231's.
 | `POST /cases/{case_id}/decisions` | Analyst | Ticks or unticks a suggestion of the active section; unticked with `park_for`, it waits for the one who would know and is left out until resumed. |
 | `POST /cases/{case_id}/approval` | Analyst | Approves what the preview showed; recorded with the user id and the sentence shown. With `yeses` (`view.approval.yeses`) it also gives every stop's yes and every own-yes change's yes the person was shown, all checked before any is written; `digest` is `view.approval.digest` as read. The two routes below stay and run the same checks. |
 | `POST /cases/{case_id}/acknowledgements` | Analyst | Says yes to one stop of the plan, by its `key` (`view.ledger.findings[].key`), with an optional reason; the stop may have been found on a sample, on the whole file before approval, or by the final check (`scope`). Approve is refused while a stop has no yes; a yes holds while the stop's count stays at or below the one said yes to, and a changed plan takes it away; a hard rule (`acknowledgeable` false) takes no yes (`409 STOP_NOT_ACKNOWLEDGEABLE`). |
-| `POST /cases/{case_id}/chat` | Analyst | Writes to Data Doctor; with no AI service the reply says so and nothing else changes. |
+| `POST /cases/{case_id}/chat` | Analyst | Writes to Data Quality Manager; with no AI service the reply says so and nothing else changes. |
 | `POST /cases/{case_id}/confirmations` | Analyst | Plan O M246: the own yes of one APPROVE-class item, with the exact sentence read (the item's role is checked). |
 | `POST /cases/{case_id}/standing-answers/{answer_id}/revoke` | Analyst | Plan O M246: revokes a standing answer; its question is asked again. |
 | `GET /cases/{case_id}/ai` | Viewer | Whether the client has let the Doctor's AI read masked summaries (who and when), and what the case has used of its AI limit. |
@@ -73,20 +73,20 @@ def _policy(action: str, purpose: str) -> RoutePolicy:
 
 
 POLICIES: Final[dict[tuple[str, str], RoutePolicy]] = {
-    ("POST", "/cases/{case_id}/visit"): _policy("cases.visit", "continue a Data Doctor visit"),
-    ("POST", "/cases/{case_id}/goal"): _policy("cases.goal", "choose the goal of a Data Doctor case"),
-    ("POST", "/cases/{case_id}/answers"): _policy("cases.answer", "answer Data Doctor's question"),
+    ("POST", "/cases/{case_id}/visit"): _policy("cases.visit", "continue a Data Quality Manager visit"),
+    ("POST", "/cases/{case_id}/goal"): _policy("cases.goal", "choose the goal of a Data Quality Manager case"),
+    ("POST", "/cases/{case_id}/answers"): _policy("cases.answer", "answer Data Quality Manager's question"),
     ("POST", "/cases/{case_id}/decisions"): _policy(
-        "cases.decide", "tick or untick a Data Doctor suggestion"
+        "cases.decide", "tick or untick a Data Quality Manager suggestion"
     ),
-    ("POST", "/cases/{case_id}/approval"): _policy("cases.approve", "approve Data Doctor's changes"),
-    ("POST", "/cases/{case_id}/chat"): _policy("cases.chat", "write to Data Doctor"),
+    ("POST", "/cases/{case_id}/approval"): _policy("cases.approve", "approve Data Quality Manager's changes"),
+    ("POST", "/cases/{case_id}/chat"): _policy("cases.chat", "write to Data Quality Manager"),
     ("POST", "/cases/{case_id}/acknowledgements"): _policy(
-        "cases.acknowledge", "say yes to one safety stop of Data Doctor's plan"
+        "cases.acknowledge", "say yes to one safety stop of Data Quality Manager's plan"
     ),
     # Plan O M246 (DEC-1816): the protocol's actions on a case. The item's own role is checked by the protocol.
     ("POST", "/cases/{case_id}/confirmations"): _policy(
-        "cases.confirm", "give the own yes to one of Data Doctor's changes"
+        "cases.confirm", "give the own yes to one of Data Quality Manager's changes"
     ),
     ("POST", "/cases/{case_id}/standing-answers/{answer_id}/revoke"): _policy(
         "cases.revoke_standing", "revoke a remembered answer"
@@ -828,7 +828,7 @@ def revoke_standing_answer(
     return _done(request, case)
 
 
-@router.post("/cases/{case_id}/chat", response_model=Case, responses=_ERRORS, summary="Write to Data Doctor")
+@router.post("/cases/{case_id}/chat", response_model=Case, responses=_ERRORS, summary="Write to Data Quality Manager")
 def chat_message(
     case_id: str,
     body: ChatRequest,

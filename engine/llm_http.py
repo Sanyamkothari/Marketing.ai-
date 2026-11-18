@@ -112,7 +112,7 @@ PROBLEMS: Final[dict[str, tuple[str, str]]] = {
     "out_of_room": (
         "The model used its whole answer allowance before writing anything.",
         "Models that reason first need more room: raise generative.llm.max_output_tokens "
-        "(generative.llm.data_agent_max_output_tokens for Guided setup, the Data Doctor and the campaign planner), "
+        "(generative.llm.data_agent_max_output_tokens for Guided setup, the Data Quality Manager and the campaign planner), "
         "or choose a model without extended reasoning.",
     ),
     "rate_limited": (

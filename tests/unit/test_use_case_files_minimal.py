@@ -24,7 +24,7 @@ IDENTITY_PREFIXES = (
     # with no engine default to differ from - `engine.yaml` carries `label: null`, because a use
     # case that has not been onboarded has no outcome definition at all.
     "label",
-    # `duplicates` names the Home goal this use case repeats (the Data Doctor's "also fits"): identity with no
+    # `duplicates` names the Home goal this use case repeats (the Data Quality Manager's "also fits"): identity with no
     # engine default, like `target`.
     "duplicates",
 )

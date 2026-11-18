@@ -98,7 +98,7 @@ UiLayout = Literal["classic", "campaigns"]
 """Which shell the UI draws (Plan M M174): today's top bar (`classic`) or the five-place sidebar (`campaigns`)."""
 
 # --- Plan M M182 (the brand, DEC-1612) ---------------------------------------------------------------
-DEFAULT_BRAND_NAME: Final[str] = "Marketing AI"
+DEFAULT_BRAND_NAME: Final[str] = "Campaign Manager.ai"
 """The product's name in the top bar and the browser tab's title."""
 
 DEFAULT_BRAND_LOGO_ALT: Final[str] = "Minfy"
@@ -933,5 +933,5 @@ def build_services(config: Settings) -> tuple[Any, Any]:
 # ---- END PLAN-K ----
 # ---- PLAN-M (simple UI) — append only below this line ----
 # ---- END PLAN-M ----
-# ---- PLAN-O (Data Doctor) — append only below this line ----
+# ---- PLAN-O (Data Quality Manager) — append only below this line ----
 # ---- END PLAN-O ----

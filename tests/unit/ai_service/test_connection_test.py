@@ -1,7 +1,7 @@
 """`run_test`: the connection test asks what the work asks, and an empty answer is not a green light.
 
 A model that reasons before it replies can spend a small allowance on thinking and return nothing. If
-the test used a tiny allowance and called that "connected", the first Guided setup or Data Doctor turn
+the test used a tiny allowance and called that "connected", the first Guided setup or Data Quality Manager turn
 would fail instead. So the test sends the allowance real data-agent calls get, and an answer with no
 text is `ok: false` - with our own sentence, never the provider's words.
 """

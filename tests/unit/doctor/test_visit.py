@@ -705,7 +705,7 @@ def test_a_port_that_returns_items_gets_them_pending_and_never_ticked_by_the_mod
 def test_a_file_added_while_the_visit_waits_for_approval_is_read_before_anything_is_approved(
     storage: LocalStorage, world: World
 ) -> None:
-    """The Data Doctor page adds a file with `POST /cases/{id}/files` (the plain store) and then resumes the visit:
+    """The Data Quality Manager page adds a file with `POST /cases/{id}/files` (the plain store) and then resumes the visit:
     the plan the person approves must cover that file too, not rest on the first one."""
     case = _generic(storage, world)
     assert case.state is VisitState.APPROVE and case.visit is not None

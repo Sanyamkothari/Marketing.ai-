@@ -1,7 +1,7 @@
 /* Which shell the UI draws, and where every old address lives in the new one (Plan M M174, DEC-1604).
 
    The deployment setting `ui_layout` (`MARKETING_AI_UI_LAYOUT`, engine/settings.py) is "classic" - today's
-   top bar, byte for byte - or "campaigns" - the sidebar of Plan M §3 (Overview, Campaigns, Data, Settings:
+   top bar, byte for byte - or "campaigns" - the sidebar of Plan M §3 (Overview, Campaigns, Data, Configurations:
    the v1 flow; Reports and the approvals bell are out of the menus but their pages work, v1 menus), Help and the profile top right. The API hands it to the browser on
    the call the UI already makes at start-up, `GET /auth/me` (field `ui_layout`), so this module listens to
    the production session and changes nothing until that answer says "campaigns". Before the answer, with
@@ -31,16 +31,16 @@ export const LAYOUT_EVENT = "marketing-ai:layout-changed";
 
 /** Every place a route can belong to, in order (Plan M §3). `href` is where each one opens. A place with
  * `menu: false` (Reports) is out of the sidebar - v1 menus show only the flow - but its pages work and are listed
- * under Settings, More tools. */
+ * under Configurations, More tools. */
 export const PLACES = Object.freeze([
   { id: "overview", label: "Overview", href: "#/overview" },
   { id: "campaigns", label: "Campaigns", href: "#/campaigns" },
   { id: "data", label: "Data", href: "#/data" },
   { id: "reports", label: "Reports", href: "#/reports", menu: false },
-  { id: "settings", label: "Settings", href: "#/settings" },
+  { id: "settings", label: "Configurations", href: "#/settings" },
 ]);
 
-/** The approvals page's "place": no sidebar entry and no bell (v1 approves inside the campaign); Settings, More tools lists it. */
+/** The approvals page's "place": no sidebar entry and no bell (v1 approves inside the campaign); Configurations, More tools lists it. */
 export const BELL = "approvals";
 
 /** The places the sidebar shows: all but those marked `menu: false`. */
@@ -69,31 +69,31 @@ export const ROUTES = Object.freeze([
   { from: "campaigns/:id/*", to: null, home: "campaigns", why: "a campaign's tabs (M176)" },
   { from: "campaign/*", to: null, home: "campaigns", why: "a scoring run's campaign results; the campaign page links it" },
   { from: "uc/*", to: null, home: "campaigns", why: "a goal's own pages, reached from the wizard and Technical" },
-  { from: "generative/connection/*", to: null, home: "settings", why: "the AI service sign-in stays under Settings" },
+  { from: "generative/connection/*", to: null, home: "settings", why: "the AI service sign-in stays under Configurations" },
   { from: "generative/*", to: null, home: "campaigns", why: "the assistant, root-cause notes and copy belong to a goal" },
   // Data (M179)
   { from: "data/*", to: null, home: "data", why: "the Data page (M179)" },
   { from: "connections", to: "#/data", home: "data", why: "connections are the Data page's sources" },
-  { from: "connections/ai/*", to: null, home: "settings", why: "the AI service stays under Settings" },
+  { from: "connections/ai/*", to: null, home: "settings", why: "the AI service stays under Configurations" },
   { from: "connections/*", to: null, home: "data", why: "a connection's own forms keep their route" },
-  // The Data page (M179) has Sources and Data Doctor (#/data/check); #/doctor forwards there.
-  { from: "doctor/*", to: null, home: "data", why: "#/doctor forwards to the Data page's Data Doctor tab" },
+  // The Data page (M179) has Sources and Data Quality Manager (#/data/check); #/doctor forwards there.
+  { from: "doctor/*", to: null, home: "data", why: "#/doctor forwards to the Data page's Data Quality Manager tab" },
   // Reports (M178)
   { from: "reports/*", to: null, home: "reports", why: "the Reports page (M178)" },
   { from: "pilot", to: "#/reports", home: "reports", why: "the old Reports hub is the Reports page" },
-  { from: "pilot/kit/*", to: null, home: "settings", why: "the data request kit is under Settings, Advanced" },
+  { from: "pilot/kit/*", to: null, home: "settings", why: "the data request kit is under Configurations, Advanced" },
   { from: "pilot/*", to: null, home: "reports", why: "one report or Proof Pack keeps its address (a link in an e-mail)" },
   { from: "audit", to: "#/reports/check", home: "reports", why: "auditing a campaign is 'Check a past campaign'" },
   { from: "audit/*", to: null, home: "reports", why: "the audit form's own steps" },
-  // Approvals (out of the menus; Settings, More tools lists it)
-  { from: "approvals/*", to: null, home: BELL, why: "opened from Settings, More tools, or a link" },
-  // Settings, Advanced and Admin
-  { from: "settings/*", to: null, home: "settings", why: "Settings itself" },
-  { from: "cost/*", to: null, home: "settings", why: "Costs, under Settings" },
-  { from: "monitoring/*", to: null, home: "settings", why: "model health and schedules, under Settings, Advanced" },
-  { from: "uplift/*", to: null, home: "settings", why: "the uplift workbench, under Settings, Advanced" },
-  { from: "privacy/*", to: null, home: "settings", why: "Privacy and consent, under Settings" },
-  { from: "admin/*", to: null, home: "settings", why: "Users and the audit log, under Settings, Admin" },
+  // Approvals (out of the menus; Configurations, More tools lists it)
+  { from: "approvals/*", to: null, home: BELL, why: "opened from Configurations, More tools, or a link" },
+  // Configurations, Advanced and Admin
+  { from: "settings/*", to: null, home: "settings", why: "Configurations itself" },
+  { from: "cost/*", to: null, home: "settings", why: "Costs, under Configurations" },
+  { from: "monitoring/*", to: null, home: "settings", why: "model health and schedules, under Configurations, Advanced" },
+  { from: "uplift/*", to: null, home: "settings", why: "the uplift workbench, under Configurations, Advanced" },
+  { from: "privacy/*", to: null, home: "settings", why: "Privacy and consent, under Configurations" },
+  { from: "admin/*", to: null, home: "settings", why: "Users and the audit log, under Configurations, Admin" },
   // No place: signing in, one's own account, and the Help menu's pages
   { from: "signin/*", to: null, home: null, why: "the sign-in screen has no sidebar place" },
   { from: "help/*", to: null, home: null, why: "the glossary and what's new (M173), opened from Help (?) top right" },

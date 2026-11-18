@@ -5,7 +5,7 @@
 | `GET /v2/inbox` | The open items (one sentence, the recommended action, one button each), worst first, and this week's count with the quiet "Handled without you" line |
 | `POST /v2/inbox/{item_id}/act` | Press the item's button: turn on Autopilot, pause, resume in Approve, sync now, trust the data, mark as read. An `open` button answers with where to go |
 | `GET /v2/inbox/history?weeks=8` | Items a person had to look at, per week (the founder's 0-2 target) |
-| `GET /v2/inbox/data` | Everything the data watchdog sees, notes included (the Data Doctor's quiet view) |
+| `GET /v2/inbox/data` | Everything the data watchdog sees, notes included (the Data Quality Manager's quiet view) |
 | `GET /v2/autopilot/{goal_id}` | Has the goal earned Autopilot: "it would have made about $X a month ($low to $high)", the checks, the rule |
 | `POST /v2/autopilot/{goal_id}/turn-on` | The one click (409 with the reason when the bar is not met) |
 | `GET /v2/autopilot/ledger` | Every autonomy change, hash-chained, and whether the chain verifies |

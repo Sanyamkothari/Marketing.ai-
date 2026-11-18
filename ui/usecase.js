@@ -172,7 +172,7 @@ export function useCaseState(uc) {
       // Plan G: the Setup view's tab ("manual", or a registered setup mode's name) and the upload a
       // setup mode filled the form with, so that tab can draw the Run button once it has. Plan H M82
       // (DEC-1114): `null` until the person picks one, which opens the first setup mode offered -
-      // the Data Doctor - and Manual setup where none is.
+      // the Data Quality Manager - and Manual setup where none is.
       setupTab: null,
       setupUpload: null,
       view: "setup",
@@ -858,7 +858,7 @@ function setupForm(uc, s) {
 
 // --- setup modes (Plan G) -------------------------------------------------------------------------
 // A phase module can offer a second way through Setup (`registerSetupMode`, modules/router.js) -
-// today, the Data Doctor. Then the Setup view gets a tab strip: the module's tab, and "Manual setup",
+// today, the Data Quality Manager. Then the Setup view gets a tab strip: the module's tab, and "Manual setup",
 // which is the form above, unchanged. On the module's tab this screen draws the card, the mode switch
 // and two empty elements the module mounts into; once the module has filled the form's state
 // (`host.approved`), the card also draws this form's own validation list and Run button.
@@ -866,7 +866,7 @@ function setupForm(uc, s) {
 const MANUAL = "manual";
 
 /** The tab on show: the one the user picked while it is still offered; before any pick, the first
- * setup mode offered (the Data Doctor, Plan H); else Manual setup. */
+ * setup mode offered (the Data Quality Manager, Plan H); else Manual setup. */
 function activeTab(s, modes) {
   const wanted = s.setupTab === null && modes.length ? modes[0].name : s.setupTab;
   return modes.some((m) => m.name === wanted) ? wanted : MANUAL;
@@ -1307,7 +1307,7 @@ export function useCaseHtml(uc, s) {
     s.view === "running" ? runningHtml(uc, s) : s.view === "results" ? resultsHtml(uc, s) : setupHtml(uc, s);
   // A related link the phase modules offer for the use case itself (`registerRunAction`, asked with
   // no run), drawn quietly after the description. None offers one today: Plan H made uplift step 4
-  // ("Measure the campaign") and put its workbench under Settings → Advanced (UI_AUDIT §8.4 item 8).
+  // ("Measure the campaign") and put its workbench under Configurations → Advanced (UI_AUDIT §8.4 item 8).
   const related = runActionsHtml(uc, null);
   return `<main class="screen t-${esc(uc.marker)}">
     ${pageHead(

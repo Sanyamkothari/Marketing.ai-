@@ -148,7 +148,7 @@ async function failure(error, parts) {
         }),
       ),
     );
-    document.title = `${name} · Marketing AI`;
+    document.title = `${name} · Campaign Manager.ai`;
     return;
   }
   if (api.status === 404) {
@@ -342,12 +342,12 @@ async function renderNow() {
     if (parts[0] && (parts[0] !== "uc" || !parts[1])) {
       // An address nothing owns says so, rather than drawing Home as if it were the page asked for.
       paint(screen(`<h1 class="h1">Page not found</h1>`, notFound("page")));
-      document.title = "Page not found · Marketing AI";
+      document.title = "Page not found · Campaign Manager.ai";
       return;
     }
     if (!parts[0]) {
       await showOverview(null);
-      document.title = "Marketing AI · Minfy";
+      document.title = "Campaign Manager.ai · Minfy";
       return;
     }
     const id = parts[1];
@@ -356,13 +356,13 @@ async function renderNow() {
       uc = await showUseCase(id, parts[3]);
     } else if (PAGES.includes(parts[2])) {
       uc = await showPage(id, parts[2], parts[3]);
-      document.title = `${PAGE_TITLES[parts[2]]} · ${uc.name} · Marketing AI`;
+      document.title = `${PAGE_TITLES[parts[2]]} · ${uc.name} · Campaign Manager.ai`;
       return;
     } else {
-      // `#/uc/<goal>/manual` opens the Setup page on Manual setup (the Data Doctor's "Expert view" link).
+      // `#/uc/<goal>/manual` opens the Setup page on Manual setup (the Data Quality Manager's "Expert view" link).
       uc = await showUseCase(id, null, { manual: parts[2] === "manual" });
     }
-    document.title = `${uc.name} · Marketing AI`;
+    document.title = `${uc.name} · Campaign Manager.ai`;
   } catch (error) {
     await failure(error, parts);
     // <M174>

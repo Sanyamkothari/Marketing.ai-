@@ -1,6 +1,6 @@
 """The reference model: a scripted, careful stand-in for a real model on the chat's AI path (Plan O M248).
 
-It answers the Data Doctor's prompt (`data_doctor`) when a person has spoken, the way a careful model would, from what the prompt
+It answers the Data Quality Manager's prompt (`data_doctor`) when a person has spoken, the way a careful model would, from what the prompt
 shows and nothing else: it looks at the file's format problems first (`find_format_issues`), suggests one fix from
 the fixed list for the first problem it can fix, citing that look, and then replies. Asked for anything else (a
 faster search: the chat has no setting to suggest, that is the training-time question's) it replies in words. It
@@ -31,7 +31,7 @@ _FIXES: Final[dict[str, str]] = {
 """A format problem and the fix from the chat's fixed list that answers it."""
 _MAX_LOOKS: Final[int] = 3
 _DOCTOR_CHAT: Final[str] = "THE PERSON SAYS:"
-"""What only the Data Doctor's chat prompt holds."""
+"""What only the Data Quality Manager's chat prompt holds."""
 
 
 class ReferenceModel(FakeLLMClient):
@@ -46,7 +46,7 @@ class ReferenceModel(FakeLLMClient):
         return super()._body(system, user)
 
     def _doctor_chat(self, user: str) -> str:
-        """One step of the Data Doctor's chat: look at the formats, suggest one fix citing the look, reply."""
+        """One step of the Data Quality Manager's chat: look at the formats, suggest one fix citing the look, reply."""
         from tests.fixtures.doctor_eval.chat_model import _MESSAGE, _results
 
         found = _MESSAGE.search(user)

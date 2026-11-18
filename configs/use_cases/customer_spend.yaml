@@ -12,7 +12,7 @@ problem_type: regression
 target:
   column: spend_next_90d
   definition: The amount the customer spent in the 90 days after the snapshot date
-  label_source: Order history, added up after the snapshot date (the Data Doctor proposes the query; the person approves it)
+  label_source: Order history, added up after the snapshot date (the Data Quality Manager proposes the query; the person approves it)
 
 model_search:
   metric: mae                               # the typical miss in money; a few very large customers do not dominate it

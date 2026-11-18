@@ -1,6 +1,6 @@
 """The remaining wrapper tools and `explain` (Plan O M236, DEC-1806; the design §5.5).
 
-Functions the product already has, made Data Doctor tools with typed inputs and outputs, and one new tool:
+Functions the product already has, made Data Quality Manager tools with typed inputs and outputs, and one new tool:
 
 | # | Tool | Kind | Wraps |
 |---|---|---|---|
@@ -314,7 +314,7 @@ def _propose_mapping(parsed: MappingArgs, ctx: DataToolContext) -> MappingPropos
     if role is None:
         raise DataToolError(
             "TOOL_INPUT_INVALID",
-            "Data Doctor cannot tell what kind of file this is; name its role.",
+            "Data Quality Manager cannot tell what kind of file this is; name its role.",
             status=422,
         )
     if role not in _roles(ctx).roles:
@@ -1455,12 +1455,12 @@ def register_wrappers(registry: DataToolRegistry) -> tuple[str, ...]:
                 output_model=output,
                 route_policy=_policy(
                     (
-                        "ask Data Doctor for a suggestion"
+                        "ask Data Quality Manager for a suggestion"
                         if kind is DataToolKind.PROPOSE
                         else (
                             "ask for an approval"
                             if kind is DataToolKind.ASK
-                            else "ask Data Doctor about the data"
+                            else "ask Data Quality Manager about the data"
                         )
                     ),
                     name,

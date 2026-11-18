@@ -277,7 +277,7 @@ def drift_question(
             QuestionOption(
                 option_id="review",
                 label="Review the change and approve the preparation again",
-                effect="Opens the file in Data Doctor; nothing is trained or scored until it is approved.",
+                effect="Opens the file in Data Quality Manager; nothing is trained or scored until it is approved.",
             ),
             QuestionOption(
                 option_id="stop",
@@ -295,7 +295,7 @@ def drift_question(
             QuestionOption(
                 option_id="review",
                 label="Review it first",
-                effect="Opens the file in Data Doctor before it is used.",
+                effect="Opens the file in Data Quality Manager before it is used.",
             ),
         )
     return Question(
@@ -482,7 +482,7 @@ def check_contract(
                 _finding(
                     "NEW_COLUMN",
                     f"'{name}' is new since the preparation was approved; it is not used.",
-                    f"This file has a new column '{name}'. It is left as it is; should Data Doctor look at it?",
+                    f"This file has a new column '{name}'. It is left as it is; should Data Quality Manager look at it?",
                     stops=False,
                     slot=slot,
                     column=name,

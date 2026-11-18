@@ -1,5 +1,5 @@
 # configs/doctor/out_of_scope.yaml
-# The exact sentences Data Doctor says when a situation is outside this version of the product
+# The exact sentences Data Quality Manager says when a situation is outside this version of the product
 # (docs/DATA_DOCTOR_SCENARIOS.md, section 4). The agent and the rules fetch them by code through
 # `engine.doctor.out_of_scope.out_of_scope`, so the same situation always gets the same words.
 # `{placeholders}` are filled by the caller. `request` is the selector of the data request message

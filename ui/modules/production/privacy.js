@@ -78,7 +78,7 @@ export const PRIVACY_TABS = [
 const LEGAL =
   "These are engineering controls that support India's DPDP Act. They are not legal advice; your compliance team decides how they are used.";
 
-/** Settings › Privacy › <title> (Privacy is a Settings entry, Plan H M82). */
+/** Configurations › Privacy › <title> (Privacy is a Configurations entry, Plan H M82). */
 export const privacyHead = (title, desc = "") =>
   screenHead({
     trail: [SETTINGS_CRUMB, { label: "Privacy", href: "#/privacy/consent" }],
@@ -429,7 +429,7 @@ function progressTable(progress) {
 
 function retryForm(job) {
   return `<form id="pb-erasure-retry" class="pb-stack" novalidate autocomplete="off" data-request="${esc(job.request_id)}">
-    <p class="pb-desc">Some files could not be changed after every retry. Type the same customer ID again to try once more: it was never stored, and Marketing AI checks it is the same customer.</p>
+    <p class="pb-desc">Some files could not be changed after every retry. Type the same customer ID again to try once more: it was never stored, and Campaign Manager.ai checks it is the same customer.</p>
     ${principalField("principal_id")}
     <div class="pb-form-actions">${actionButton("POST", "/privacy/erasure/{request_id}/retry", {
       cls: "btn danger",
@@ -485,7 +485,7 @@ function erasureOutcome() {
     ? `${partly ? "Mostly done" : "Done"}: this customer was removed from ${fmtInt(files)} file${files === 1 ? "" : "s"} (${fmtInt(
         rows,
       )} row${rows === 1 ? "" : "s"} removed${r.cells_masked ? `, ${fmtInt(r.cells_masked)} value${r.cells_masked === 1 ? "" : "s"} blanked` : ""}).`
-    : "Done: this customer was not found in any file Marketing AI holds.";
+    : "Done: this customer was not found in any file Campaign Manager.ai holds.";
   return `<div class="pb-report" role="status"><p class="pb-lead">${esc(lead)}</p>
     ${modelsFlagged(r.models_flagged)}
     ${
@@ -591,7 +591,7 @@ export const erasureHtml = () =>
     "erasure",
     "Erase a customer's data",
     () => `${erasureCard()}${registerCard()}`,
-    "Finds this customer in every file Marketing AI holds and permanently removes them. This cannot be undone.",
+    "Finds this customer in every file Campaign Manager.ai holds and permanently removes them. This cannot be undone.",
   );
 
 // --- access requests ----------------------------------------------------------------------------
@@ -629,7 +629,7 @@ export const accessHtml = () =>
     "access",
     "Export a customer's data",
     accessCard,
-    "Download everything Marketing AI holds about one customer, to answer their request for a copy.",
+    "Download everything Campaign Manager.ai holds about one customer, to answer their request for a copy.",
   );
 
 // --- binding ------------------------------------------------------------------------------------

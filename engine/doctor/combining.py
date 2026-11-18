@@ -1,4 +1,4 @@
-"""The Data Doctor combines several files, with no AI: a join or a stack, proposed as one change with its counts.
+"""The Data Quality Manager combines several files, with no AI: a join or a stack, proposed as one change with its counts.
 
 One detector (`engine.doctor.visit.DetectorPort`) reads how the case's files fit together
 (`engine.doctor.joins.how_files_fit`, kept in the case's diagnosis) and gives back:

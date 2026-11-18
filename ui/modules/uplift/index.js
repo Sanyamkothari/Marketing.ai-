@@ -1,7 +1,7 @@
 // Phase 3b's entry point: the uplift screens (plan B §8), registered with `ui/modules/router.js`.
 //
 // HOW A USER REACHES THE UPLIFT SCREENS
-//   * From Settings → Advanced: "Uplift workbench" (`ui/modules/simple/pages.js`) opens `#/uplift`.
+//   * From Configurations → Advanced: "Uplift workbench" (`ui/modules/simple/pages.js`) opens `#/uplift`.
 //   * Not from a use case's header: Plan H makes uplift step 4 of a use case, "Measure the campaign"
 //     (`ui/modules/measure/`, whose "Learn who to contact next time" trains an uplift model and links
 //     to its contact list), so a use case offers no link to this workbench (UI_AUDIT §8.4 item 8).
@@ -151,7 +151,7 @@ async function renderSetup(app, mine, ucId, runId, mode = null) {
   activeSetup = uc.id;
   paint(app, upliftScreenHtml(uc, controller.state), () => controller.bind(app));
   if (controller.state.view === "running") controller.poll();
-  document.title = `${uc.name} · Uplift · Marketing AI`;
+  document.title = `${uc.name} · Uplift · Campaign Manager.ai`;
 }
 
 async function renderPage(app, mine, kind, ucId, runId) {
@@ -183,7 +183,7 @@ async function renderPage(app, mine, kind, ucId, runId) {
     kind === "campaign"
       ? campaignTitle(uc, controller.state.run, controller.state)
       : `${uc.name} · ${kind === "model" ? "Uplift model" : "Contact list"}`;
-  document.title = `${title} · Marketing AI`;
+  document.title = `${title} · Campaign Manager.ai`;
 }
 
 async function renderIndex(app, mine) {
@@ -191,7 +191,7 @@ async function renderIndex(app, mine) {
   if (!current(mine)) return;
   const statuses = {};
   paint(app, upliftIndexHtml(payload, statuses));
-  document.title = "Uplift · Marketing AI";
+  document.title = "Uplift · Campaign Manager.ai";
   // Each row's status arrives on its own; the list is usable before any has.
   await loadIndexStatuses(payload, (id, status) => {
     statuses[id] = status;

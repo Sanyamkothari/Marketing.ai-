@@ -122,8 +122,8 @@ export function setMissedCount(n) {
   missedCount = n;
 }
 
-/** The crumbs before a Model health screen. Settings lists Schedules and Model health (the alerts) as
- * entries of their own (Plan H M82), so a trail starts at Settings and names the entry it came from. */
+/** The crumbs before a Model health screen. Configurations lists Schedules and Model health (the alerts) as
+ * entries of their own (Plan H M82), so a trail starts at Configurations and names the entry it came from. */
 export const MONITORING_TRAILS = {
   alerts: [SETTINGS_CRUMB, { label: "Model health", href: "#/monitoring/alerts" }],
   missed: [SETTINGS_CRUMB, { label: "Model health", href: "#/monitoring/alerts" }],
@@ -419,7 +419,7 @@ function missedNotice() {
   if (!missedCount) return "";
   return noticeCard({
     title: `${missedCount} scheduled ${missedCount === 1 ? "time was" : "times were"} missed`,
-    text: "Scheduled work that should have happened while Marketing AI was switched off. Each schedule caught up once.",
+    text: "Scheduled work that should have happened while Campaign Manager.ai was switched off. Each schedule caught up once.",
     action: { label: "See missed schedules", href: "#/monitoring/missed" },
   });
 }

@@ -72,7 +72,7 @@ _MAX_BODY_BYTES: Final[int] = 64 * 1024
 _MAX_CONCURRENT_CALLS: Final[int] = limits.MAX_CONCURRENT_CALLS
 _MAX_CONCURRENT_IMPORTS: Final[int] = limits.MAX_CONCURRENT_IMPORTS
 _CALLS: Final[threading.BoundedSemaphore] = limits.CALLS
-"""Shared with Data Doctor's `preview_connection` and `propose_import` (`engine.connections.limits`)."""
+"""Shared with Data Quality Manager's `preview_connection` and `propose_import` (`engine.connections.limits`)."""
 _IMPORTS: Final[threading.BoundedSemaphore] = limits.IMPORTS
 IMPORT_MAX_ROWS: Final[int] = 50_000_000
 """A backstop on a table's rows; the use case's `max_file_size_mb` is the limit that normally applies."""

@@ -1,4 +1,4 @@
-/* Plan H (UI_AUDIT §8.4 items 13 and 14): the screens left under Results and Settings - the Reports
+/* Plan H (UI_AUDIT §8.4 items 13 and 14): the screens left under Results and Configurations - the Reports
    hub (`#/pilot`) and the data request kit (`#/pilot/kit`) - speak of one company and one journey:
    no Client or Industry column, "your data team" instead of "your client", plain "Feedback" instead
    of "the pilot team"; and the hub offers "Open the latest report" only once a report exists. */

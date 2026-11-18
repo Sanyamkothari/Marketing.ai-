@@ -87,7 +87,7 @@ async function renderSignIn(app, parts) {
   if (!stillOn(parts)) return;
   const draw = () => paint(app, signInHtml(parts), () => bindSignIn(app, parts, draw));
   draw();
-  document.title = "Sign in · Marketing AI";
+  document.title = "Sign in · Campaign Manager.ai";
 }
 
 async function renderAccount(app, parts) {
@@ -95,7 +95,7 @@ async function renderAccount(app, parts) {
   if (!stillOn(parts)) return;
   const draw = () => paint(app, accountHtml(), () => bindAccount(app, draw));
   draw();
-  document.title = "Change password · Marketing AI";
+  document.title = "Change password · Campaign Manager.ai";
 }
 
 async function renderAdmin(app, parts) {
@@ -110,7 +110,7 @@ async function renderAdmin(app, parts) {
     draw();
     await loadEvents();
     if (stillOn(parts)) draw();
-    document.title = "Audit log · Marketing AI";
+    document.title = "Audit log · Campaign Manager.ai";
     return;
   }
   if (!parts[1] || parts[1] === "users") {
@@ -118,7 +118,7 @@ async function renderAdmin(app, parts) {
     draw();
     await loadUsers();
     if (stillOn(parts)) draw();
-    document.title = "Users · Marketing AI";
+    document.title = "Users · Campaign Manager.ai";
     return;
   }
   failure(app, noScreen(parts));
@@ -135,7 +135,7 @@ async function screen(app, html, bind, load, title) {
     if (window.location.hash === hash) paint(app, html(), () => bind(app, draw));
   };
   draw();
-  document.title = `${title} · Marketing AI`;
+  document.title = `${title} · Campaign Manager.ai`;
   await load();
   draw();
 }

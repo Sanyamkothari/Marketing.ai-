@@ -143,7 +143,7 @@ def test_the_ai_writes_templates_and_every_number_comes_from_the_evidence(case: 
                 "template": "The merge would rewrite {changed} of {out_of} values.",
                 "claim": {"type": "changed", "ref": _ref(case, "changed")},
             },
-            {"template": "These figures were counted by Data Doctor's rules.", "claim": None},
+            {"template": "These figures were counted by Data Quality Manager's rules.", "claim": None},
         ),
     )
     narrative = out["narrative"]
@@ -151,7 +151,7 @@ def test_the_ai_writes_templates_and_every_number_comes_from_the_evidence(case: 
     assert [s["text"] for s in narrative["sentences"]] == [
         "Customers in North said yes at the highest rate, 50.0%.",
         "The merge would rewrite 12 of 400 values.",
-        "These figures were counted by Data Doctor's rules.",
+        "These figures were counted by Data Quality Manager's rules.",
     ]
 
 

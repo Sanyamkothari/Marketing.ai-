@@ -48,7 +48,7 @@ def profile() -> DataProfile:
 
 
 def test_role_from_the_first_heading() -> None:
-    assert role_of("# Data Doctor\n\nYou are...") == "data_doctor"
+    assert role_of("# Data Quality Manager\n\nYou are...") == "data_doctor"
     assert role_of("preamble\n\n## Not this\n# Judge\n") == "judge"
     assert role_of("no heading here") == "unknown"
     for name, role in (("data_doctor", "data_doctor"), ("proposer", "proposer"), ("judge", "judge")):
@@ -75,7 +75,7 @@ def test_prompt_id_is_stable_and_depends_on_every_part() -> None:
 def test_schema_is_read_back_from_the_prompt() -> None:
     llm = RecordingLLM()
     with pytest.raises(AnswerPending):
-        ask_json(llm, DataDoctorDiagnosis, system="# Data Doctor\nx", prompt="Diagnose.")
+        ask_json(llm, DataDoctorDiagnosis, system="# Data Quality Manager\nx", prompt="Diagnose.")
     assert llm.records[0]["schema"] == DataDoctorDiagnosis.model_json_schema()
     assert schema_of("no schema here") is None
     assert schema_of("matching this JSON schema:\nnot json") is None
@@ -153,7 +153,7 @@ def test_replay_from_file_rejects_a_list(tmp_path: Path) -> None:
 def test_a_replayed_bad_answer_records_a_repair_prompt() -> None:
     """ask_json asks again with the error: that prompt has a new id, so it is recorded, not replayed."""
     rec = RecordingLLM()
-    system, prompt = "# Data Doctor\n", "Diagnose."
+    system, prompt = "# Data Quality Manager\n", "Diagnose."
     # the first prompt as ask_json will build it
     probe = RecordingLLM()
     with pytest.raises(AnswerPending) as p:

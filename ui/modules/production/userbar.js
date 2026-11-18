@@ -41,7 +41,7 @@ import {
 } from "./session.js";
 
 const ROLE_ORDER = ["viewer", "analyst", "approver", "admin"];
-export const ROLE_LABEL = { viewer: "Viewer", analyst: "Analyst", approver: "Approver", admin: "Admin" };
+export const ROLE_LABEL = { viewer: "Campaign Manager", analyst: "Campaign Manager", approver: "Campaign Manager", admin: "Admin" };
 
 export const OFF_NOTE = "Access control is off: everyone has every role. An administrator turns sign-in on.";
 
@@ -144,7 +144,7 @@ export function mountUserBar(doc = document) {
   setAccess({ can: (method, path) => can(method, path), status: () => sessionStatus() });
   injectUserStyles(doc);
   // Plan H M81 (DEC-1112): with sign-in off the product is a single-user tool, so the bar says nothing
-  // about sign-in; the Settings page's About says it is off (`userBarHtml` still draws the chip).
+  // about sign-in; the Configurations page's About says it is off (`userBarHtml` still draws the chip).
   addNavSlot("user", { html: () => (sessionStatus() === "off" ? "" : userBarHtml(currentMe(), sessionStatus())) });
   addNavSlot("admin", { html: adminMenuHtml });
   addNavSlot("models", { html: modelsMenuHtml });

@@ -1,6 +1,6 @@
 """The case as one conversation (`view.conversation` of `GET /cases/{case_id}/screen`).
 
-The chat-first Data Doctor screen draws a list of cards, in the order a person would read them. This module builds
+The chat-first Data Quality Manager screen draws a list of cards, in the order a person would read them. This module builds
 that list from the case and from what `engine.doctor.screen` already worked out; the rules path and the AI path fill
 the very same cards, because both leave their work in the same places (items, questions, doubts, the chat).
 
@@ -102,7 +102,7 @@ _GOAL_STATUS_ORDER: Final[dict[str, int]] = {
     "missing": 4,
 }
 _FITTING: Final[frozenset[str]] = FITTING
-"""Verdicts drawn as goal cards: `buildable` fits once Data Doctor builds the outcome (the person approves it)."""
+"""Verdicts drawn as goal cards: `buildable` fits once Data Quality Manager builds the outcome (the person approves it)."""
 _REQUEST_CODES: Final[frozenset[str]] = frozenset(REQUEST_CODES.values())
 _FOLDED_CODES: Final[frozenset[str]] = frozenset({"TRAINING_BUDGET"})
 """Questions the chat does not ask: a default the ready card's speeds change (the plan view still asks them)."""
@@ -540,11 +540,11 @@ def _dont_know(question: CaseQuestion) -> tuple[ChatOption | None, str | None]:
     """The option "I don't know" stands for (the question's own, else its safe choice), and the id the chips leave out."""
     own = next((o for o in question.options if o.label == DONT_KNOW), None)
     if own is not None:
-        return _option(own, question, effect="Data Doctor takes the safe choice."), own.option_id
+        return _option(own, question, effect="Data Quality Manager takes the safe choice."), own.option_id
     safe = next((o for o in question.options if o.safe), None)
     if safe is None:
         return None, None
-    chip = _option(safe, question, effect=f"Data Doctor takes the safe choice: {safe.label}.")
+    chip = _option(safe, question, effect=f"Data Quality Manager takes the safe choice: {safe.label}.")
     return chip.model_copy(update={"label": DONT_KNOW}), None
 
 

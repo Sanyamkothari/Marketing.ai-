@@ -200,7 +200,7 @@ class Services:
     catalogue: Mapping[str, str] = field(default_factory=dict)
     """item_id -> product name, for the words "Due for a refill of ..."; empty: names come from events."""
     data_doctor: Callable[[], Mapping[str, Any] | None] | None = None
-    """The Data Doctor's latest report (`fixes`, `problems`, `questions`), when one is wired in."""
+    """The Data Quality Manager's latest report (`fixes`, `problems`, `questions`), when one is wired in."""
     _tick_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
 
     # goals and briefs ---------------------------------------------------------------------------

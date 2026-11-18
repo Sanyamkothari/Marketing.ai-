@@ -1,4 +1,4 @@
-"""The Data Doctor AI's actions, defined once: the prompt's action and argument lists are generated from here.
+"""The Data Quality Manager AI's actions, defined once: the prompt's action and argument lists are generated from here.
 
 There is one turn (`engine.doctor.agent_turn.DoctorTurn`), one prompt (`configs/prompts/data_doctor.v3.md`) and one
 action set: every action has an :class:`ActionSpec` with a Pydantic model of its arguments. The prompt carries no

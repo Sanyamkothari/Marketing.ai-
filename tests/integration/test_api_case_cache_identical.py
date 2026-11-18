@@ -1,4 +1,4 @@
-"""Data Doctor's caches change how fast a step is, never what it says.
+"""Data Quality Manager's caches change how fast a step is, never what it says.
 
 The same file is taken through a visit and a goal twice in one process: once with every cache empty and once with
 every cache full (the first run filled them). The two cases must be the same JSON, cell for cell: the same verdicts,

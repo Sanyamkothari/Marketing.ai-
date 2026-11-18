@@ -1,4 +1,4 @@
-# Data Doctor scenarios
+# Data Quality Manager scenarios
 
 Each folder is one scenario that `scripts/doctor_scenarios.py` plays against the real app, in process.
 

@@ -235,7 +235,7 @@ def test_campaigns_sidebar_and_keyboard_at_1440(browser: Any, campaigns_server: 
             )
         )
         rings.append(page.evaluate("getComputedStyle(document.activeElement).outlineStyle"))
-    assert path == ["Marketing AI", *PLACES, "Help"], path
+    assert path == ["Campaign Manager.ai", *PLACES, "Help"], path
     assert all(ring == "solid" for ring in rings), rings
     # Enter on a place follows it, and the new place is marked
     page.locator("#pb-bar .sh-side a[href='#/settings']").focus()

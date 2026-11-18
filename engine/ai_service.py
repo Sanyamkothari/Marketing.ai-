@@ -164,7 +164,7 @@ SLOT_ALLOWANCES: Final[dict[str, str]] = {
 }
 """The `generative.llm` setting that holds the answer allowance of the calls each slot serves.
 
-Product AI serves Guided setup, the Data Doctor and the campaign planner, which reason before they reply and
+Product AI serves Guided setup, the Data Quality Manager and the campaign planner, which reason before they reply and
 are given the larger data-agent allowance (`engine.generative.budget.DATA_AGENT_PURPOSES`). Deliverable AI
 serves the assistant, root-cause summaries, copy and the judges, which write a paragraph and get the ordinary
 one. A test that sent the other slot's allowance would certify a model for calls it cannot make."""
@@ -1286,7 +1286,7 @@ def run_test(
 
     The test must ask what the work asks. A model that reasons before it replies can spend a small
     allowance on thinking and return nothing; that service is reachable but cannot do the job, and
-    reporting it as connected only moves the failure to the first Guided setup or Data Doctor turn, or to
+    reporting it as connected only moves the failure to the first Guided setup or Data Quality Manager turn, or to
     the first root-cause summary. So the route passes what :func:`probe_limits` says for the slot, and an
     answer with no text fails the test. `max_tokens` and `timeout_s` default to :data:`TEST_MAX_TOKENS` and
     :data:`TEST_TIMEOUT_S`, Product AI's values as shipped; `setting` names where `max_tokens` is set, for the

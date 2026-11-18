@@ -101,7 +101,7 @@ test("the use-case page's rough edges (UI_AUDIT §8.4 items 5-8)", async () => {
   show(uc, run);
   await until(() => $(".measure-lead"), 2000, "the step's first answer");
   const css = (el, prop) => w.getComputedStyle(el).getPropertyValue(prop);
-  // 8: no "Also: target with uplift ›" in the use case's header; uplift is this step and a Settings entry
+  // 8: no "Also: target with uplift ›" in the use case's header; uplift is this step and a Configurations entry
   assert.equal($(".head .head-actions a.related"), null, "no related link in the header");
   assert.doesNotMatch($(".head").textContent, /target with uplift/i);
   assert.equal($('.head a[href^="#/uplift"]'), null, "nothing in the header opens the uplift workbench");

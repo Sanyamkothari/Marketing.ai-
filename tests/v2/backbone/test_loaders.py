@@ -1,4 +1,4 @@
-"""Event mapping, the sample-dataset loaders and the Data Doctor bridge.
+"""Event mapping, the sample-dataset loaders and the Data Quality Manager bridge.
 
 The mapping is tested on tiny inline frames; the loaders on the committed sample CSVs (the raw
 online-retail log is git-ignored, so its loader is tested on an inline frame in the log's own shape).
@@ -461,7 +461,7 @@ def test_hillstrom_reports_bad_rows_and_needs_an_aware_campaign_time() -> None:
 
 
 # ---------------------------------------------------------------------------
-# The Data Doctor bridge (imports v1's intake and ingest)
+# The Data Quality Manager bridge (imports v1's intake and ingest)
 # ---------------------------------------------------------------------------
 @pytest.mark.v1bridge
 def test_doctor_bridge_reads_a_messy_export_then_maps_it(tmp_path) -> None:

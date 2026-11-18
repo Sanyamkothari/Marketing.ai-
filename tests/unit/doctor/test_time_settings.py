@@ -1,8 +1,8 @@
-"""Plan O M244 (DEC-1814): time settings, owned by Data Doctor ([REQ] 10; the design §3.5).
+"""Plan O M244 (DEC-1814): time settings, owned by Data Quality Manager ([REQ] 10; the design §3.5).
 
 Acceptance (Plan O §M244):
 
-* Data Doctor never shows a raw minutes field; the three choices each show "about N minutes".
+* Data Quality Manager never shows a raw minutes field; the three choices each show "about N minutes".
 * The progress bar's first ETA equals the promised expectation for the chosen budget.
 * After each run, actual and expected are recorded per stage; on a replayed history of ten runs, the median
   actual-over-expected ratio is within 0.8-1.25.
@@ -525,7 +525,7 @@ def test_on_a_replayed_history_of_ten_runs_the_median_actual_over_expected_is_wi
     tmp_path: Path,
 ) -> None:
     """A deployment whose searches run at their own pace (not the library's), stop a little past their limit, and
-    whose other stages are slower than M189's defaults. Each run: Data Doctor offers three choices on what it knows
+    whose other stages are slower than M189's defaults. Each run: Data Quality Manager offers three choices on what it knows
     then, the person takes Balanced, the run happens, and actual against expected is recorded - the next estimate
     reads every earlier run."""
     storage = LocalStorage(tmp_path)

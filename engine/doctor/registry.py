@@ -1,6 +1,6 @@
-"""Data Doctor's one tool registry (Plan O M232, DEC-1802; the design §5).
+"""Data Quality Manager's one tool registry (Plan O M232, DEC-1802; the design §5).
 
-Every data capability Data Doctor has is a **tool** in one registry, of exactly three kinds:
+Every data capability Data Quality Manager has is a **tool** in one registry, of exactly three kinds:
 
 * **READ** looks and returns evidence; it changes nothing.
 * **PROPOSE** returns a pending item - a step, a setting, a role, an edit - that a person decides. Nothing
@@ -12,13 +12,13 @@ data (`apply_prescription`, `replay_prescription`, the builder's `build` and `re
 to an approved prescription and are refused here by name (:data:`EXECUTOR_NAMES`, :data:`FORBIDDEN_PREFIXES`).
 
 The shape is Plan K's `AgentTool` (`engine.agentic.registry`): a name, a kind, typed input and output models,
-the `RoutePolicy` whose role every call is checked against, and a run function. Data Doctor adds what data needs:
+the `RoutePolicy` whose role every call is checked against, and a run function. Data Quality Manager adds what data needs:
 
 * :class:`DataToolContext` - Plan G's `AgentContext` (the frame, its profile, the use case), Plan K's principal,
   storage and optional ledger, the case, the egress gate, and the files of a case for the tools that read several.
 * **Exposure** per tool: `session-only` (returns a cell, a row or a masked example; callable inside a case, never
   listed on MCP) or `aggregate` (counts and verdicts only; may be listed on MCP in a later plan). Plan O lists no
-  Data Doctor tool on MCP at all (decision O7): :meth:`DataToolRegistry.mcp_surface` is empty.
+  Data Quality Manager tool on MCP at all (decision O7): :meth:`DataToolRegistry.mcp_surface` is empty.
 * **Role per call.** A Viewer may call READ tools only: a PROPOSE or ASK tool must require at least an Analyst
   (:meth:`DataToolRegistry.register` refuses one that does not), and every call checks the principal against the
   tool's `RoutePolicy` (`TOOL_ROLE_REQUIRED`), as Plan K does.
@@ -112,7 +112,7 @@ AGGREGATE_BUDGET: Final[int] = DEFAULT_OUTPUT_BUDGET
 BY_EXPOSURE: Final = "by-exposure"
 """`DataTool.max_output_bytes`'s default: the budget follows the tool's exposure (see `DataTool.budget`)."""
 MCP_LISTED: Final[bool] = False
-"""Decision O7: Plan O lists no Data Doctor tool on MCP. Even when a later plan sets this, only `aggregate`
+"""Decision O7: Plan O lists no Data Quality Manager tool on MCP. Even when a later plan sets this, only `aggregate`
 tools are ever listed (:meth:`DataToolRegistry.mcp_surface`)."""
 
 EXECUTOR_NAMES: Final[frozenset[str]] = frozenset(
@@ -675,7 +675,7 @@ def _article(role: Role) -> str:
 
 @functools.cache
 def data_registry() -> DataToolRegistry:
-    """The registry holding every Data Doctor tool built so far (`engine.doctor.tools`), built once."""
+    """The registry holding every Data Quality Manager tool built so far (`engine.doctor.tools`), built once."""
     from engine.doctor.tools import register_all
 
     registry = DataToolRegistry()

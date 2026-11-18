@@ -1,9 +1,9 @@
-"""Family D, stage 2: deliberately messy files through the Data Doctor, the mapping and the loaders.
+"""Family D, stage 2: deliberately messy files through the Data Quality Manager, the mapping and the loaders.
 
 Every case starts from **real rows** (Online Retail I unless stated; bank marketing, Starbucks
 rewards, Olist, KDD Cup 98, hotel bookings and health insurance where the mess is native to them),
 damages them the way real exports are damaged, and feeds them to what a customer can use without
-code: the Data Doctor's two routes (`POST /v2/engines/doctor/profile` and `/map-events`, through
+code: the Data Quality Manager's two routes (`POST /v2/engines/doctor/profile` and `/map-events`, through
 FastAPI's TestClient), plus `map_frame` and the built-in loader where a customer would write a line
 of pandas first. Each result is compared row by row with the clean truth (the same rows, cleanly
 mapped), so a wrong answer that raises no problem is caught:

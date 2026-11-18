@@ -1,4 +1,4 @@
-"""Harness to run Data Doctor scenarios with a replay AI client or default author (Stage 0).
+"""Harness to run Data Quality Manager scenarios with a replay AI client or default author (Stage 0).
 
 Executes the real app in-process using FastAPI TestClient with MARKETING_AI_ALLOW_FAKE_AI=true.
 """
@@ -600,7 +600,7 @@ def run_scenario(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Data Doctor scenarios harness.")
+    parser = argparse.ArgumentParser(description="Run Data Quality Manager scenarios harness.")
     parser.add_argument("--scenario", default="all", help="Specific scenario folder name or 'all'")
     parser.add_argument("--no-ai", action="store_true", help="Run with default author (no AI)")
     parser.add_argument("--baseline", action="store_true", help="Generate and print baseline report")

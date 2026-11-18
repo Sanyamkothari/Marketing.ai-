@@ -173,9 +173,9 @@ class RetentionCategory(StrEnum):
     CAMPAIGN_ROW_LEVEL = "campaign_row_level"
     """Plan J M94: a campaign's assignment and outcomes."""
     DOCTOR_MEMORY = "doctor_memory"
-    """Plan L M159: Data Doctor's memory of a shape's treatment; goes with the upload holding its recipe."""
+    """Plan L M159: Data Quality Manager's memory of a shape's treatment; goes with the upload holding its recipe."""
     CASE_DATA = "case_data"
-    """Plan O M231: what a Data Doctor case holds about one upload (its file entry, items, evidence); goes
+    """Plan O M231: what a Data Quality Manager case holds about one upload (its file entry, items, evidence); goes
     with that upload."""
     CASE_LOG = "case_log"
     """Plan O M231: a case's processing log (the case, its timeline, prescriptions); kept for
@@ -255,7 +255,7 @@ class RetentionResult(_Doc):
         default=(),
         exclude_if=lambda value: not value,
         description=(
-            "Plan O M231: Data Doctor cases (`case.json` keys) rewritten without an upload that left "
+            "Plan O M231: Data Quality Manager cases (`case.json` keys) rewritten without an upload that left "
             "(`forget_upload`), each once. Left out when empty."
         ),
     )

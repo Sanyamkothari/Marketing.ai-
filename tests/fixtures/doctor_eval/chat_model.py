@@ -1,4 +1,4 @@
-"""A turn-keyed scripted model for the Data Doctor's turn (`data_doctor`).
+"""A turn-keyed scripted model for the Data Quality Manager's turn (`data_doctor`).
 
 `ToolingClient` plays one list of actions for a whole session. A conversation needs each message to get its own
 answer, so this fake is **keyed by what the person said**: `ChatScript({"drop test accounts": [step, step, ...]})`

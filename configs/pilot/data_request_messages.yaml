@@ -1,7 +1,7 @@
 # configs/pilot/data_request_messages.yaml
 # Short, ready-to-forward requests for one specific problem with a file (the "D" list in
 # docs/DATA_DOCTOR_SCENARIOS.md). The data request kit (data_request.yaml) says what we need in
-# general; these say what to send when Data Doctor has stopped on, or asked about, one file.
+# general; these say what to send when Data Quality Manager has stopped on, or asked about, one file.
 # `engine/pilot/data_request.py` loads them; the `data_request` tool and the rules attach one by its
 # `selector`. Each `message` is written for the person who will forward it, so it stands on its own:
 # no mention of the platform's inner workings, no word engine/pilot/plain.py calls jargon.

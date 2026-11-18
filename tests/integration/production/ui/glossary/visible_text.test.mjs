@@ -59,7 +59,7 @@ const click = (selector) => async () => {
 export const PAGES = [
   { id: "home", hash: "#/", expect: /Customer Lifecycle/ },
   { id: "results", hash: "#/results", expect: /Needs your attention/ },
-  { id: "setup-doctor-win-back", hash: `#/uc/${WIN}`, expect: /Data Doctor/ },
+  { id: "setup-doctor-win-back", hash: `#/uc/${WIN}`, expect: /Data Quality Manager/ },
   { id: "setup-manual-win-back", hash: `#/uc/${WIN}`, steps: [click('[data-setup-tab="manual"]')], expect: /Upload CSV, Excel or Parquet/ },
   {
     id: "setup-manual-win-back-score",
@@ -68,7 +68,7 @@ export const PAGES = [
     expect: /Win back lapsed customers/,
     selector: '.seg button[data-mode="score"]',
   },
-  { id: "setup-doctor-hillstrom", hash: `#/uc/${UC}`, expect: /Data Doctor/ },
+  { id: "setup-doctor-hillstrom", hash: `#/uc/${UC}`, expect: /Data Quality Manager/ },
   { id: "setup-manual-hillstrom", hash: `#/uc/${UC}`, steps: [click('[data-setup-tab="manual"]')], expect: /Upload CSV, Excel or Parquet/ },
   // Plan M M180: the run page's Data, Model and Output blocks are links to technical pages, marked `data-technical`,
   // so "View details" is no longer visible text in either mode; the blocks are asserted by selector instead.
@@ -119,14 +119,14 @@ export const PAGES = [
   { id: "reports-models", hash: "#/reports/models", expect: /Model reports/, selector: "[data-models-part]" },
   { id: "value-report", hash: `#/pilot/value/${SCORE_RISK}`, expect: /Value of one extra customer/ },
   { id: "settings", hash: "#/settings", expect: /AI service/ },
-  // Plan M M192 (DEC-1622): Settings › AI service, a new page with an EMPTY allow-list (no never-shown word).
+  // Plan M M192 (DEC-1622): Configurations › AI service, a new page with an EMPTY allow-list (no never-shown word).
   { id: "settings-ai-service", hash: "#/settings/ai", expect: /AI that helps your team[\s\S]*AI that writes for your customers/, selector: "[data-ai-svc-card='deliverable']" },
   // M192 review: the two key forms its Connect buttons open, with EMPTY allow-lists. In the campaigns layout they are
   // headed with the page's plain names ("AI that helps your team", "AI that writes for your customers").
   { id: "ai-key-form-team", hash: "#/connections/ai/product", expect: /Which AI service\?/, selector: "#ai-form" },
   { id: "ai-key-form-customers", hash: "#/connections/ai/deliverable", expect: /Which AI service\?/, selector: "#ai-form" },
   { id: "connections", hash: "#/connections", expect: /The places your data lives/ },
-  { id: "data-doctor", hash: "#/doctor", expect: /Data Doctor|Bring your data/ },
+  { id: "data-doctor", hash: "#/doctor", expect: /Data Quality Manager|Bring your data/ },
   { id: "uplift-workbench", hash: "#/uplift", expect: /Measure what a campaign changes/ },
   // The workbench's own setup screens, one click from the index (M172 review: they were not swept).
   { id: "uplift-setup", hash: `#/uplift/${UC}`, expect: /Upload CSV, Excel or Parquet/, selector: "[data-umode]" },
@@ -143,7 +143,7 @@ export const PAGES = [
   { id: "campaigns-scored-lists", hash: "#/monitoring/runs", expect: /Every list of customers/ },
   { id: "add-outcomes", hash: `#/monitoring/runs/${SCORE_RISK}`, expect: /What really happened to the customers/ },
   { id: "audit-campaign", hash: "#/audit", expect: /Measure a campaign another tool ran/ },
-  { id: "model-health", hash: "#/monitoring/alerts", expect: /Problems Marketing AI found on its own/ },
+  { id: "model-health", hash: "#/monitoring/alerts", expect: /Problems Campaign Manager.ai found on its own/ },
   { id: "schedules", hash: "#/monitoring/schedules", expect: /on their own/ },
   { id: "cost", hash: "#/cost", expect: /Estimates at AWS/ },
   { id: "approvals", hash: "#/approvals", expect: /Models waiting for your approval/ },
@@ -152,7 +152,7 @@ export const PAGES = [
   { id: "overview", hash: "#/overview", expect: /Needs your attention[\s\S]*Value proven to date/, selector: "[data-attention]" },
   // Plan M, M179 (DEC-1609): the Data page. New pages carry no allow-list: they must not show a never-shown word.
   { id: "data-sources", hash: "#/data", expect: /Where your customer data comes from/, selector: "[data-dt-source='file']" },
-  { id: "data-check", hash: "#/data/check", expect: /Data Doctor reads your file/, selector: "[data-dds-start]" },
+  { id: "data-check", hash: "#/data/check", expect: /Data Quality Manager reads your file/, selector: "[data-dds-start]" },
   // Plan M M176 (DEC-1606): the Campaigns list and every tab of both campaigns' pages, with empty allow-lists.
   { id: "campaigns-list", hash: "#/campaigns", expect: /Every campaign: where it stands/, selector: "[data-campaigns-list]" },
   ...[
@@ -171,7 +171,7 @@ export const PAGES = [
     hash: `#/pilot/value/${SCORE_RISK}`,
     steps: [async () => (await import("../../../../../ui/layout.js")).setUiLayout("campaigns")],
     after: [async () => (await import("../../../../../ui/layout.js")).setUiLayout("classic")],
-    expect: /Overview[\s\S]*Campaigns[\s\S]*Data[\s\S]*Settings[\s\S]*Value of one extra customer/,
+    expect: /Overview[\s\S]*Campaigns[\s\S]*Data[\s\S]*Configurations[\s\S]*Value of one extra customer/,
     selector: "#pb-bar nav.sh-side a[href='#/overview']",
   },
 ];
@@ -405,7 +405,7 @@ test("a page that shows an engine word outside technical details fails (planted 
   // generic labels; its folded body is still left out.
   holder.innerHTML =
     '<details class="tech"><summary>Uplift settings</summary><p>holdout</p></details>' +
-    '<details class="tech"><summary>Settings used for this run</summary><p>psi</p></details>' +
+    '<details class="tech"><summary>Configurations used for this run</summary><p>psi</p></details>' +
     '<details class="tech" hidden><summary>Uplift settings</summary></details>';
   assert.deepEqual(violations(visibleText(holder), {}).found, { uplift: 1, run: 1 });
   holder.remove();

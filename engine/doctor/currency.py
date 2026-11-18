@@ -23,7 +23,7 @@ the sign and every report assumed rupees; a column holding ₹ and $ became one 
 6. **No unit is invented** (`CURRENCY_UNSTATED`, ASK): a money column with no sign, code or header word is asked
    once ("Is `amount` in Indian rupees?"); a unit the client confirmed (the locale profile's `money_units`) answers it.
 
-Reports read a :class:`MoneyBasis` stored beside the run (`runs/<run_id>/money_basis.json`, written by the Data Doctor
+Reports read a :class:`MoneyBasis` stored beside the run (`runs/<run_id>/money_basis.json`, written by the Data Quality Manager
 flow only). :func:`report_money`
 turns it into the lines a report shows under "Currency": one per column naming its unit and, when converted, the rate,
 its date, its source and who approved it. A report's own amounts keep the currency they were worked out in - the value
@@ -1154,12 +1154,12 @@ def _basis_key(run_id: str) -> str:
 
 
 def save_money_basis(storage: Storage, run_id: str, basis: MoneyBasis) -> None:
-    """Store the basis beside the run. Only the Data Doctor flow calls this."""
+    """Store the basis beside the run. Only the Data Quality Manager flow calls this."""
     storage.write_model(_basis_key(run_id), basis)
 
 
 def load_money_basis(storage: Storage, run_id: str) -> MoneyBasis | None:
-    """The run's basis, or None (no Data Doctor basis: the report prints as it always has)."""
+    """The run's basis, or None (no Data Quality Manager basis: the report prints as it always has)."""
     try:
         key = _basis_key(run_id)
         if not storage.exists(key):

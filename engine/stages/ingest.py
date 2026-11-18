@@ -509,7 +509,7 @@ def read_upload(
 _READS: Final[ContentCache[ReadResult]] = ContentCache(
     6, budget=640 * 2**20, cost=lambda read: _read_bytes(read)
 )
-"""The files read lately, by the stored file and how it was read: Data Doctor reads the same upload again at every
+"""The files read lately, by the stored file and how it was read: Data Quality Manager reads the same upload again at every
 step of a visit (the rows to look at, the whole file to count, to prepare and to check), 1.6 s each on half a million
 rows. A read is handed out as a copy, so a caller may change what it gets."""
 
@@ -792,7 +792,7 @@ def read_table(storage: Storage, key: str, *, max_rows: int | None = None) -> pd
 
 
 # ---------------------------------------------------------------------------
-# A random sample of the whole file (Data Doctor's checks)
+# A random sample of the whole file (Data Quality Manager's checks)
 # ---------------------------------------------------------------------------
 _PRIORITY: Final[str] = "__sample_priority__"
 _POSITION: Final[str] = "__sample_position__"
@@ -1307,7 +1307,7 @@ def _top_categories(
 
 
 _COLUMN_PROFILES: Final[ContentCache[ColumnProfile]] = ContentCache(64)
-"""Column profiles by what the column holds: a Data Doctor visit profiles the same big table at every step, and a
+"""Column profiles by what the column holds: a Data Quality Manager visit profiles the same big table at every step, and a
 step that changed one column should read only that column again."""
 
 

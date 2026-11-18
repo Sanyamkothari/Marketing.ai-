@@ -1,4 +1,4 @@
-"""The Data Doctor's chat: one conversation that looks, changes the working copy, asks, suggests and replies.
+"""The Data Quality Manager's chat: one conversation that looks, changes the working copy, asks, suggests and replies.
 
 The owner's example runs end to end with a turn-keyed scripted model: the person says what counts as a sale, and the
 agent asks it as a question and suggests the answer (never recording it); the person says to drop the test accounts,

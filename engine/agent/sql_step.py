@@ -1,6 +1,6 @@
 """The sandboxed SQL step: one read-only query over the case's tables, run by our code on copies.
 
-Data Doctor may write a query of its own (DuckDB) when no fixed step does the job: join two files, add up the bills
+Data Quality Manager may write a query of its own (DuckDB) when no fixed step does the job: join two files, add up the bills
 per customer, keep each customer's latest row. The query is data, not code we trust, so every rule that keeps it
 safe is here, in code, and holds whoever wrote it (a rule, the AI or a person):
 

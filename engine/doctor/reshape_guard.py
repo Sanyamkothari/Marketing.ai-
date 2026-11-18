@@ -2,7 +2,7 @@
 
 Today the reshape level - `combine_rows`, `unpivot`, and now `keep_latest_per_id` - is on only where a use case
 lists it (one shipped use case does; the default is `[clean, derive]`, `configs/engine.yaml` `defaults.agent.levels`).
-Decision O3 turns it on for every goal as Data Doctor is the data agent, and only with
+Decision O3 turns it on for every goal as Data Quality Manager is the data agent, and only with
 four guards, which this module states as code so the planner and Approve can hold every reshape step to them:
 
 1. **A blocking question.** A reshape step changes what one row means. It is offered only through one blocking
@@ -124,7 +124,7 @@ def reshape_question(step: RecipeStep, *, receipt: StepReceipt, rows_out: int) -
     return Question(
         question_id=f"reshape-{step.kind.value.replace('_', '-')}",
         text=(
-            f"Should Data Doctor {what}? The file has {receipt.rows:,} rows; this leaves {rows_out:,}."
+            f"Should Data Quality Manager {what}? The file has {receipt.rows:,} rows; this leaves {rows_out:,}."
             + (f" {receipt.note}" if receipt.note else "")
         ),
         options=(

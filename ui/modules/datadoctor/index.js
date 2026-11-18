@@ -1,6 +1,6 @@
-// The Data Doctor's place in a goal's Setup view and the campaign wizard's Customers step. It registers a
+// The Data Quality Manager's place in a goal's Setup view and the campaign wizard's Customers step. It registers a
 // *setup mode* (`registerSetupMode`, `modules/router.js`): `ui/usecase.js` and the wizard ask for the modes that apply
-// to a goal and mount it in the two places the Setup form paints. The screen is the one Data Doctor
+// to a goal and mount it in the two places the Setup form paints. The screen is the one Data Quality Manager
 // (`screen.js`), opened on the goal's case; nothing here asks for an AI service, so the rules run without one.
 //
 // Importing this file is the only wiring it needs; `ui/index.html` imports it.
@@ -31,8 +31,8 @@ export function mountDataDoctorSetup(slots, host) {
 
 registerSetupMode({
   name: "datadoctor",
-  label: "Data Doctor (recommended)",
+  label: "Data Quality Manager (recommended)",
   applies: dataDoctorApplies,
   mount: mountDataDoctorSetup,
-  manualNote: () => "Changes made here are not part of the Data Doctor's record.",
+  manualNote: () => "Changes made here are not part of the Data Quality Manager's record.",
 });

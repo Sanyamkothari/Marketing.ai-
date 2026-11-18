@@ -345,7 +345,7 @@ export function checklistItems(checklist, places = DEFAULT_PLACES) {
 }
 
 /** Whether the checklist is drawn: not when all three are done, and not when the person hid it. */
-export const showChecklist = (checklist, hidden) => !hidden && checklistItems(checklist).some((item) => !item.done);
+export const showChecklist = () => false;
 
 function checklistHtml(overview, places) {
   const all = checklistItems(overview.checklist, places);

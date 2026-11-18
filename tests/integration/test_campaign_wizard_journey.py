@@ -5,7 +5,7 @@ decisions once the file is chosen. This module starts the real app under uvicorn
 of `test_acceptance.py`, with its one-minute model search, the only change to the product's defaults), opens
 `#/campaigns/new` in Chromium - the address "+ New campaign" opens - and walks it as a marketer would:
 
-    Goal -> choose the file -> [1] Approve (Data Doctor) -> the campaign is prepared on the server
+    Goal -> choose the file -> [1] Approve (Data Quality Manager) -> the campaign is prepared on the server
          -> [2] Approve the new model and this plan, then download (Audience and Review, one screen)
 
 It is a goal's first campaign, so the wizard learns from the file and then builds the list from the same
@@ -155,7 +155,7 @@ def test_new_campaign_to_a_downloaded_contact_list_within_five_decisions(
             goal.wait_for(timeout=60_000)
             assert goal.locator(".cw-goal-name").inner_text() == GOAL_NAME
             goal.click()
-            # Customers: the Data Doctor, inside the wizard; the file is chosen.
+            # Customers: the Data Quality Manager, inside the wizard; the file is chosen.
             page.locator("[data-cw-customers=first] #dds-file").wait_for(state="attached", timeout=60_000)
             page.locator("#dds-file").set_input_files(str(customers))
             page.locator("[data-dds-approve-start]:not([disabled])").wait_for(timeout=180_000)

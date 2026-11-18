@@ -1,4 +1,4 @@
-"""Uplift goals in the Data Doctor: offered only for a campaign test with a random control group."""
+"""Uplift goals in the Data Quality Manager: offered only for a campaign test with a random control group."""
 
 from __future__ import annotations
 

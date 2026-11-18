@@ -1,6 +1,6 @@
 """The several-files tools (Plan O M237, DEC-1807): their specs, and `register(registry)` for M232's registry.
 
-Four PROPOSE tools, all rules, all `session-only` (Plan O decision O7: no Data Doctor tool is listed on MCP),
+Four PROPOSE tools, all rules, all `session-only` (Plan O decision O7: no Data Quality Manager tool is listed on MCP),
 all for an Analyst (a Viewer may call READ tools only, design §5.2). Each wraps an engine function of this
 milestone and returns a pending, `check`, never-ticked proposal whose output holds file names, column names,
 rules and counts - never an ID or another cell (the multi-file privacy rule, Plan O §8):

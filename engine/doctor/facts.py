@@ -1,4 +1,4 @@
-"""Client facts: what a person tells Data Doctor about their business once, kept per client.
+"""Client facts: what a person tells Data Quality Manager about their business once, kept per client.
 
 "About 50,000 customers", "monthly churn is about 2%", "the financial year starts in April", "IDs are 8 digits".
 Each fact is typed, says who stated it and when, carries a tolerance, and can be revoked. The Doctor compares every

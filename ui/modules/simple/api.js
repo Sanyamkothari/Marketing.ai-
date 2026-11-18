@@ -1,4 +1,4 @@
-// The calls the Results and Settings pages make (Plan H M82), in the shape `ui/api.js` established:
+// The calls the Results and Configurations pages make (Plan H M82), in the shape `ui/api.js` established:
 // a private `request` and one exported function per endpoint. `API_BASE` and `ApiError` are reused so
 // an error from here renders like one from any other screen. Nothing here invents a value.
 

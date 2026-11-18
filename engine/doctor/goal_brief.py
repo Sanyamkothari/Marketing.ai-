@@ -1,6 +1,6 @@
-"""The goal brief (Plan O M235, DEC-1805; the design §3.2): what Data Doctor is trying to achieve, from configuration.
+"""The goal brief (Plan O M235, DEC-1805; the design §3.2): what Data Quality Manager is trying to achieve, from configuration.
 
-Data Doctor is **one agent with an optional goal** (the owner's requirement 6). Without a goal it understands the
+Data Quality Manager is **one agent with an optional goal** (the owner's requirement 6). Without a goal it understands the
 files, fixes what does not depend on a goal and says what the data can power and what is missing. With a goal, a
 **goal brief** drives the goal's own checks and questions and the readiness checklist for that goal.
 

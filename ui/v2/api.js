@@ -1011,7 +1011,7 @@ export function createApi(options = {}) {
       }),
 
     /**
-     * What data is connected, from the v1 app's GET /datasets (the Data Doctor builds those). Null when it is
+     * What data is connected, from the v1 app's GET /datasets (the Data Quality Manager builds those). Null when it is
      * not available: in mock mode, without sign-in, or with no v1 server. Never throws.
      */
     async getDataStatus() {

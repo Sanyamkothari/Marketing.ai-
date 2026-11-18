@@ -1,6 +1,6 @@
 """`build_dataset` proposes a plan, `prepare_sources` reads its sources (Plan O M237, DEC-1807 (e), (f)).
 
-Closes DEC-1550 and DEC-1578: Data Doctor no longer prints the onboarding calls (`next_steps`) - it plans the build,
+Closes DEC-1550 and DEC-1578: Data Quality Manager no longer prints the onboarding calls (`next_steps`) - it plans the build,
 and the plan's sources are stacked and their IDs written as the customer list writes them.
 """
 

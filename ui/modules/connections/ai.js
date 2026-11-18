@@ -1,7 +1,7 @@
 // The AI service screens: `#/connections/ai/product` and `#/connections/ai/deliverable`, one form, two
 // slots (`GET /ai-service` answers `{ slots: { product, deliverable }, providers }`).
 //
-//   Product AI      helps the team prepare data in Data Doctor (the chat helper). It sees column names
+//   Product AI      helps the team prepare data in Data Quality Manager (the chat helper). It sees column names
 //                   and masked samples of the customer's data.
 //   Deliverable AI  what the customer receives: the Onboarding Assistant's answers, root-cause summaries
 //                   and campaign copy. It uses the Product AI until it is given its own service.
@@ -37,7 +37,7 @@ import {
   skeleton,
 } from "../../dom.js";
 import { AI_SETTINGS_HREF, campaignLayoutNow, forgetAiServiceStatus } from "../../availability.js";
-// Plan M M192 (DEC-1622): the plain names Settings › AI service shows, used for this form in the campaigns layout.
+// Plan M M192 (DEC-1622): the plain names Configurations › AI service shows, used for this form in the campaigns layout.
 import { AI_SLOTS } from "../simple/ai_service.js";
 import { deleteAiService, getAiService, listAiModels, putAiService, testAiService } from "./api.js";
 import { injectConnectionStyles } from "./styles.js";
@@ -50,8 +50,8 @@ export const SLOTS = Object.freeze({
   product: {
     id: "product",
     title: "Product AI",
-    blurb: "Helps your team prepare data in Data Doctor. It sees column names and masked samples of the customer's data.",
-    privacy: (label) => `Your prompts (including column names and masked samples from Data Doctor) are sent to ${label}.`,
+    blurb: "Helps your team prepare data in Data Quality Manager. It sees column names and masked samples of the customer's data.",
+    privacy: (label) => `Your prompts (including column names and masked samples from Data Quality Manager) are sent to ${label}.`,
   },
   deliverable: {
     id: "deliverable",
@@ -67,7 +67,7 @@ export const slotHref = (slot) => `#/connections/ai/${slot}`;
 
 /**
  * Plan M M192 (DEC-1622): what the form calls a slot. In the campaigns layout the plain name and sentence of
- * Settings › AI service (`AI_SLOTS`), so the form the person opened matches the card they clicked, and the engineering
+ * Configurations › AI service (`AI_SLOTS`), so the form the person opened matches the card they clicked, and the engineering
  * name only as a technical line (`tech`); in the classic layout the names it always had.
  */
 export function slotWords(id) {
@@ -314,7 +314,7 @@ function readOnlyHtml() {
     d.base_url ? row("Address", d.base_url) : "",
     d.provider && d.provider !== "bedrock" ? row("Key", d.has_key ? "Saved" : "None") : "",
   ].join("");
-  return `<section class="card notice-card" role="status" data-locked><h3>This is managed by whoever looks after Marketing AI</h3><p>${esc(
+  return `<section class="card notice-card" role="status" data-locked><h3>This is managed by whoever looks after Campaign Manager.ai</h3><p>${esc(
     d.locked_reason || "It is set on the server, so it cannot be changed from this screen.",
   )}</p>${d.connected ? `<dl class="ai-facts" data-ai-facts>${rows}</dl>` : `<p>No AI service is connected.</p>`}</section>`;
 }
@@ -346,7 +346,7 @@ const errorsHtml = () =>
 const canTest = () => Boolean(s.provider) && (s.dirty || Boolean(s.data && s.data.connected));
 
 /**
- * The way back (Plan M M192, DEC-1622): in the campaigns layout always Settings › AI service, where the AI service
+ * The way back (Plan M M192, DEC-1622): in the campaigns layout always Configurations › AI service, where the AI service
  * lives there (Connections redirects to the Data page); in the classic layout Connections, as before.
  */
 const backCrumbs = () =>
@@ -826,5 +826,5 @@ export async function renderAiService(app, slot) {
   if (token !== view.token) return; // the person moved on
   resetForm();
   paintAll();
-  document.title = `${slotWords(slot).title} · Marketing AI`;
+  document.title = `${slotWords(slot).title} · Campaign Manager.ai`;
 }

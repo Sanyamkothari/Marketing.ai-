@@ -51,7 +51,7 @@ const state = {
   busy: false,
 };
 
-/** The Admin screens' header: Settings › <title> (Settings lists them under Admin, Plan H M82). */
+/** The Admin screens' header: Configurations › <title> (Configurations lists them under Admin, Plan H M82). */
 export const adminHead = (title, desc, actions = "") => screenHead({ trail: [SETTINGS_CRUMB], title, desc, actions });
 
 /** Kept for callers of the earlier tab strip; the top bar's Admin menu now links the Admin screens. */
@@ -199,7 +199,7 @@ function signInOffNotice() {
   if (sessionStatus() !== "off") return "";
   return noticeCard({
     title: "Sign-in is turned off",
-    text: "Everyone uses Marketing AI without an account on this installation, so the people below cannot sign in yet. An administrator can turn sign-in on.",
+    text: "Everyone uses Campaign Manager.ai without an account on this installation, so the people below cannot sign in yet. An administrator can turn sign-in on.",
   });
 }
 

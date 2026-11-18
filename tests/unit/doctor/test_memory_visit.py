@@ -1,4 +1,4 @@
-"""Same-treatment memory in the Data Doctor: an approval that reaches the hand-off is remembered, and
+"""Same-treatment memory in the Data Quality Manager: an approval that reaches the hand-off is remembered, and
 `recall_treatment` offers it for the next file of the same shape (it used to be written only by Guided setup).
 """
 
@@ -172,7 +172,7 @@ def test_a_workbook_sheet_is_part_of_the_memory_and_the_upload_offer_finds_it(
         mode="train",
     )
     assert offer is not None and offer.kind == "same_shape"
-    assert "with Data Doctor" in offer.sentence
+    assert "with Data Quality Manager" in offer.sentence
 
 
 def test_a_scoring_goal_never_writes_the_memory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

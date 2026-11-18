@@ -1,4 +1,4 @@
-/* Data Doctor's intake notes (ui/modules/intake/notes.js, Plan L M150) in jsdom, against REAL bodies
+/* Data Quality Manager's intake notes (ui/modules/intake/notes.js, Plan L M150) in jsdom, against REAL bodies
    (PB_FIXTURES, written by tests/integration/test_intake_ui.py): the box that says how a workbook was read,
    its two ways back, and that a note is text, never markup. */
 import { test } from "node:test";

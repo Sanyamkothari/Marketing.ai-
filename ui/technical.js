@@ -42,7 +42,7 @@ const TECH_SUMMARY = /^\s*technical details\s*$/i;
 export const CSS = `
 html.${HIDE_CLASS} .tech,html.${HIDE_CLASS} [data-technical],html.${HIDE_CLASS} details[data-technical-details]{display:none !important}
 html.${HIDE_CLASS} .flow>[data-technical]+.arrow{display:none !important}
-html.${HIDE_CLASS}:has([data-ds-tabs] [data-technical][aria-selected="true"]) [data-ds-tabs]::after{content:"These are technical details. Turn on \\201CShow technical details\\201D in Settings to see them.";display:block;margin-top:16px;color:var(--muted,#555);font-size:14px}
+html.${HIDE_CLASS}:has([data-ds-tabs] [data-technical][aria-selected="true"]) [data-ds-tabs]::after{content:"These are technical details. Turn on \\201CShow technical details\\201D in Configurations to see them.";display:block;margin-top:16px;color:var(--muted,#555);font-size:14px}
 .tech-switch{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;color:var(--ink)}
 .tech-switch input{margin:2px 0 0;width:16px;height:16px;flex:none;accent-color:var(--brand-blue)}
 .tech-switch .ts-text{display:flex;flex-direction:column;gap:2px}
@@ -225,7 +225,7 @@ export function startTechnical() {
       }
     }).observe(document.body, { childList: true, subtree: true });
   }
-  // A new switch drawn by a page (Settings) shows the current value; one drawn before a session answer is
+  // A new switch drawn by a page (Configurations) shows the current value; one drawn before a session answer is
   // corrected by apply().
   apply();
 }

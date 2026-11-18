@@ -1,5 +1,5 @@
 // "I don't know" opens "Who would know?": five people who usually can answer, and a message ready to copy. Nothing
-// here is sent anywhere. The message holds the question, why it matters and what Data Doctor does meanwhile, in words
+// here is sent anywhere. The message holds the question, why it matters and what Data Quality Manager does meanwhile, in words
 // our rules wrote.
 
 /** Who would know, by the id the case stores (`PARK_ROLES` in `engine/doctor/case.py`). */
@@ -15,7 +15,7 @@ export const whoOf = (id) => WHO.find((w) => w.id === id) || null;
 
 /**
  * The message to send, as plain lines. `what` is the question or the step; `why` the reason it matters (may be
- * empty); `meanwhile` what Data Doctor does until there is an answer.
+ * empty); `meanwhile` what Data Quality Manager does until there is an answer.
  */
 export function messageFor(roleId, { what, why = "", meanwhile = "" }) {
   const who = whoOf(roleId);

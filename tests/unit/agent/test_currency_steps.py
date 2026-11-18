@@ -75,7 +75,7 @@ def test_a_dollar_in_a_rupee_column_stops_the_run_instead_of_becoming_a_rupee() 
 
 
 def test_without_a_unit_parse_number_still_strips_every_sign_as_before() -> None:
-    """The switch-off behaviour, pinned: the old step reads `$15` as 15 (Data Doctor always proposes `unit`)."""
+    """The switch-off behaviour, pinned: the old step reads `$15` as 15 (Data Quality Manager always proposes `unit`)."""
     frame = pd.DataFrame({"id": [1, 2], "amount": ["₹1,200", "$15"]})
     assert run(frame, step(1, RecipeStepKind.PARSE_NUMBER, "amount"))["amount"].tolist() == [1200.0, 15.0]
 

@@ -1,6 +1,6 @@
 r"""The ask / approve / doubt protocol (Plan O M246, DEC-1816; the design §6.1, §6.3, §6.5-§6.8, §7.2).
 
-Data Doctor may ask, ask for a yes, say it is unsure and ask for more data ([REQ] 3, 8). This module is the one
+Data Quality Manager may ask, ask for a yes, say it is unsure and ask for more data ([REQ] 3, 8). This module is the one
 place that says **how**, as pure functions the visit (`engine.doctor.visit`) and the case's approval call. Nothing here reads a file or calls an AI service.
 
 **Questions (§6.5).** A question is asked only when the values cannot prove the answer, the options give
@@ -363,7 +363,7 @@ def settle(
         chosen = safe
     if material:
         why = (
-            f"Data Doctor has already asked its {settings.max_questions_per_file} questions about this file, "
+            f"Data Quality Manager has already asked its {settings.max_questions_per_file} questions about this file, "
             f"so it took the safe choice: {chosen.label}."
         )
     else:
@@ -596,7 +596,7 @@ def doubt_ask(doubt: CaseDoubt) -> Ask:
         code="DOUBT_MEANING",
         subject={"doubt": doubt.doubt_id},
         text=(
-            f"Data Doctor is not sure: {doubt.because.rstrip('.')}. What it would do: "
+            f"Data Quality Manager is not sure: {doubt.because.rstrip('.')}. What it would do: "
             f"{doubt.would_do.rstrip('.')}. If not: {doubt.if_not.rstrip('.')}. Is this right?"
         ),
         why="It is about what a column means, which only you can say.",
@@ -740,7 +740,7 @@ def ledger_port(engine: Any, signer: Any, policy_version: str) -> LedgerPort:
     **Idempotent.** An entry of the same kind, by the same actor, with the same body is written once: a retried
     write (its first attempt appended, then the case write failed or the process died before it) gets the first
     entry's hash back instead of a second entry. A case's decision body names the approval and the case version
-    it was decided on (:func:`decision_body`), so two different decisions never share a body. Data Doctor's kinds
+    it was decided on (:func:`decision_body`), so two different decisions never share a body. Data Quality Manager's kinds
     are few (one per person's approval), so the look-up reads that kind's entries only, newest last.
     """
     from engine.agentic.canonical import jsonable

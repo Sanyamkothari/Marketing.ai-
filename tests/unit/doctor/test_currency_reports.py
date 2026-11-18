@@ -1,7 +1,7 @@
 """Plan O M242 (DEC-1812): reports, net value and costs show the run's currency, and the rate when one was used.
 
 The value report (`roi_document`) and the Value Proof Pack (`proof_document`) take the run's money basis
-(`report_money`). Without one - every run the Data Doctor flow did not prepare, and every rupee run with nothing
+(`report_money`). Without one - every run the Data Quality Manager flow did not prepare, and every rupee run with nothing
 converted - each document is byte-identical to what it was.
 """
 

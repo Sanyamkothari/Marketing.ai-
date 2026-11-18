@@ -2,7 +2,7 @@
 
    `GET /auth/me` says `ui_layout: "campaigns"` (real answers, per role, from tests/integration/test_shell_ui.py);
    everything else is the recorded Hillstrom demo. What a person gets: a left sidebar with the five places of Plan M
-   §3 that the v1 flow needs (Overview, Campaigns, Data, Settings; Reports and the approvals bell are out of the menus,
+   §3 that the v1 flow needs (Overview, Campaigns, Data, Configurations; Reports and the approvals bell are out of the menus,
    their pages still work) for every role, the route's place marked; top right Help (?) and the profile; the wordmark
    and the logo;
    below 900 px a Menu button that opens the sidebar. */
@@ -19,7 +19,7 @@ const layout = await import("../../../../../ui/layout.js");
 await until(() => $("#pb-bar .sh-side"), 5000, "the sidebar");
 await untilStable(state);
 
-const PLACES = ["Overview", "Campaigns", "Data", "Settings"];
+const PLACES = ["Overview", "Campaigns", "Data", "Configurations"];
 const places = () => $$("#pb-bar nav.sh-side[aria-label='Main'] a.sh-item").map((a) => a.textContent.trim());
 const marked = () => $$("#pb-bar .sh-side a[aria-current='page']").map((a) => a.textContent.trim());
 
@@ -64,7 +64,7 @@ test("every role sees the same four places (sign-in on), and so does sign-in off
   }
 });
 
-test("no approvals bell for anyone: v1 approves inside the campaign, and Settings, More tools lists the page", async () => {
+test("no approvals bell for anyone: v1 approves inside the campaign, and Configurations, More tools lists the page", async () => {
   const items = ["m1", "m2", "m3"].map((id) => ({ model_id: id, can_decide: true }));
   for (const name of ["me_approver", "me_viewer"]) {
     await signInAs(name, { items, separation_enforced: false });
@@ -76,12 +76,12 @@ test("no approvals bell for anyone: v1 approves inside the campaign, and Setting
 
 test("the place marked follows the route; the pages out of the menu mark none", async () => {
   const cases = [
-    ["#/settings", "Settings"],
-    ["#/monitoring/alerts", "Settings"],
-    ["#/privacy/consent", "Settings"],
-    ["#/cost", "Settings"],
-    ["#/uplift", "Settings"],
-    ["#/pilot/kit", "Settings"],
+    ["#/settings", "Configurations"],
+    ["#/monitoring/alerts", "Configurations"],
+    ["#/privacy/consent", "Configurations"],
+    ["#/cost", "Configurations"],
+    ["#/uplift", "Configurations"],
+    ["#/pilot/kit", "Configurations"],
     ["#/connections/new/postgres", "Data"],
     ["#/uc/hillstrom-email", "Campaigns"],
     ["#/campaign/hillstrom-email/r_20261010_11100004", "Campaigns"],
@@ -91,7 +91,7 @@ test("the place marked follows the route; the pages out of the menu mark none", 
     assert.equal(w.location.hash, hash, `${hash} is kept`);
     assert.deepEqual(marked(), [place], hash);
   }
-  // Reports and the approvals page still open by address (and from Settings, More tools); no place is marked
+  // Reports and the approvals page still open by address (and from Configurations, More tools); no place is marked
   for (const hash of ["#/approvals", "#/reports", "#/pilot/proof/c_20261011_c9276210"]) {
     await visit(state, hash);
     assert.equal(w.location.hash, hash, `${hash} is kept`);
@@ -115,7 +115,7 @@ test("the keyboard path: wordmark, Menu, the four places, Help, the logo; nothin
     (el) => el.getAttribute("aria-label") || el.textContent.trim() || el.getAttribute("href"),
   );
   assert.deepEqual(names, [
-    "Marketing AI",
+    "Campaign Manager.ai",
     "Menu",
     ...PLACES,
     "Help",
@@ -123,7 +123,7 @@ test("the keyboard path: wordmark, Menu, the four places, Help, the logo; nothin
   ]);
   assert.equal(focusable.filter((el) => el.getAttribute("tabindex") === "-1").length, 0);
   // the place on screen says so to a screen reader, and the focus ring is drawn for keyboard focus only
-  assert.deepEqual(marked(), ["Settings"]);
+  assert.deepEqual(marked(), ["Configurations"]);
   assert.match($("#sh-styles").textContent, /\.sh-item:focus-visible[^{]*\{outline:2px solid var\(--brand-blue\)/);
   // a place is a link: focus it and Enter follows it, as any link does
   const data = $('#pb-bar .sh-side a[href="#/data"]');
@@ -206,6 +206,6 @@ test("back to classic: today's bar, and nothing of the shell left on the page", 
   assert.equal($("#pb-bar").className, "topbar");
   assert.deepEqual(
     $$("#pb-bar nav[aria-label='Main'] > ul > li").map((li) => li.querySelector(".tn-item").textContent.trim()),
-    ["Home", "Connections", "Results", "Settings"],
+    ["Home", "Connections", "Results", "Configurations"],
   );
 });

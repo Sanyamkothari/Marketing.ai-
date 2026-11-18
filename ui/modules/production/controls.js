@@ -177,7 +177,7 @@ export const CODE_WORDS = {
   DATASET_CLIENT_MISMATCH: "The dataset belongs to another client",
   DATASET_CHECKS_FAILED: "The data did not pass its checks",
   VALIDATION_FAILED: "The data did not pass its checks",
-  SCHEDULE_MISSED: "Missed while Marketing AI was switched off",
+  SCHEDULE_MISSED: "Missed while Campaign Manager.ai was switched off",
   SCHEDULE_NO_DATA: "No recipe or dataset is set for this schedule",
   FIRING_ABANDONED: "Stopped because it took too long",
   FIRING_FAILED: "The job failed",
@@ -375,7 +375,7 @@ export function personName(id, fallback = "another user") {
   const me = currentMe();
   if (me && me.principal && me.principal.user_id === id) return "you";
   if (SYSTEM_NAMES[id]) return SYSTEM_NAMES[id];
-  if (String(id).startsWith("system:")) return "Marketing AI";
+  if (String(id).startsWith("system:")) return "Campaign Manager.ai";
   if (people && people.has(id)) return people.get(id);
   if (/^u-[0-9a-f]{6,}$/i.test(String(id))) return fallback;
   return String(id);

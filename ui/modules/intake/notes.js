@@ -1,4 +1,4 @@
-// Data Doctor's intake notes (Plan L M150, DEC-1505): what intake did to a file on the way in.
+// Data Quality Manager's intake notes (Plan L M150, DEC-1505): what intake did to a file on the way in.
 //
 // Every upload screen draws the same box under its file picker from the `intake` the API answered
 // (`POST /uploads`, `POST /connections/{id}/import`, `POST /clients/{id}/sources`). The sentences are
@@ -43,7 +43,7 @@ export function otherTableSheets(intake) {
  * The box, or "" when intake has nothing to say. `undo` draws the buttons: pass it only when the
  * screen can upload the same file again.
  */
-export function intakeNotesHtml(intake, { undo = false, busy = false, title = "How Data Doctor read your file" } = {}) {
+export function intakeNotesHtml(intake, { undo = false, busy = false, title = "How Data Quality Manager read your file" } = {}) {
   const notes = intake && Array.isArray(intake.notes) ? intake.notes : [];
   if (!notes.length) return "";
   injectStyles();

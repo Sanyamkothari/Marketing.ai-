@@ -14,7 +14,7 @@ plain `LocaleToolSpec` shaped like the design's `DataTool` entry - name, kind, m
 
 All four are rules only and deterministic; none needs an AI service. The READ tools return counts only. The PROPOSE
 tools return **pending** steps of the fixed vocabulary (`parse_number`, `map_boolean`) with masked examples - that is
-why they are session-only (O7: no Data Doctor tool is listed on MCP). A PROPOSE tool adds nothing by itself: M232's
+why they are session-only (O7: no Data Quality Manager tool is listed on MCP). A PROPOSE tool adds nothing by itself: M232's
 registry turns each returned step into a pending case item, and M233's policy rule set (listed in the DEC) decides
 whether it may be offered at all. No tool here applies anything.
 """

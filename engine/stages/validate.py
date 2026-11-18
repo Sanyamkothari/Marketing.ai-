@@ -320,7 +320,7 @@ class CheckParams:
     problem_type: ProblemType = ProblemType.BINARY_CLASSIFICATION
     positive_label: str | int | bool | None = None
     allow_rarer_label: bool = True
-    """False in Data Doctor: no positive label is ever chosen by being the rarer value."""
+    """False in Data Quality Manager: no positive label is ever chosen by being the rarer value."""
     min_rows: int = 1_000
     min_positive: int = 200
     imbalance_warn_min_rate: float = 0.01
@@ -732,7 +732,7 @@ def resolve_positive_label(
     emits TARGET_MISSING / TARGET_CONSTANT / TARGET_NOT_BINARY instead.
 
     The label is the configured one, else a known word (`yes`, `churned`, ...), else - only while
-    `allow_rarer` (default: `params.allow_rarer_label`) - the rarer value. Data Doctor sets it False: which value is the outcome is
+    `allow_rarer` (default: `params.allow_rarer_label`) - the rarer value. Data Quality Manager sets it False: which value is the outcome is
     never a guess about which value is rare, so with neither a configured label nor a known word it has no
     positive label (`(None, 0, 0)`) and asks.
     """

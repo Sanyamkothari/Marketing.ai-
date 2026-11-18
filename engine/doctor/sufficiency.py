@@ -1,6 +1,6 @@
 """Enough data (Plan L M158, DEC-1580 … DEC-1584): when a use case's data is short, what to do instead.
 
-Data Doctor never just stops. When Guided setup's advisor stops on a file (`readiness` says `too_small`,
+Data Quality Manager never just stops. When Guided setup's advisor stops on a file (`readiness` says `too_small`,
 or `missing` for a stop no fix can mend), `enough_data` says three things, each from a number the
 engine measured or a threshold it is configured with, never from a guess:
 

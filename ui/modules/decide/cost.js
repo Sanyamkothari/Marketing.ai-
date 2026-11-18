@@ -1,6 +1,6 @@
 // The Cost screen (`#/cost`, Plan J M108, DEC-1318): what finished runs have cost each month at list
 // price, and the exchange rate rupee amounts are worked out with. Its own entry point, imported by
-// `ui/index.html`'s PLAN-J block; Settings links to it. A person the API lets save a rate (an Admin)
+// `ui/index.html`'s PLAN-J block; Configurations links to it. A person the API lets save a rate (an Admin)
 // gets the form; everyone else sees the saved rate. Every figure is the server's.
 
 import { costPageHtml } from "../../cost.js";
@@ -18,7 +18,7 @@ async function draw(app) {
   const [spend, fxBody] = await Promise.all([getSpend(), getFxRate()]);
   if (hashParts()[0] !== "cost") return;
   app.innerHTML = costPageHtml({ spend, fx: fxBody.fx_rate, canEdit: canAccess("PUT", "/cost/fx-rate") });
-  document.title = "Cost · Marketing AI";
+  document.title = "Cost · Campaign Manager.ai";
   setActiveNav("settings");
 }
 

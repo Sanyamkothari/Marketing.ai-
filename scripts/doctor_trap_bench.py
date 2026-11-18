@@ -1,8 +1,8 @@
-"""Trap bench v0: planted-trap data cases that Data Doctor must handle, graded on the RESULTING DATA.
+"""Trap bench v0: planted-trap data cases that Data Quality Manager must handle, graded on the RESULTING DATA.
 
 Each case under `tests/fixtures/doctor_traps/<case>/` is a few small CSV files and a `case.json` written by a human:
 one line saying what the trap is, the scenario ID it comes from (`SCENARIOS.md`), what a correct result looks like,
-and the checks that grade it. The runner puts the files through the unified Data Doctor visit with **no AI** (the
+and the checks that grade it. The runner puts the files through the unified Data Quality Manager visit with **no AI** (the
 rules path) and approves, then applies the approved changes to the files with the run paths' own parts
 (`engine.doctor.prescription_replay`, composed as the unit tests compose them). What comes out is the table the next step would train or contact on. Only
 that table (and the questions the Doctor asked) is graded; the Doctor's own wording never counts as evidence.
@@ -1259,7 +1259,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lazies = {r["id"]: r for r in lazy["results"]} if lazy else {}
     total = report["cases"]
     lines = [
-        "# Data Doctor trap bench (v1)",
+        "# Data Quality Manager trap bench (v1)",
         "",
         f"{total} planted traps, each run {report['k']} times with no AI (the rules path). "
         "A trap passes only if every run passes every check. The result data is graded, never the Doctor's words.",

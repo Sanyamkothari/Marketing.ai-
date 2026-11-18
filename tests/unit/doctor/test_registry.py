@@ -1,4 +1,4 @@
-"""Data Doctor's one tool registry (Plan O M232, DEC-1802; the design §5).
+"""Data Quality Manager's one tool registry (Plan O M232, DEC-1802; the design §5).
 
 What it proves: the registry holds the 22 existing tools (21 tools and the conversation loop that calls them) and
 the first wrappers, each matching its row of the design's catalogue; APPLY can never be registered; a PROPOSE tool
@@ -232,7 +232,7 @@ def test_only_aggregate_tools_may_be_listed_on_mcp_and_plan_o_lists_none(
 
 
 def test_the_mcp_surface_lists_no_data_doctor_tool(tmp_path: Path) -> None:
-    """The real MCP server's `tools/list`, as an Admin with every scope: no Data Doctor tool is there."""
+    """The real MCP server's `tools/list`, as an Admin with every scope: no Data Quality Manager tool is there."""
     from api.mcp.config import McpSettings
     from api.mcp.limits import RateLimiter
     from api.mcp.scopes import McpCaller, scopes_for, token_key
@@ -269,7 +269,7 @@ def test_the_mcp_surface_lists_no_data_doctor_tool(tmp_path: Path) -> None:
     data = data_registry()
     session_only = {tool.name for tool in data.list(exposure=Exposure.SESSION_ONLY)}
     assert not names & session_only
-    assert not names & set(data.names()), "Plan O lists no Data Doctor tool on MCP (O7)"
+    assert not names & set(data.names()), "Plan O lists no Data Quality Manager tool on MCP (O7)"
 
 
 # ---------------------------------------------------------------------------

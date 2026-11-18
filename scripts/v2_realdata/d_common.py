@@ -55,7 +55,7 @@ def write_result(stage: str, name: str, payload: dict[str, Any]) -> Path:
 
 
 def doctor_client() -> Any:
-    """A FastAPI TestClient on just the Data Doctor router, so the real HTTP route (multipart
+    """A FastAPI TestClient on just the Data Quality Manager router, so the real HTTP route (multipart
     parsing, the 20 MB cap, the 422 messages) is what answers, without starting a server."""
     from fastapi import FastAPI
     from fastapi.testclient import TestClient

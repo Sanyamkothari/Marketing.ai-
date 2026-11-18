@@ -1,4 +1,4 @@
-"""What the Data Doctor screen shows beside a case (Plan O M247, DEC-1817; the design §10.3, §13).
+"""What the Data Quality Manager screen shows beside a case (Plan O M247, DEC-1817; the design §10.3, §13).
 
 Through real cases (`screen_support`): the verdict and its next action for every state the screen meets, the exact
 sentence Approve records (sent back word for word, it approves), the changes that need their own yes with the role

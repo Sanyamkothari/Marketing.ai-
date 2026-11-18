@@ -1,4 +1,4 @@
-# Intake (Plan L M150, DEC-1500): how Data Doctor reads a file before it has columns.
+# Intake (Plan L M150, DEC-1500): how Data Quality Manager reads a file before it has columns.
 #
 # Every rule here runs on every CSV upload, every Excel workbook and every CSV a connection imports,
 # for training and scoring alike, so next month's file is read exactly as this month's was. A file

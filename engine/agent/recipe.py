@@ -568,7 +568,7 @@ def _check_unpivot(
 
 EXCEL_SERIAL_PARAMS: Final[frozenset[str]] = frozenset({"excel_serial", "date_1904"})
 """`parse_date` parameters of Plan O M240 (DEC-1810 (d)). A recipe and the person's own edits accept them, but
-the live chat's `propose_step` refuses them until the Data Doctor switch is on and M233's default-deny policy
+the live chat's `propose_step` refuses them until the Data Quality Manager switch is on and M233's default-deny policy
 rule for them exists (`engine.agent.loop`): a model must not gain a new proposable behaviour on the default path."""
 
 

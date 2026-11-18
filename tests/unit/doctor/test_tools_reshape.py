@@ -1,4 +1,4 @@
-"""`propose_combine_rows` (catalogue #87): the advisor's combine question, as a Data Doctor tool.
+"""`propose_combine_rows` (catalogue #87): the advisor's combine question, as a Data Quality Manager tool.
 
 The cases port `tests/unit/agent/test_advisor_reshape.py`: the same file, the same plan, the same refusals. The
 advisor's tests stay; the rules they hold are now this tool's internals too.

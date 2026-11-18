@@ -483,7 +483,7 @@ def client_scope(settings: Settings) -> frozenset[str] | None:
 
     A pilot or production deployment serves one client (`Settings.client_id`): users and models are
     deployment-wide, so another client's id must not reach any route. A laptop (`env=local`), and a
-    deployment with no client id of its own, keep today's behaviour. `default` is the Data Doctor's name
+    deployment with no client id of its own, keep today's behaviour. `default` is the Data Quality Manager's name
     for "this deployment's workspace" (what a case, a screen or a model offer carries when nobody names a
     client), so it stays allowed.
     """

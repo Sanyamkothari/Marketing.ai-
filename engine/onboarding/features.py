@@ -285,7 +285,7 @@ def _feature_expression(feature: FeatureDef) -> str:
 
 def feature_expression(feature: FeatureDef) -> str:
     """The aggregate expression of one feature (the public face of the builder, for callers that write their own
-    point-in-time query around it, as the Data Doctor's `propose_features` does)."""
+    point-in-time query around it, as the Data Quality Manager's `propose_features` does)."""
     return _feature_expression(feature)
 
 

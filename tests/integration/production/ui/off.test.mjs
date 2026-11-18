@@ -1,6 +1,6 @@
 /* auth_mode=off: the UI works exactly as before Phase 4b - no header on any call, no control gated,
    no sign-in. Plan H M81/M82 (DEC-1112, DEC-1113): the product is a single-user tool, so the bar is
-   the four places and says nothing about sign-in; Settings says it is off (DEC-702) and offers no
+   the four places and says nothing about sign-in; Configurations says it is off (DEC-702) and offers no
    Admin group while it is. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -28,19 +28,19 @@ test("the overview renders and no call carries a token", async () => {
   assert.equal(w.location.hash, "#/");
 });
 
-test("the bar is the four places with no sign-in chip; Settings says sign-in is off and hides Admin", async () => {
+test("the bar is the four places with no sign-in chip; Configurations says sign-in is off and hides Admin", async () => {
   await until(() => $$("#pb-bar nav[aria-label='Main'] .tn-item").length === 4, 2000, "the bar");
   await settle(2);
   assert.doesNotMatch($("#pb-bar").textContent, /Sign-in off|Access control is off/);
   assert.equal($('#pb-bar a[href="#/admin/users"]'), null);
   assert.equal($("#pb-signout"), null);
   w.location.hash = "#/settings";
-  await until(() => $("[data-signin-off]"), 3000, "the Settings page's About");
+  await until(() => $("[data-signin-off]"), 3000, "the Configurations page's About");
   assert.match($("[data-signin-off]").textContent, /Sign-in is off/);
   assert.equal($("[data-settings-admin]"), null, "no Admin group while sign-in is off");
   assert.equal($('#app a[href="#/admin/users"]'), null);
   assert.ok($('#app a[href="#/privacy/consent"]'), "Privacy is still offered");
-  // Plan M M192 (DEC-1622): the AI service row opens its own page, Settings › AI service.
+  // Plan M M192 (DEC-1622): the AI service row opens its own page, Configurations › AI service.
   assert.ok($('#app a[href="#/settings/ai"]'), "and the AI service");
 });
 

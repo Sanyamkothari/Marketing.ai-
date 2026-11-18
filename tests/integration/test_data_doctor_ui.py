@@ -1,4 +1,4 @@
-"""The one Data Doctor screen in jsdom, against REAL API answers (Plan O M247, DEC-1817).
+"""The one Data Quality Manager screen in jsdom, against REAL API answers (Plan O M247, DEC-1817).
 
 The node suites in `production/ui/datadoctor/` (sharing the jsdom install of `production/ui/`) draw the screen
 (`ui/modules/datadoctor/`) on the answers written here into $DDS_FIXTURES:
@@ -8,7 +8,7 @@ The node suites in `production/ui/datadoctor/` (sharing the jsdom install of `pr
   what each answer changes, a doubt in three parts, a request for more data, a small choice decided for the person,
   Approve with its exact sentence, changes that need their own yes, ready, not ready, a remembered answer with its
   date, and the same answer revoked;
-* `me_on.json` - `GET /auth/me`, which says the one Data Doctor screen is on;
+* `me_on.json` - `GET /auth/me`, which says the one Data Quality Manager screen is on;
 * `use_case.json`, `industries.json`, `models.json`, `runs.json`, `ai_service.json` - what the wizard, a goal's
   setup and the chat read, from the same app with no AI service connected.
 

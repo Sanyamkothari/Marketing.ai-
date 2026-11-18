@@ -230,7 +230,7 @@ def test_the_catalogues_unbuilt_propose_kinds_stay_refused_until_their_milestone
 def test_the_rule_sets_hold_the_rules_the_code_holds_today() -> None:
     """The hard-coded rules are read from the rule sets too; the code keeps its own as the second check."""
     policy = shipped()
-    # The Data Doctor's chat may also leave out the rows a rule names (a deliberate change: "drop the test accounts");
+    # The Data Quality Manager's chat may also leave out the rows a rule names (a deliberate change: "drop the test accounts");
     # Guided setup's chat does not, its own list (`CHAT_STEP_KINDS`) is checked first and still refuses it.
     assert set(policy.rule_sets["data.recipe_step"].step_kinds) == set(DOCTOR_STEP_KINDS)
     assert set(DOCTOR_STEP_KINDS) - set(CHAT_STEP_KINDS) == {RecipeStepKind.REMOVE_ROWS}
@@ -259,7 +259,7 @@ def test_the_chat_may_suggest_only_its_kinds() -> None:
 
 
 def test_leaving_rows_out_is_allowed_by_a_listed_rule_only() -> None:
-    """The Data Doctor's chat may leave rows out by `equals`, `in`, `starts_with`, `is_empty`, `before` or `after`;
+    """The Data Quality Manager's chat may leave rows out by `equals`, `in`, `starts_with`, `is_empty`, `before` or `after`;
     any other parameter or operator is refused with the recipe's own code."""
     rules = rules_of("data.recipe_step")
     ok = step(RecipeStepKind.REMOVE_ROWS, rules, params={"operator": "starts_with", "values": ["999"]})

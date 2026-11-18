@@ -43,20 +43,20 @@ test("the bar is one header before #app, keeps the id pb-bar, and names its navi
   assert.ok($('#pb-bar a.wordmark[href="#/"]'));
 });
 
-// Plan H M82 (DEC-1113): the bar is exactly four places - Home, Connections, Results, Settings - for
-// every role. Admin, Model health, Uplift and Waiting for approval are no longer in it: Settings and
+// Plan H M82 (DEC-1113): the bar is exactly four places - Home, Connections, Results, Configurations - for
+// every role. Admin, Model health, Uplift and Waiting for approval are no longer in it: Configurations and
 // Results offer them (tests/integration/production/ui/simple/). The admin slot is kept, not drawn.
 test("an Admin sees the four places and no admin link in the bar; the client picker's slot stays", async () => {
   state.me = fixture("me_admin");
   state.status = "signed-in";
   await redraw();
-  assert.deepEqual(items(), ["Home", "Connections", "Results", "Settings"]);
+  assert.deepEqual(items(), ["Home", "Connections", "Results", "Configurations"]);
   assert.deepEqual(
     $$("#pb-bar nav[aria-label='Main'] a.tn-item").map((a) => a.getAttribute("href")),
     ["#/", "#/connections", "#/results", "#/settings"],
   );
   assert.ok($("#pb-bar .tb-context [data-client-picker]"), "a registered header tool is still drawn in its slot");
-  assert.equal($('#pb-bar a[href="#/admin/users"]'), null, "Users is on the Settings page now");
+  assert.equal($('#pb-bar a[href="#/admin/users"]'), null, "Users is on the Configurations page now");
   assert.equal($('#pb-bar a[href="#/approvals"]'), null, "approvals are a badge on Results");
   assert.equal($("#pb-bar [data-menu]"), null, "no menus among the four places");
 });
@@ -64,7 +64,7 @@ test("an Admin sees the four places and no admin link in the bar; the client pic
 test("a Viewer sees the same four places", async () => {
   state.me = fixture("me_viewer");
   await redraw();
-  assert.deepEqual(items(), ["Home", "Connections", "Results", "Settings"]);
+  assert.deepEqual(items(), ["Home", "Connections", "Results", "Configurations"]);
   assert.equal($('#pb-bar a[href="#/admin/users"]'), null);
 });
 
@@ -104,12 +104,12 @@ test("the active place follows the route", async () => {
     ["#/campaign/telco-churn/r2", "Results"],
     ["#/pilot", "Results"],
     ["#/approvals", "Results"],
-    ["#/settings", "Settings"],
-    ["#/pilot/kit", "Settings"],
-    ["#/uplift", "Settings"],
-    ["#/monitoring/alerts", "Settings"],
-    ["#/privacy/consent", "Settings"],
-    ["#/admin/audit", "Settings"],
+    ["#/settings", "Configurations"],
+    ["#/pilot/kit", "Configurations"],
+    ["#/uplift", "Configurations"],
+    ["#/monitoring/alerts", "Configurations"],
+    ["#/privacy/consent", "Configurations"],
+    ["#/admin/audit", "Configurations"],
   ];
   state.me = fixture("me_admin");
   for (const [hash, label] of cases) {
@@ -147,13 +147,13 @@ test("a run opened from Results keeps Results marked, on all its pages and after
   assert.equal(await go("#/uc/telco-churn/run/r7"), "Home", "opened from its use case");
   assert.deepEqual(JSON.parse(w.sessionStorage.getItem("marketing-ai:run-opened-from")), []);
   // from the campaign page and Waiting for approval (both under Results) too; a run opened from
-  // Settings is not a Result
+  // Configurations is not a Result
   await go("#/campaign/telco-churn/r8");
   assert.equal(await go("#/uc/telco-churn/output/r8"), "Results", "from the campaign page");
   await go("#/approvals");
   assert.equal(await go("#/uc/telco-churn/run/r9"), "Results", "from Waiting for approval");
   await go("#/monitoring/schedules");
-  assert.equal(await go("#/uc/telco-churn/run/r10"), "Home", "from Settings");
+  assert.equal(await go("#/uc/telco-churn/run/r10"), "Home", "from Configurations");
   assert.equal(chrome.placeFor("#/uc/telco-churn/data/r9"), "results");
   assert.equal(chrome.navFor("#/uc/telco-churn/data/r9"), "home", "navFor itself still reads the route alone");
 });
@@ -270,5 +270,5 @@ test("signed out, the bar draws no Help menu (the sign-in screen is all there is
 test("with no access provider the four places are drawn (a deployment without sign-in)", async () => {
   chrome.setAccess(null);
   await redraw();
-  assert.deepEqual(items(), ["Home", "Connections", "Results", "Settings"]);
+  assert.deepEqual(items(), ["Home", "Connections", "Results", "Configurations"]);
 });

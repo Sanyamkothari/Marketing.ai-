@@ -1,4 +1,4 @@
-/* Shared by the Data Doctor screen's jsdom suites (Plan O M247): the recorded answers ($DDS_FIXTURES, written by
+/* Shared by the Data Quality Manager screen's jsdom suites (Plan O M247): the recorded answers ($DDS_FIXTURES, written by
    tests/integration/test_data_doctor_ui.py) and a fake API that serves one case through its states.
 
    Every scenario was built on its own store, so each has its own case id: the fake serves them all as ONE case

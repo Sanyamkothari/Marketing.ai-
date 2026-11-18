@@ -1,9 +1,9 @@
 """Memory (Plan L M159, DEC-1590 … DEC-1595): the next file of the same shape is offered the same treatment.
 
-When a training file's steps are approved (by the Data Doctor's approval: `remember_approved_case`), `remember` writes down the file's **shape** and what treated it: the recipe's id, the prepared upload that holds it and how intake read the
+When a training file's steps are approved (by the Data Quality Manager's approval: `remember_approved_case`), `remember` writes down the file's **shape** and what treated it: the recipe's id, the prepared upload that holds it and how intake read the
 file (the sheet, intake on or off). When a later file of the same shape arrives - an upload, an import, a
-hand-off from Data Doctor, training or scoring - `offer_for` says so ("This looks like billing_sept.csv,
-which you prepared with Data Doctor on 3 Sep"), and the saved steps are offered again. They are still
+hand-off from Data Quality Manager, training or scoring - `offer_for` says so ("This looks like billing_sept.csv,
+which you prepared with Data Quality Manager on 3 Sep"), and the saved steps are offered again. They are still
 shown, previewed and approved like every other step: nothing is ever applied without Approve.
 
 **Shape.** The column names in file order as ingest fingerprints them (`engine.stages.ingest.fingerprint_columns`,
@@ -75,7 +75,7 @@ _SHAPE_HEADER: Final[bytes] = b"marketing-ai/doctor-shape/v1\n"
 _RECIPE_FILENAME: Final[str] = "data_recipe.json"
 """`engine.agent.contracts.DATA_RECIPE_FILENAME`, spelled here so this module imports nothing heavy."""
 TREATMENT_RECIPE_FILENAME: Final[str] = "treatment_recipe.json"
-"""The recipe a Data Doctor approval keeps beside its source upload. Not `data_recipe.json`: that name marks an
+"""The recipe a Data Quality Manager approval keeps beside its source upload. Not `data_recipe.json`: that name marks an
 upload as prepared, and the source upload is not."""
 
 
@@ -95,7 +95,7 @@ class TreatmentMemory(StrictBase):
     recipe_file: str = Field(
         default=_RECIPE_FILENAME,
         description="The recipe's file name in that upload: `data_recipe.json` for a prepared upload (Guided "
-        "setup), `treatment_recipe.json` for the Data Doctor's, which must not read as a prepared upload.",
+        "setup), `treatment_recipe.json` for the Data Quality Manager's, which must not read as a prepared upload.",
     )
     source_upload_id: str = Field(description="The upload the treatment was approved on.")
     steps: int = Field(ge=1, description="How many steps the recipe has.")
@@ -190,7 +190,7 @@ def remember_approved_case(
     loaded: LoadedFile,
     clock: Callable[[], datetime] = utc_now,
 ) -> TreatmentMemory | None:
-    """Data Doctor approval: write down the treatment of a one-file case for its goal, so `recall_treatment` offers
+    """Data Quality Manager approval: write down the treatment of a one-file case for its goal, so `recall_treatment` offers
     it for the next file of the same shape. None when there is nothing to remember: no goal, several files, a
     build, no step (a join or stack is not a treatment of one file's shape), or a goal that does not train (a scoring
     case never writes over the memory a training case left, as Guided setup wrote it only for training). A workbook
@@ -340,8 +340,8 @@ def _offer(
 
 
 def _by(memory: TreatmentMemory) -> str:
-    """Who prepared it, by the recipe the memory names: the Data Doctor's own, else the earlier guided steps."""
-    return " with Data Doctor" if memory.recipe_file == TREATMENT_RECIPE_FILENAME else ""
+    """Who prepared it, by the recipe the memory names: the Data Quality Manager's own, else the earlier guided steps."""
+    return " with Data Quality Manager" if memory.recipe_file == TREATMENT_RECIPE_FILENAME else ""
 
 
 def _as_offer(

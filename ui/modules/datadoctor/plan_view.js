@@ -274,7 +274,7 @@ export function whoHtml(target, { busy = false } = {}) {
       });
   const note = target.item
     ? `Parked, the step is left out until ${who ? who.label : "they"} answer${who ? "s" : ""}. You can resume it at any time.`
-    : "Data Doctor takes the safe choice meanwhile. Change the answer when you hear back.";
+    : "Data Quality Manager takes the safe choice meanwhile. Change the answer when you hear back.";
   return `<div class="dds-who" data-dds-who="${esc(target.key)}"><p class="dds-card-t">Who would know?</p><ul class="dds-opts" aria-label="Who would know">${picks}</ul>${message}<p class="dds-why">${esc(
     note,
   )}</p><div class="dds-actions">${act}${who ? button({ label: "Copy message", kind: "secondary", attrs: `data-dds-copy="${esc(target.key)}"`, disabled: busy }) : ""}${button({
@@ -295,7 +295,7 @@ function questionTarget(q, role) {
     role,
     what: plain(q.text),
     why: plain(q.why || ""),
-    meanwhile: label ? `Data Doctor takes the safe choice: ${label}.` : "Data Doctor takes the safe choice.",
+    meanwhile: label ? `Data Quality Manager takes the safe choice: ${label}.` : "Data Quality Manager takes the safe choice.",
     safe: dk ? { qid: q.question_id, option: dk.option.option_id, label } : null,
   };
 }

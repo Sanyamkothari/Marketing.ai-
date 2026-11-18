@@ -1,12 +1,12 @@
-// Plan M M192 (DEC-1622): Settings › AI service (`#/settings/ai`) - the AI service in one click.
+// Plan M M192 (DEC-1622): Configurations › AI service (`#/settings/ai`) - the AI service in one click.
 //
-// "I am not able to find where to configure my LLM API keys in this new UI": Settings sent the AI service to the
+// "I am not able to find where to configure my LLM API keys in this new UI": Configurations sent the AI service to the
 // Connections page, which the campaigns layout redirects to the Data page, whose note sent the person back to
-// Settings - a loop. This page ends it. It shows the two AI services in plain words, side by side (stacked on a
+// Configurations - a loop. This page ends it. It shows the two AI services in plain words, side by side (stacked on a
 // phone), each with its state and one direct button to its key form, which already exists at
 // `#/connections/ai/<slot>` (`modules/connections/ai.js`):
 //
-//   "AI that helps your team"           the `product` slot: the chat and suggestions in Data Doctor;
+//   "AI that helps your team"           the `product` slot: the chat and suggestions in Data Quality Manager;
 //   "AI that writes for your customers" the `deliverable` slot: campaign messages and the notes on why a result
 //                                       changed.
 //
@@ -17,7 +17,7 @@
 //
 // The page is drawn only for a person who may read the AI service (`GET /ai-service`); the Connect / Change buttons
 // only for one who may save it (`PUT /ai-service/{slot}`), and anyone else reads "Ask an admin to connect it". In the
-// campaigns layout the key form a button opens uses these same names (`AI_SLOTS`) and puts Settings › AI service in its
+// campaigns layout the key form a button opens uses these same names (`AI_SLOTS`) and puts Configurations › AI service in its
 // breadcrumb (`modules/connections/ai.js`). The builder (`aiServiceHtml`) is pure, for the jsdom tests.
 
 import { SETTINGS_CRUMB, crumbs, errorBox, esc, noticeCard } from "../../dom.js";
@@ -32,7 +32,7 @@ export const AI_SLOTS = Object.freeze([
   Object.freeze({
     slot: "product",
     title: "AI that helps your team",
-    text: "Powers the chat and the suggestions in Data Doctor.",
+    text: "Powers the chat and the suggestions in Data Quality Manager.",
     tech: "Product AI",
   }),
   Object.freeze({
@@ -115,7 +115,7 @@ export function aiServiceHtml({ state = null, error = null, can = () => true } =
     return `${open}${noticeCard({
       title: "You cannot see the AI service",
       text: "Ask an admin to show you which AI service is connected.",
-      action: { label: "Back to Settings", href: "#/settings", kind: "secondary" },
+      action: { label: "Back to Configurations", href: "#/settings", kind: "secondary" },
       attrs: "data-ai-svc-denied",
     })}</main>`;
   }

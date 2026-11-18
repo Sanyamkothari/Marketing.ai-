@@ -673,7 +673,7 @@ def add_connection_source(
     (`SOURCE_TOO_LARGE`, a 409, as for an upload). Anything that fails after the first byte landed leaves
     nothing behind. Raises `ConnectorError`.
 
-    Plan L M150 (DEC-1504): the pulled file goes through Data Doctor's intake as an uploaded source does,
+    Plan L M150 (DEC-1504): the pulled file goes through Data Quality Manager's intake as an uploaded source does,
     so every month's pull of the same export is read the same way; a workbook is kept as `original.xlsx`
     and read from the CSV intake writes. `intake` defaults to the deployment's `intake.yaml`
     (`engine.config.config_root`), which is what a scheduled refresh reads.

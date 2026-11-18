@@ -1,4 +1,4 @@
-/* The evidence-first plan screen (Data Doctor): the parts that need no page - sections, the ranking of what to check,
+/* The evidence-first plan screen (Data Quality Manager): the parts that need no page - sections, the ranking of what to check,
    the interruption budget, the question queue, hiding personal data, the "Who would know?" message - then, with the
    recorded answers ($DDS_FIXTURES), the screen itself in jsdom (plan_cases.mjs). */
 import { test } from "node:test";

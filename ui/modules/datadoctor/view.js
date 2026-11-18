@@ -1,4 +1,4 @@
-// The Data Doctor screen's markup (Plan O M247, DEC-1817; the design §13): pure functions from the API's answer
+// The Data Quality Manager screen's markup (Plan O M247, DEC-1817; the design §13): pure functions from the API's answer
 // (`GET /cases/{case_id}/screen`: `{ case, timeline, view }`) to HTML strings. No DOM, no fetch, so the jsdom tests
 // can draw every question, approval and doubt shape from a real answer.
 //
@@ -18,7 +18,7 @@
 //   approve     the sentence approved, word for word, and Approve
 //   goals       with no goal yet: what this data can be used for, and "Choose this goal"
 //   chat        the chat, "What the AI looked at" under each reply (`../ask/sent.js`, as built), or the way
-//               to Settings › AI service when none is connected
+//               to Configurations › AI service when none is connected
 //   timeline    what happened, newest last, with the receipt of each approval
 
 import { button, icon, statusChip, tagChip } from "../../components.js";
@@ -286,7 +286,7 @@ export function questionHtml(
         kind: "tertiary",
         attrs: `data-dds-dont-know data-dds-answer="${esc(dk.option.option_id)}" data-dds-q="${id}" aria-pressed="${q.answer === dk.option.option_id && dk.own}"`,
         disabled: busy || (dk.own && q.answer === dk.option.option_id),
-      })}<span class="dds-effect">${esc(dk.own ? "Data Doctor takes the safe choice." : `Data Doctor takes the safe choice: ${dk.option.label}.`)}</span></li>`
+      })}<span class="dds-effect">${esc(dk.own ? "Data Quality Manager takes the safe choice." : `Data Quality Manager takes the safe choice: ${dk.option.label}.`)}</span></li>`
     : "";
   let state = "";
   if (q.standing_answer_id) {
@@ -309,7 +309,7 @@ export function questionHtml(
   let memory = "";
   if (remembered && !open) {
     memory = remembered.revoked
-      ? `<p class="dds-state" data-dds-remembered="revoked">${icon("info", { size: 14 })}<span>Not remembered for next time. Data Doctor asks again next time.</span></p>`
+      ? `<p class="dds-state" data-dds-remembered="revoked">${icon("info", { size: 14 })}<span>Not remembered for next time. Data Quality Manager asks again next time.</span></p>`
       : `<div class="dds-remembered" data-dds-remembered="${esc(remembered.answer_id)}"><p class="dds-state">${icon("clock", { size: 14 })}<span>Remembered for next time, <span data-dds-remembered-date>${esc(
           day(remembered.answered_at),
         )}</span>.</span></p>${button({
@@ -398,7 +398,7 @@ export function doubtHtml(d, c) {
       text,
       names,
     )}</p>`;
-  return `<article class="dds-card dds-doubt" data-dds-doubt="${esc(d.doubt_id)}"><p class="dds-card-t has-icon">${icon("info", { size: 16 })}<span>Data Doctor is not sure</span></p>${part("because", "I am not sure because", d.because)}${part(
+  return `<article class="dds-card dds-doubt" data-dds-doubt="${esc(d.doubt_id)}"><p class="dds-card-t has-icon">${icon("info", { size: 16 })}<span>Data Quality Manager is not sure</span></p>${part("because", "I am not sure because", d.because)}${part(
     "would_do",
     "Here is what I would do:",
     d.would_do,
@@ -451,7 +451,7 @@ export function standingHtml(view, { busy = false, level = 3 } = {}) {
       const when = `Your answer from <span data-dds-standing-date>${esc(day(s.answered_at))}</span>`;
       const what = `${esc(plain(s.option_label))}${s.column ? ` (${userText(plain(s.column))})` : ""}`;
       const action = s.revoked
-        ? `<span class="dds-item-sub" data-dds-revoked>Revoked. Data Doctor asks again.</span>`
+        ? `<span class="dds-item-sub" data-dds-revoked>Revoked. Data Quality Manager asks again.</span>`
         : button({
             label: "Revoke",
             kind: "secondary",
@@ -550,7 +550,7 @@ export function goalsHtml(screen, { busy = false, level = 3 } = {}) {
       })}</li>`;
     })
     .join("");
-  return `<section class="dds-group" data-dds-goals aria-labelledby="dds-g-goals"><h${level} id="dds-g-goals" class="dds-group-t">What this data can be used for</h${level}><p class="dds-why">Best fit first. Choose a goal and Data Doctor checks whether your data is ready for it. Nothing you answered is asked again.</p><ul class="dds-items">${rows}</ul></section>`;
+  return `<section class="dds-group" data-dds-goals aria-labelledby="dds-g-goals"><h${level} id="dds-g-goals" class="dds-group-t">What this data can be used for</h${level}><p class="dds-why">Best fit first. Choose a goal and Data Quality Manager checks whether your data is ready for it. Nothing you answered is asked again.</p><ul class="dds-items">${rows}</ul></section>`;
 }
 
 /** The chat prompt a missing goal offers: the spend outcome an order file can define, or the test column of a campaign. */
@@ -573,7 +573,7 @@ export function uploadHtml({ accept = "", busy = "", first = true, quiet = false
   const text = quiet
     ? ""
     : first
-    ? "Choose the files of your customers, several at once if you have them. Data Doctor reads them, asks what it cannot tell, and never changes your files."
+    ? "Choose the files of your customers, several at once if you have them. Data Quality Manager reads them, asks what it cannot tell, and never changes your files."
     : "Add a file with the data asked for. It joins this check, and nothing you answered is asked again.";
   return `<div class="dds-upload" data-dds-upload>${text ? `<p class="dds-why">${esc(text)}</p>` : ""}<label class="btn ${first ? "primary" : "secondary"} dds-file-label" for="dds-file">${icon(
     "upload",
@@ -587,8 +587,8 @@ export function uploadHtml({ accept = "", busy = "", first = true, quiet = false
 // --- the chat -------------------------------------------------------------------------------------------------
 
 /**
- * The chat. `ai` is the AI service's state for Data Doctor: true (connected), false (none connected: the way to
- * Settings › AI service, never Connections) or null (not known: the input is offered and the server answers).
+ * The chat. `ai` is the AI service's state for Data Quality Manager: true (connected), false (none connected: the way to
+ * Configurations › AI service, never Connections) or null (not known: the input is offered and the server answers).
  */
 export const AI_CONSENT_LINE = "The Doctor is working with its rules only. Its AI has not been allowed to read this client's data.";
 export const AI_CONSENT_BUTTON = "Let the Doctor's AI read masked summaries of this client's data";
@@ -612,12 +612,12 @@ export function chatHtml(
           })}</div>`,
     )
     .join("");
-  const head = `<h${level} class="dds-group-t" id="dds-chat-t">Ask Data Doctor</h${level}>`;
+  const head = `<h${level} class="dds-group-t" id="dds-chat-t">Ask Data Quality Manager</h${level}>`;
   if (ai === false) {
-    const rest = canConnect ? "Connect one in Settings › AI service." : "Ask an admin to connect one in Settings › AI service.";
+    const rest = canConnect ? "Connect one in Configurations › AI service." : "Ask an admin to connect one in Configurations › AI service.";
     const go = canConnect
       ? `<div class="dds-actions">${button({
-          label: "Open Settings › AI service",
+          label: "Open Configurations › AI service",
           href: AI_SETTINGS_HREF,
           kind: "secondary",
           attrs: "data-ai-settings-link",
@@ -645,7 +645,7 @@ export function chatHtml(
     : `<p class="dds-why">Ask why a change is suggested, or ask for a change. A change the AI suggests appears in the list, never ticked for you.</p>`;
   return `<section class="dds-chat card" data-dds-chat aria-labelledby="dds-chat-t">${head}<div class="gchat">${entries}${
     busy ? `<div class="gmsg bot"><span class="loading">Thinking…</span></div>` : ""
-  }</div>${empty}<form id="dds-chat-form" class="dds-chat-form"><label class="sr" for="dds-chat-input">Ask Data Doctor</label><input type="text" id="dds-chat-input" class="input" autocomplete="off" maxlength="1000" placeholder="Ask about your data…" value="${esc(
+  }</div>${empty}<form id="dds-chat-form" class="dds-chat-form"><label class="sr" for="dds-chat-input">Ask Data Quality Manager</label><input type="text" id="dds-chat-input" class="input" autocomplete="off" maxlength="1000" placeholder="Ask about your data…" value="${esc(
     draft,
   )}"${busy ? " disabled" : ""}>${button({ label: "Send", kind: "secondary", type: "submit", disabled: busy, attrs: "data-dds-send" })}</form></section>`;
 }

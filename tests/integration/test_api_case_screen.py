@@ -1,4 +1,4 @@
-"""What the Data Doctor screen reads, through the API (Plan O M247, DEC-1817).
+"""What the Data Quality Manager screen reads, through the API (Plan O M247, DEC-1817).
 
 `GET /cases/{case_id}/screen` and `GET /data-doctor/cases` on a real upload and a real visit, their policies and
 refusals; `GET /auth/me` says the screen is on.

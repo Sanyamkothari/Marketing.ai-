@@ -1,4 +1,4 @@
-"""The Data Doctor combines several files with no AI: a customer list and its orders become one change with plain
+"""The Data Quality Manager combines several files with no AI: a customer list and its orders become one change with plain
 counts that needs its own yes, monthly exports that repeat rows become one stack that counts each row once, and a
 log that barely meets the list is a question instead of a proposal."""
 

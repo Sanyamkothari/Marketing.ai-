@@ -641,24 +641,24 @@ test("the index page links every use case to its uplift setup, with a status, an
   assert.ok(html.indexOf("Pick a goal") < html.indexOf('class="uindex"'), "the hint is above the list");
 });
 
-// docs/UI_AUDIT.md §8.4 item 12: the workbench is under Settings (the top bar marks Settings), so its
-// breadcrumbs start there and name it as Settings does, not "Home › Uplift modelling".
-test("the workbench's breadcrumbs start at Settings and name the Campaign effect workbench", () => {
+// docs/UI_AUDIT.md §8.4 item 12: the workbench is under Configurations (the top bar marks Configurations), so its
+// breadcrumbs start there and name it as Configurations does, not "Home › Uplift modelling".
+test("the workbench's breadcrumbs start at Configurations and name the Campaign effect workbench", () => {
   const crumbsOf = (html) => {
     const nav = html.match(/<nav class="crumbs"[^>]*>(.*?)<\/nav>/)[1];
     return [...nav.matchAll(/<(a) href="([^"]*)">([^<]*)<\/a>|<span class="cur"[^>]*>([^<]*)<\/span>/g)].map((m) =>
       (m[1] ? [m[3], m[2]] : [m[4]]).map((s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">")),
     );
   };
-  assert.deepEqual(crumbsOf(views.upliftIndexHtml({ industries: [] }, {})), [["Settings", "#/settings"], ["Campaign effect workbench"]]);
+  assert.deepEqual(crumbsOf(views.upliftIndexHtml({ industries: [] }, {})), [["Configurations", "#/settings"], ["Campaign effect workbench"]]);
   const setup = { view: "setup", mode: "train", upload: null, models: [], runs: [], acknowledged: [] };
   assert.deepEqual(crumbsOf(views.upliftScreenHtml(uc, setup)), [
-    ["Settings", "#/settings"],
+    ["Configurations", "#/settings"],
     ["Campaign effect workbench", "#/uplift"],
     [uc.name],
   ]);
   assert.deepEqual(crumbsOf(views.modelPageHtml(uc, trainRun, {}, null)), [
-    ["Settings", "#/settings"],
+    ["Configurations", "#/settings"],
     ["Campaign effect workbench", "#/uplift"],
     [uc.name, `#/uplift/${uc.id}`],
     ["Model"],

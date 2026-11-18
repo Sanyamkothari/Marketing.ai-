@@ -360,7 +360,7 @@ function shell(uc, kind, run, body, { primary = null, secondary = [], tech = [],
       ["Dataset", run.dataset_id],
       ["Upload", run.upload_id],
       ["Data fingerprint", run.dataset_fingerprint],
-      ["Engine", present(run.engine_version) ? `Marketing AI ${run.engine_version}` : null],
+      ["Engine", present(run.engine_version) ? `Campaign Manager.ai ${run.engine_version}` : null],
       ...tech,
     ],
     "Technical details",
@@ -1216,7 +1216,7 @@ const retrainStarted = () =>
 
 // --- Output ------------------------------------------------------------------------------------
 
-/** "Settings used", closed, worded from help.yaml; rows that cannot apply are left out. */
+/** "Configurations used", closed, worded from help.yaml; rows that cannot apply are left out. */
 function settingsCard(uc, run, config, byPath, summary, drift) {
   if (!config) return "";
   const scoring = isScoring(run);
@@ -1296,7 +1296,7 @@ function settingsCard(uc, run, config, byPath, summary, drift) {
   );
   return card(
     "",
-    `<div class="card-body"><details class="tech" data-settings><summary>Settings used</summary>${kvs(
+    `<div class="card-body"><details class="tech" data-settings><summary>Configurations used</summary>${kvs(
       rows,
     )}<h4>Technical</h4>${tech}</details></div>`,
     "data-pg-tech",

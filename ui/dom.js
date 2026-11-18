@@ -176,11 +176,11 @@ const CRUMB_SEP = `<span class="sep" aria-hidden="true">›</span>`;
 
 /**
  * The top bar's places other than Home (`NAV_ITEMS` in `chrome.js`), as the first crumb of a screen
- * that lives there (docs/UI_AUDIT.md §8.4 item 12): "Settings › Schedules", "Results › <campaign>",
+ * that lives there (docs/UI_AUDIT.md §8.4 item 12): "Configurations › Schedules", "Results › <campaign>",
  * "Connections › AI service". A trail that starts with one of these is not put under Home, so the
  * breadcrumb starts at the place the top bar marks for the screen (`navFor`).
  */
-export const SETTINGS_CRUMB = Object.freeze({ label: "Settings", href: "#/settings", place: true });
+export const SETTINGS_CRUMB = Object.freeze({ label: "Configurations", href: "#/settings", place: true });
 export const RESULTS_CRUMB = Object.freeze({ label: "Results", href: "#/results", place: true });
 export const CONNECTIONS_CRUMB = Object.freeze({ label: "Connections", href: "#/connections", place: true });
 
@@ -364,7 +364,7 @@ export function plainError(error) {
   const entry = err.code ? glossaryCode(err.code) : null;
   if (entry && entry.title) return entry.title;
   const status = Number(err.status);
-  if (err.code === "NETWORK_ERROR") return "We could not reach Marketing AI. Check your connection and try again.";
+  if (err.code === "NETWORK_ERROR") return "We could not reach Campaign Manager.ai. Check your connection and try again.";
   if (status === 404) return "We could not find what this page asks for. It may have been deleted, or the link is incomplete.";
   if (status >= 400 && status < 500 && err.message) return err.message;
   return GENERIC_ERROR;

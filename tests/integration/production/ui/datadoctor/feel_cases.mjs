@@ -147,7 +147,7 @@ test("with no AI service the note under the chat is one short line, and on a pho
   await show("question");
   const note = $("[data-dds-composer] .dds-nochat");
   assert.equal(note.children.length, 1, "one line, no extra paragraphs or buttons");
-  assert.equal(text(note), "Chat needs the AI service. Connect it in Settings.");
+  assert.equal(text(note), "Chat needs the AI service. Connect it in Configurations.");
   assert.equal(note.querySelector("a[data-ai-settings-link]").getAttribute("href"), "#/settings/ai");
   assert.ok($("[data-dds-composer]").classList.contains("is-off"));
   assert.ok(CSS.includes(".ddc-composer.is-off .ddc-prompts{display:none}"));

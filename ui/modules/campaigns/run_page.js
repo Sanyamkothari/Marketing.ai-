@@ -73,7 +73,7 @@ async function poll(token) {
 export async function renderRun(app, id) {
   injectWizardStyles();
   injectRunStyles();
-  document.title = "Your campaign · Marketing AI";
+  document.title = "Your campaign · Campaign Manager.ai";
   clearTimeout(ui.timer);
   ui.seq += 1;
   Object.assign(ui, { app, id, view: ui.id === id ? ui.view : null, busy: false, error: null });

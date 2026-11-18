@@ -68,7 +68,7 @@ const click = async (page, selector) => {
   await page.locator(selector).first().click({ timeout: 8000 });
   await settle(page);
 };
-/** Plan H M82 (DEC-1114): Setup opens on the Data Doctor; a screen of Manual setup's form clicks its tab
+/** Plan H M82 (DEC-1114): Setup opens on the Data Quality Manager; a screen of Manual setup's form clicks its tab
  * first (a screen marked `manual: true`). No tab (a Viewer, a generative use case): nothing to do. */
 const manualTab = async (page) => {
   const tab = page.locator('[data-setup-tab="manual"]').first();
@@ -286,14 +286,14 @@ export const SCREENS = [
     },
   },
   {
-    // The Data Doctor in a goal's Setup tab. `full` uploads the prepared telco file; the states that matter are the
+    // The Data Quality Manager in a goal's Setup tab. `full` uploads the prepared telco file; the states that matter are the
     // chat, the approval card and the data beside it.
-    id: "data-doctor-setup", group: "setup-onboarding", title: "Use case Setup, Data Doctor tab (chat, approval, data)",
+    id: "data-doctor-setup", group: "setup-onboarding", title: "Use case Setup, Data Quality Manager tab (chat, approval, data)",
     roles: "Analyst", files: [...P1, "ui/modules/datadoctor/index.js", "ui/modules/datadoctor/screen.js"],
     route: (m) => `#/uc/${m.use_case_id}`,
     states: {
       full: {
-        base: "demo", note: "telco_history.csv uploaded on the Data Doctor tab",
+        base: "demo", note: "telco_history.csv uploaded on the Data Quality Manager tab",
         act: async (page) => {
           await click(page, '[data-setup-tab="datadoctor"]');
           await page.locator("#dds-file").setInputFiles(path.join(FIX, "telco_history.csv"));
@@ -838,7 +838,7 @@ async function shoot(browser, screen, stateName, spec, m, variant) {
   try {
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
     if (stateName === "loading") {
-      // A loading state reached by clicking (the Data Doctor's upload): act, then shoot while held back.
+      // A loading state reached by clicking (the Data Quality Manager's upload): act, then shoot while held back.
       if (spec.act || screen.manual) await settle(page);
       if (screen.manual) await manualTab(page);
       if (spec.act) await spec.act(page, m);

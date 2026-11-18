@@ -1,4 +1,4 @@
-"""The Data Doctor tools registered in M232 (Plan O, DEC-1802; the design §5.5).
+"""The Data Quality Manager tools registered in M232 (Plan O, DEC-1802; the design §5.5).
 
 **The 22 existing tools.** Plan G's 18 look tools (`engine.agent.tools.TOOLS`, in that order), the chat's two
 PROPOSE actions (`propose_setting`, `propose_step`), and the conversation loop
@@ -129,7 +129,7 @@ _CHAT_POLICY: Final[RoutePolicy] = RoutePolicy(
     object_type="upload",
 )
 _DOCTOR_POLICY: Final[RoutePolicy] = RoutePolicy(
-    role=Role.ANALYST, action="doctor.diagnose", purpose="ask Data Doctor about uploaded files"
+    role=Role.ANALYST, action="doctor.diagnose", purpose="ask Data Quality Manager about uploaded files"
 )
 _VERDICT_POLICY: Final[RoutePolicy] = RoutePolicy(
     role=Role.VIEWER, action="doctor.verdict_read", purpose="see what your files can power"
@@ -1024,7 +1024,7 @@ def register_all(registry: DataToolRegistry) -> None:
     from engine.doctor.tools_time import register_time_tools
 
     register_time_tools(registry)
-    # The Data Doctor's own SQL step (#84): a sandboxed query, for the rules and the AI.
+    # The Data Quality Manager's own SQL step (#84): a sandboxed query, for the rules and the AI.
     from engine.doctor.tools_sql import register_sql_tools
 
     register_sql_tools(registry)

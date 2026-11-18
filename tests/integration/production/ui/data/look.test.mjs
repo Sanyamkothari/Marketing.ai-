@@ -52,7 +52,7 @@ test("the tabs are underline tabs with the tab roles; the current one is also ar
   assert.ok(list && list.classList.contains("ds-tabs"));
   assert.equal(list.getAttribute("aria-label"), "Data sections");
   const tabs = [...list.querySelectorAll('[role="tab"]')];
-  assert.deepEqual(tabs.map(text), ["Sources", "Data Doctor"]);
+  assert.deepEqual(tabs.map(text), ["Sources", "Data Quality Manager"]);
   assert.deepEqual(tabs.map((t) => t.getAttribute("aria-selected")), ["true", "false"]);
   assert.deepEqual(tabs.map((t) => t.getAttribute("tabindex")), ["0", "-1"]);
   assert.equal(tabs[0].getAttribute("aria-current"), "page");

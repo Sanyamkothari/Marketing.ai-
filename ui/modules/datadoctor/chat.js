@@ -1,4 +1,4 @@
-// The chat-first Data Doctor screen's markup (pure functions from `GET /cases/{case_id}/screen` to HTML strings; no
+// The chat-first Data Quality Manager screen's markup (pure functions from `GET /cases/{case_id}/screen` to HTML strings; no
 // DOM, no fetch). The screen reads like any agent that just does the work for you:
 //
 //   the conversation   `view.conversation` (`engine/doctor/conversation.py`), one card after another: what was looked
@@ -164,7 +164,7 @@ function previewTable(file, side) {
 function samplesPanel(screen) {
   const { case: c, view } = screen;
   const steps = ((view.ledger && view.ledger.steps) || []).filter((s) => s.samples && Array.isArray(s.samples.after) && s.samples.after.length).slice(0, 3);
-  if (!steps.length) return `<p class="dds-why" data-dds-no-rows>Rows appear here once Data Doctor has read your data.</p>`;
+  if (!steps.length) return `<p class="dds-why" data-dds-no-rows>Rows appear here once Data Quality Manager has read your data.</p>`;
   const title = (id) => {
     const item = (c.items || []).find((i) => i.item_id === id);
     return plain((item && item.title) || "A fix");
@@ -247,7 +247,7 @@ const DID = Object.freeze({
   preview_working_copy: "Looked at the result",
 });
 
-const WHO = Object.freeze({ default: "Done by Data Doctor's checks", agent: "Done by Data Doctor", you: "Your choice", someone: "Chosen by a teammate" });
+const WHO = Object.freeze({ default: "Done by Data Quality Manager's checks", agent: "Done by Data Quality Manager", you: "Your choice", someone: "Chosen by a teammate" });
 
 function changeHtml(card, names, busy, { clicked: clickedKey = "", column = "" } = {}) {
   const accepted = card.state === "accepted";
@@ -327,7 +327,7 @@ function questionHtml(q, names, { busy, remembered, clicked = "", column = "" })
 function doubtHtml(d, names) {
   const part = (label, text) => `<p class="dds-doubt-part"><span class="dds-label">${esc(label)}</span> ${userTextIn(text, names)}</p>`;
   return indented(
-    `<article class="dds-card dds-doubt" data-dds-doubt="${esc(d.doubt_id)}"><p class="dds-card-t has-icon">${icon("info", { size: 16 })}<span>Data Doctor is not sure</span></p>${part(
+    `<article class="dds-card dds-doubt" data-dds-doubt="${esc(d.doubt_id)}"><p class="dds-card-t has-icon">${icon("info", { size: 16 })}<span>Data Quality Manager is not sure</span></p>${part(
       "I am not sure because",
       d.because,
     )}${part("Here is what I would do:", d.would_do)}${part("Here is what changes if not:", d.if_not)}</article>`,
@@ -426,7 +426,7 @@ function happenedHtml(steps, index) {
       return `<li data-dds-happened-step="${esc(String(st.result))}">${esc(stepPhrase(st.action))}: ${esc(said)}</li>`;
     })
     .join("");
-  return `<details class="ag-sent ddc-happened" data-dds-happened data-dds-keep="happened-${index}"><summary>${esc(
+  return `<details class="ag-sent ddc-happened tech" data-technical data-dds-happened data-dds-keep="happened-${index}"><summary>${esc(
     `What happened (${list.length})`,
   )}</summary><ul class="ag-sent-list">${rows}</ul></details>`;
 }
@@ -435,7 +435,7 @@ function messageHtml(m, names, { busy, openSent, index, clicked = "" }) {
   if (m.role === "user") return `<div class="ddc-row ddc-user"><div class="ddc-bubble" data-dds-msg="user">${esc(plain(m.text))}</div></div>`;
   const did = [...new Set((m.tools || []).map((t) => DID[t]).filter(Boolean))];
   const trace = did.length
-    ? `<details class="ddc-trace" data-dds-keep="trace-${index}"><summary>How I did this</summary><ul>${did.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></details>`
+    ? `<details class="ddc-trace tech" data-technical data-dds-keep="trace-${index}"><summary>How I did this</summary><ul>${did.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></details>`
     : "";
   const back = (m.withdrawn || []).length
     ? `<p class="dds-why" data-dds-withdrawn>${esc("I took back: ")}${m.withdrawn.map((t) => userTextIn(t, names)).join("; ")}</p>`
@@ -650,7 +650,7 @@ export function composerHtml(screen, { ai = null, use = null, draft = "", busy =
   if (ai === false) {
     // One short line: what is missing and the way to it (the buttons above work without it).
     const way = canConnect
-      ? `<a href="${esc(AI_SETTINGS_HREF)}" data-ai-settings-link>Connect it in Settings</a>.`
+      ? `<a href="${esc(AI_SETTINGS_HREF)}" data-ai-settings-link>Connect it in Configurations</a>.`
       : esc("Ask an admin to connect it.");
     note = `<div class="dds-nochat" role="status"><p data-ai-not-connected>${esc("Chat needs the AI service.")} ${way}</p></div>`;
   } else if (use && !use.consent) {
@@ -669,7 +669,7 @@ export function composerHtml(screen, { ai = null, use = null, draft = "", busy =
   // While a question waits for its answer the box rests at the end of the conversation instead of floating over the
   // cards (it would cover the question's choices when the page opens at the top).
   const asking = cards(screen).some((c) => c.type === "question" && !c.answer);
-  return `<div class="ddc-composer${off ? " is-off" : ""}${asking ? " is-asking" : ""}" data-dds-composer>${note}<div class="ddc-prompts" role="group" aria-label="Things to ask">${prompts}</div><form id="dds-chat-form" class="ddc-form"><label class="sr" for="dds-chat-input">Message Data Doctor</label><input type="text" id="dds-chat-input" class="input" autocomplete="off" maxlength="1000" placeholder="${
+  return `<div class="ddc-composer${off ? " is-off" : ""}${asking ? " is-asking" : ""}" data-dds-composer>${note}<div class="ddc-prompts" role="group" aria-label="Things to ask">${prompts}</div><form id="dds-chat-form" class="ddc-form"><label class="sr" for="dds-chat-input">Message Data Quality Manager</label><input type="text" id="dds-chat-input" class="input" autocomplete="off" maxlength="1000" placeholder="${
     off ? "Chat is not available" : "Ask anything, or tell me what to change…"
   }" value="${esc(draft)}"${off || busy === "chat" ? " disabled" : ""}>${button({ label: "Send", kind: "primary", type: "submit", attrs: "data-dds-send", disabled: off || Boolean(busy) })}</form></div>`;
 }
@@ -719,7 +719,7 @@ export function conversationHtml(screen, ctx) {
     })
     .join("");
   const thinking = ctx.busy === "chat" ? agentRow(`<div class="ddc-bubble" data-dds-progress role="status"><span class="ddc-spin" aria-hidden="true"></span><span>${esc(progressText("chat"))}</span></div>`) : "";
-  return `<section class="ddc-conv" aria-label="Conversation with Data Doctor" data-dds-conversation>${body}${thinking}${composerHtml(screen, ctx.composer || {})}</section>`;
+  return `<section class="ddc-conv" aria-label="Conversation with Data Quality Manager" data-dds-conversation>${body}${thinking}${composerHtml(screen, ctx.composer || {})}</section>`;
 }
 
 /**

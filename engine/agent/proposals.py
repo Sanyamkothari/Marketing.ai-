@@ -1,4 +1,4 @@
-"""Proposal-level reading shared by the Data Doctor and the Guided session: who the ID and the outcome are,
+"""Proposal-level reading shared by the Data Quality Manager and the Guided session: who the ID and the outcome are,
 what a proposal is about, and the session summary with the required-role questions.
 
 Pure functions over an `AgentSession`'s proposals; nothing is stored here and nothing touches data."""

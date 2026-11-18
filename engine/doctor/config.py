@@ -1,6 +1,6 @@
-"""The `data_doctor:` block of a use case (Plan O): the settings of the one Data Doctor agent, which is always on.
+"""The `data_doctor:` block of a use case (Plan O): the settings of the one Data Quality Manager agent, which is always on.
 
-Plan O (`docs/plans/MARKETING_AI_PLAN_O_DATA_DOCTOR.md`) builds one agent, Data Doctor, whose tools are every data
+Plan O (`docs/plans/MARKETING_AI_PLAN_O_DATA_DOCTOR.md`) builds one agent, Data Quality Manager, whose tools are every data
 capability the product has. There is no on/off switch: it is always on. Defaults live in `configs/engine.yaml` under
 `defaults.data_doctor`; a use-case file overrides only what differs.
 
@@ -261,7 +261,7 @@ class DataDoctorLimits(BaseModel):
 
 
 class DataDoctorConfig(BaseModel):
-    """`data_doctor:` in a use case: Plan O's one Data Doctor agent (always on): its settings and the workspace currency (M242)."""
+    """`data_doctor:` in a use case: Plan O's one Data Quality Manager agent (always on): its settings and the workspace currency (M242)."""
 
     model_config = _SETTINGS
 

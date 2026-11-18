@@ -1,4 +1,4 @@
-// The one Data Doctor screen (Plan O M247, DEC-1817; the design §13): one component, opened on a case, in three
+// The one Data Quality Manager screen (Plan O M247, DEC-1817; the design §13): one component, opened on a case, in three
 // places:
 //
 //   the Data page          `#/data/check`: the newest case (or a new one), with no goal; "Choose this goal" sets the
@@ -136,21 +136,21 @@ function mainHtml(entry) {
   const err = s.error ? errorBox(s.error) : "";
   const notice = s.notice ? `<p class="dds-why" role="status" data-dds-notice>${esc(s.notice)}</p>` : "";
   if (s.loading && !s.screen) {
-    return `<div class="dds" data-dds data-dds-place="${esc(host.place)}"><p class="loading" role="status">Opening Data Doctor…</p></div>`;
+    return `<div class="dds" data-dds data-dds-place="${esc(host.place)}"><p class="loading" role="status">Opening Data Quality Manager…</p></div>`;
   }
   if (!s.screen && s.busy === "upload") {
     // The first files are being read: the chat is already there and says so (the start card returns if it fails).
     const bubble = `<div class="ddc-row ddc-agent" data-dds-reading><span class="ddc-avatar" aria-hidden="true">DD</span><div class="ddc-stack"><div class="ddc-bubble" data-dds-progress role="status"><span class="ddc-spin" aria-hidden="true"></span><span>${esc(progressText("upload"))}</span> <span class="dds-why">${userText(
       plain(s.uploadFirst || ""),
     )}${s.uploadMore ? esc(` and ${s.uploadMore} more`) : ""}</span></div></div></div>`;
-    return `<div class="dds ddc" data-dds data-dds-place="${esc(host.place)}"><section class="ddc-conv" aria-label="Conversation with Data Doctor" data-dds-conversation>${bubble}</section></div>`;
+    return `<div class="dds ddc" data-dds data-dds-place="${esc(host.place)}"><section class="ddc-conv" aria-label="Conversation with Data Quality Manager" data-dds-conversation>${bubble}</section></div>`;
   }
   if (!s.screen) {
     const title = host.goalId ? "Check the customers' file" : "Check my data";
     return `<div class="dds" data-dds data-dds-place="${esc(host.place)}"><section class="card dds-start" data-dds-start>${emptyState({
       icon: "data",
       title,
-      text: "Data Doctor reads your file, asks only what it cannot tell, and gets it ready. It never changes your file.",
+      text: "Data Quality Manager reads your file, asks only what it cannot tell, and gets it ready. It never changes your file.",
     })}<div class="card-body">${intakeHtml(entry, { first: true, quiet: true })}</div></section>${err}</div>`;
   }
   const screen = s.screen;
@@ -228,7 +228,7 @@ function expertHtml(entry) {
   const open = host.manual
     ? button({ label: "Expert view", kind: "tertiary", attrs: "data-dds-expert" })
     : button({ label: "Expert view", kind: "tertiary", href: `#/uc/${encodeURIComponent(goal)}/manual`, attrs: "data-dds-expert" });
-  return `<div class="dds-actions" data-dds-expert-row>${open}<span class="dds-why">Set this up by hand. Changes made there are not part of the Data Doctor's record.</span></div>`;
+  return `<div class="dds-actions" data-dds-expert-row>${open}<span class="dds-why">Set this up by hand. Changes made there are not part of the Data Quality Manager's record.</span></div>`;
 }
 
 /** The three ways to train, shown after "Change" on the sentence above Start. */
@@ -645,7 +645,7 @@ async function consent(entry) {
   }
 }
 
-/** The goal an upload is read for: the host's goal, else the first goal on offer (as Data Doctor's page did). */
+/** The goal an upload is read for: the host's goal, else the first goal on offer (as Data Quality Manager's page did). */
 async function uploadGoal(host) {
   if (host.goalId) return host.goalId;
   const payload = await getIndustries();
@@ -1185,7 +1185,7 @@ function togglePanel(entry) {
   if (word) word.textContent = s.panelOpen ? "Hide" : "Show";
 }
 
-/** Send a message to Data Doctor (typed, or a suggested prompt); with no AI service the reply says so. */
+/** Send a message to Data Quality Manager (typed, or a suggested prompt); with no AI service the reply says so. */
 async function talk(entry, message) {
   const text = String(message || "").trim();
   if (!text || entry.state.busy) return;

@@ -367,7 +367,7 @@ class OutcomeChoice(StrictBase):
 
 
 class OutcomeOffer(StrictBase):
-    """The outcome Data Doctor can build from an event file, as a sentence to agree (or not)."""
+    """The outcome Data Quality Manager can build from an event file, as a sentence to agree (or not)."""
 
     use_case_id: str
     question: str = Field(description="What the sentence answers: 'When has a customer churned?'")

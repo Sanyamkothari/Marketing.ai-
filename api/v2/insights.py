@@ -305,7 +305,7 @@ class DataStatus(Contract):
     fixes: list[DataFix] = Field(default_factory=list)
     problems: list[str] = Field(default_factory=list)
     questions: list[DataQuestion] = Field(default_factory=list)
-    doctor_connected: bool = Field(description="False: the Data Doctor's report is not available here")
+    doctor_connected: bool = Field(description="False: the Data Quality Manager's report is not available here")
 
 
 class ChannelStatus(Contract):
@@ -1363,7 +1363,7 @@ def _source_kind(source: str) -> str:
 
 
 def data_status(services: Services) -> DataStatus:
-    """What customer data the system holds, by source, plus the Data Doctor's report when it has one."""
+    """What customer data the system holds, by source, plus the Data Quality Manager's report when it has one."""
     now = services.clock()
     per: dict[str, dict[str, Any]] = {}
     items: set[str] = set()

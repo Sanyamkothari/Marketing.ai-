@@ -1,4 +1,4 @@
-"""`explain`: Data Doctor's evidence in words, through the claims verifier (Plan O M236, DEC-1806; the design §5.5
+"""`explain`: Data Quality Manager's evidence in words, through the claims verifier (Plan O M236, DEC-1806; the design §5.5
 #39, §6.2).
 
 Plan K's claims verifier (`engine.agentic.claims`) lets a model word a campaign plan without trusting it: the model

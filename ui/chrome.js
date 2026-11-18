@@ -1,13 +1,13 @@
 // The top bar: one role-aware bar above every screen (v1, docs/ui/FOUNDATION.md).
 //
-//   [Marketing AI]  Home  Connections  Results (2)  Settings          [chip] [user] [Minfy logo]
+//   [Campaign Manager.ai]  Home  Connections  Results (2)  Configurations          [chip] [user] [Minfy logo]
 //
 // Plan H M82 (DEC-1113): exactly four places. Home is the journey, Connections the cloud services
-// and the AI service (M80), Results every run (with the approvals count as its badge), Settings
+// and the AI service (M80), Results every run (with the approvals count as its badge), Configurations
 // everything else - privacy, schedules, admin, the advanced tools. The screens that used to be top-level items
 // (Build data, Reports, Campaigns, Model health, Schedules, Privacy, Admin, Uplift, Waiting for
-// approval) keep their routes; they are opened from Results, from a run, or from Settings. The
-// "admin" and "models" slots are no longer drawn in the bar: the Settings page reads them
+// approval) keep their routes; they are opened from Results, from a run, or from Configurations. The
+// "admin" and "models" slots are no longer drawn in the bar: the Configurations page reads them
 // (`navSlotHtml`), so the role checks their owners make still decide what is offered. The place marked
 // is `navFor`'s for the route, except a run opened from Results, which stays under Results (`placeFor`).
 //
@@ -21,8 +21,8 @@
 // nothing here imports the router back, so the graph stays acyclic (DEC-790).
 //
 // Slots (each `{ html(), bind?(bar) }`; several registrations under one name are drawn in order):
-//   "models"   extra model tools (`<a>` elements); drawn on the Settings page, not in the bar
-//   "admin"    the admin entries (Users, Audit log, ...); drawn on the Settings page, not in the bar
+//   "models"   extra model tools (`<a>` elements); drawn on the Configurations page, not in the bar
+//   "admin"    the admin entries (Users, Audit log, ...); drawn on the Configurations page, not in the bar
 //   "demo"     the sample-data chip, right side
 //   "help"     the Help (?) menu's entries, drawn top right beside the user menu (Plan M M173); each slot
 //              may carry an `order` number (default 0) that sorts its entries, lowest first
@@ -77,7 +77,7 @@ export const NAV_ITEMS = [
   { id: "home", label: "Home", href: "#/" },
   { id: "connections", label: "Connections", href: "#/connections" },
   { id: "results", label: "Results", href: "#/results", badge: "badge:approvals" },
-  { id: "settings", label: "Settings", href: "#/settings" },
+  { id: "settings", label: "Configurations", href: "#/settings" },
 ];
 
 /** The goals screens still name with `setActiveNav` from before Plan H, and where they live now. */
@@ -260,7 +260,7 @@ function slotHtml(name) {
     .join("");
 }
 
-/** A slot's markup, for a screen that draws it instead of the bar (the Settings page, Plan H). */
+/** A slot's markup, for a screen that draws it instead of the bar (the Configurations page, Plan H). */
 export function navSlotHtml(name) {
   return slotHtml(name);
 }
@@ -422,7 +422,7 @@ function paintChrome() {
 /**
  * Plan M M180 (DEC-1610): the "Show technical details" switch in the profile menu (the user slot's `#tn-user`, drawn
  * by `production/userbar.js` for a signed-in person, in either layout), above "Sign out". A real checkbox with its
- * label; `technical.js` hears its change. With sign-in off there is no profile menu: the switch is on Settings.
+ * label; `technical.js` hears its change. With sign-in off there is no profile menu: the switch is on Configurations.
  */
 function addTechnicalSwitch(root) {
   const pop = root.querySelector("#tn-user");

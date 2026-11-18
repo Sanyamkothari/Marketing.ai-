@@ -1,4 +1,4 @@
-"""The Data Doctor on messy files: refusals in plain words, profile checks, and the asking route.
+"""The Data Quality Manager on messy files: refusals in plain words, profile checks, and the asking route.
 
 Inline bytes only. The route tests need FastAPI (the CI image has it; the bare 3.11 venv does not).
 """

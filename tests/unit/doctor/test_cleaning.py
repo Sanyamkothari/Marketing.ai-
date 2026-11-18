@@ -1,4 +1,4 @@
-"""The Data Doctor cleans with no AI: a small messy file gets its fixes as items with counts after TREAT, and a
+"""The Data Quality Manager cleans with no AI: a small messy file gets its fixes as items with counts after TREAT, and a
 column of rupees and dollars stops with a question instead of being merged."""
 
 from __future__ import annotations

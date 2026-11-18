@@ -1,4 +1,4 @@
-"""Data Doctor's diagnosis (Plan L M151, DEC-1511): what each file is, and what the files can power.
+"""Data Quality Manager's diagnosis (Plan L M151, DEC-1511): what each file is, and what the files can power.
 
 Two halves, each built from code that already decides the same question elsewhere, so the place can
 never disagree with the screen it hands off to:
@@ -171,7 +171,7 @@ def diagnose_file(loaded: LoadedFile, config: UseCaseConfig, roles: RoleCatalogu
 
 def _kind_label(description: str) -> str:
     text = description.strip().rstrip(".")
-    return text[:1].lower() + text[1:] if text else "a table Data Doctor could not place"
+    return text[:1].lower() + text[1:] if text else "a table Data Quality Manager could not place"
 
 
 def _norm(name: str) -> str:
@@ -290,7 +290,7 @@ def _offered(files: Sequence[LoadedFile], offer: Offer, root: Path) -> UseCaseRe
         # candidates (`find_test_columns`) and proposes the column and the control group; the person confirms.
         need = (
             "A column saying which customers got the campaign and which were held out (the control group). "
-            "If a file has one under another name, Data Doctor can propose it for you to confirm."
+            "If a file has one under another name, Data Quality Manager can propose it for you to confirm."
         )
         return UseCaseReadiness(
             use_case_id=config.id,
@@ -440,7 +440,7 @@ def _buildable(built: BuildableOutcome, offer: Offer) -> UseCaseReadiness:
             summary=built.sentence,
             reason_code="BUILDABLE",
             why=built.sentence,
-            first_fix="Ask Data Doctor to build it; you approve every step.",
+            first_fix="Ask Data Quality Manager to build it; you approve every step.",
             **common,  # type: ignore[arg-type]
         )
     if built.snapshot is None:

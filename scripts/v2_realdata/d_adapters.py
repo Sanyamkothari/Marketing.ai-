@@ -58,7 +58,7 @@ DOW = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4}
 
 @dataclass
 class DoctorFile:
-    """The file as the customer would upload it to the Data Doctor."""
+    """The file as the customer would upload it to the Data Quality Manager."""
 
     label: str
     read: Callable[[], bytes]

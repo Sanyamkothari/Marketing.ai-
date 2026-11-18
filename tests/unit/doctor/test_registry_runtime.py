@@ -1,4 +1,4 @@
-"""Plan G's runtime through Data Doctor's registry (Plan O M232, DEC-1802).
+"""Plan G's runtime through Data Quality Manager's registry (Plan O M232, DEC-1802).
 
 The rules advisor and the chat call every tool through the registry. What it proves: Plan G's 22 and the 27
 Hinglish golden digests are byte-identical through the registry (and the registry was really called); a chat

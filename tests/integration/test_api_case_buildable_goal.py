@@ -1,7 +1,7 @@
 """A raw order log fits a goal whose outcome it can define: offered as buildable, built on the person's yes, ready.
 
 The deadlock this closes: a log of orders has no `reactivated_90d` column, so the goal fit (which looked only for the
-outcome's name) said nothing fits, and choosing the goal asked for a column Data Doctor can build itself. Here the
+outcome's name) said nothing fits, and choosing the goal asked for a column Data Quality Manager can build itself. Here the
 log is generated in the test (about 2,000 shoppers over 14 months: ID, date, quantity, unit price) and goes raw file ->
 the goal is offered as `buildable` with counts -> the goal step proposes the build -> the person approves it -> the
 outcome is the built table's column and the fit counts that table.

@@ -9,7 +9,7 @@ import { goalOutcome } from "../../labels.js";
 const whole = (n) => Number.isInteger(n) && n >= 0;
 const people = (n) => `${count(n)} ${n === 1 ? "customer" : "customers"}`;
 
-/** Where "What the Doctor did" for a case opens: the Data Doctor screen on that case. */
+/** Where "What the Doctor did" for a case opens: the Data Quality Manager screen on that case. */
 export const doctorHref = (caseId) => `#/data/check/case/${encodeURIComponent(caseId)}`;
 
 /**

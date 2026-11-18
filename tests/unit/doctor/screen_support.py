@@ -1,4 +1,4 @@
-"""Real cases in every shape the Data Doctor screen draws (Plan O M247, DEC-1817).
+"""Real cases in every shape the Data Quality Manager screen draws (Plan O M247, DEC-1817).
 
 Each scenario drives a real case through the real visit and protocol (M235, M246) on a store on disk, with the
 fake detectors of M246's tests (in the shape M245's will have), and returns `engine.doctor.screen.build_screen`'s

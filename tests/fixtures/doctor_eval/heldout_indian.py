@@ -1,6 +1,6 @@
 """Twenty held-out Indian customer exports for Plan O M248 (the design §12; Plan O §9.1 P3, P5).
 
-**Independence.** This generator was written without reading Data Doctor's lexicons or rules (the Hinglish header
+**Independence.** This generator was written without reading Data Quality Manager's lexicons or rules (the Hinglish header
 words, the Indian number and yes/no vocabularies, the ID patterns), and it imports nothing from the product: only
 the standard library and `openpyxl` (for the workbooks). A test parses this file and fails if it ever imports
 `engine`, `api`, `scripts` or another fixture (`test_the_heldout_generator_imports_nothing_from_the_product`), and

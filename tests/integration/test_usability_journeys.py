@@ -8,7 +8,7 @@ in Chromium, against the real app in the `campaigns` layout on the validated Hil
 * **Task 1, "Plan a win-back campaign and download who to contact".** The task card says "win them back", and on the
   demo store (default industry) the wizard's card for that is "Win back lapsed customers", a goal with no model and no
   prepared file yet: the participant's path is a FIRST campaign, so that is the pinned walk. Overview, "+ New campaign",
-  the goal, the prepared customer file, then the wizard's own decisions (the Data Doctor's Approve, then on the Review
+  the goal, the prepared customer file, then the wizard's own decisions (the Data Quality Manager's Approve, then on the Review
   screen, which shows Audience too, the one button "Approve the new model and this plan, then download"), to the
   downloaded contact list. The Plan M §0 measure is "Clicks from Home to a downloaded contact list (file already
   prepared): at most 5, inside one wizard". The reading used here is the strict one: every mouse click from the
@@ -87,7 +87,7 @@ TASK1_TARGET: Final[int] = 5
 TASK1_CLICKS: Final[tuple[str, ...]] = (
     "overview: + New campaign",
     "wizard goal: the goal card",
-    "customers: Approve (Data Doctor)",
+    "customers: Approve (Data Quality Manager)",
     "review: Approve the new model and this plan, then download",
 )
 """Every click from the Overview to the downloaded file, in order, for a goal's first campaign (the file is chosen
@@ -103,13 +103,13 @@ TASK1_LAST_BUTTON: Final[str] = "Approve the new model and this plan, then downl
 LATER_CAMPAIGN_CLICKS: Final[tuple[str, ...]] = (
     "overview: + New campaign",
     "wizard goal: the goal card",
-    "customers: Approve (Data Doctor)",
+    "customers: Approve (Data Quality Manager)",
     "customers: Start the campaign (last month's model)",
     "review: Approve and download",
 )
 LATER_CAMPAIGN_CLICKS_PINNED: Final[int] = 5
 """A goal that already has an approved model: no learning, so no model to approve; the last click is the same one,
-worded without the model. The Data Doctor asks which model to use (last month's, already chosen) and the person starts
+worded without the model. The Data Quality Manager asks which model to use (last month's, already chosen) and the person starts
 the campaign. The progress page moves on to the review by itself once the list is built (`run_page.js`), so a later
 campaign meets the Plan M target of 5 clicks."""
 LATER_LAST_BUTTON: Final[str] = "Approve and download"
@@ -428,7 +428,7 @@ def task1(
 @pytest.fixture(scope="module")
 def later_customers(workdir: Path, capped_configs: Path) -> Path:
     """The later campaign's prepared file (synthetic, `make_data`'s clean). The committed Hillstrom sample holds 62
-    buyers, under the Data Doctor's floor of 200 positives, so it can never be a campaign's file."""
+    buyers, under the Data Quality Manager's floor of 200 positives, so it can never be a campaign's file."""
     spec = GenerationSpec(LATER_GOAL, rows=ROWS, seed=SEED, variant=CLEAN, config_root=capped_configs)
     return write_csv(spec, workdir / "later_customers.csv")
 
@@ -508,7 +508,7 @@ def test_task_1_for_a_later_campaign_takes_one_more_click_and_ends_in_the_same_l
     task1_later: Task1,
 ) -> None:
     """Secondary pin: a goal that already has an approved model needs no approval of a new one; its last click is
-    "Approve and download", after the Data Doctor's choice of model: one more click than a first campaign, and within
+    "Approve and download", after the Data Quality Manager's choice of model: one more click than a first campaign, and within
     the Plan M target of 5."""
     walk = task1_later.walk
     assert tuple(walk.clicks) == LATER_CAMPAIGN_CLICKS, walk.clicks

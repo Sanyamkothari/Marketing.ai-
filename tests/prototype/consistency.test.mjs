@@ -179,7 +179,7 @@ test("the uplift label, defaults and thresholds are the product's", (t) => {
     assert.ok(!offered.includes(ev(dom, "UPLIFT_PTYPE")), `${id}'s Phase 1 Setup offers Uplift`);
     assert.equal($(dom, "#f-samplecampaign"), null, `${id}'s Phase 1 Setup offers an uplift sample`);
   }
-  // and it is reachable elsewhere: the uplift workbench's index (#/uplift, Settings → Advanced in the
+  // and it is reachable elsewhere: the uplift workbench's index (#/uplift, Configurations → Advanced in the
   // product), which links to the use case's uplift screen; the use case itself no longer does (Plan H)
   go(dom, "#/uplift");
   const link = $(dom, '.uindex a[href="#/uplift/win-back-campaign"]');
@@ -223,7 +223,7 @@ test("the uplift entry point and its words are ui/modules/uplift's (DEC-608)", (
   const explanation = views.match(/export const UPLIFT_EXPLANATION = "([^"]+)";/)[1];
   assert.equal(ev(dom, "UPLIFT_EXPLANATION"), explanation);
   // Plan H (UI_AUDIT §8.4 item 8): uplift is step 4 of a use case, "Measure the campaign", and its
-  // workbench sits under Settings → Advanced, so neither index.js nor the prototype offers a use case a
+  // workbench sits under Configurations → Advanced, so neither index.js nor the prototype offers a use case a
   // link to it - no "Also: target with uplift ›" related link, and no injected pill.
   assert.ok(!index.includes("target with uplift"), "index.js offers a use case no uplift link");
   assert.ok(!/name: "uplift-related"/.test(index), "no related run action for a use case's header");
@@ -255,8 +255,8 @@ test("the uplift entry point and its words are ui/modules/uplift's (DEC-608)", (
     ["Trained uplift model", '<div class="flabel">Effect model</div>'],
     ["The saved uplift model that will rank the uploaded customers.", "The saved effect model that will rank the uploaded customers."],
     // "Uplift modelling" is no longer shared: it was the product's breadcrumb for #/uplift, which Plan H
-    // moved under Settings as the "Uplift workbench" (docs/UI_AUDIT.md §8.4 item 12). The prototype
-    // predates Plan H and keeps its old H1; the product's crumb follows Settings.
+    // moved under Configurations as the "Uplift workbench" (docs/UI_AUDIT.md §8.4 item 12). The prototype
+    // predates Plan H and keeps its old H1; the product's crumb follows Configurations.
     ["No trained uplift model yet", "No effect model yet"],
     ["Uplift pipeline", '<span class="cap">Steps</span>'],
     ["One row per customer of a past campaign: the features, whether they were treated (0/1, assigned at random) and the outcome.",

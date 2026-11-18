@@ -109,7 +109,7 @@ test("each slot says what it is for", async () => {
   await show("product");
   assert.equal(
     text($("[data-ai-blurb]")),
-    "Helps your team prepare data in Data Doctor. It sees column names and masked samples of the customer's data.",
+    "Helps your team prepare data in Data Quality Manager. It sees column names and masked samples of the customer's data.",
   );
   assert.match(text($("h1")), /^Product AI$/);
   assert.deepEqual(
@@ -205,7 +205,7 @@ test("the third-party notice names the service and what is sent, and differs by 
   await show("product");
   assert.equal(
     text($("[data-ai-third-party]")),
-    "Privacy. Your prompts (including column names and masked samples from Data Doctor) are sent to OpenAI.",
+    "Privacy. Your prompts (including column names and masked samples from Data Quality Manager) are sent to OpenAI.",
   );
   pick("anthropic");
   assert.match(text($("[data-ai-third-party]")), /are sent to Claude \(Anthropic\)\.$/);
@@ -428,7 +428,7 @@ test("a locked slot is read-only: the reason, what is set, and Test, with no fie
   slots.product = saved({ source: "config", editable: false, locked_reason: "Set by the operator in the deployment's settings.", has_key: false, provider: "bedrock", provider_label: "Amazon Bedrock", model: "example.bedrock-model-v1", region: "us-east-1", third_party: false });
   await show("product");
   const locked = $("[data-locked]");
-  assert.match(text(locked), /This is managed by whoever looks after Marketing AI/);
+  assert.match(text(locked), /This is managed by whoever looks after Campaign Manager.ai/);
   assert.match(text(locked), /Set by the operator in the deployment's settings\./);
   assert.equal(facts().Service, "Amazon Bedrock");
   assert.equal(facts().Region, "us-east-1");

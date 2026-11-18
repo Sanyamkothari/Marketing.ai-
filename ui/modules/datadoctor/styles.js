@@ -1,4 +1,4 @@
-// The Data Doctor screen's layout (Plan O M247, DEC-1817). The look is `ui/theme.css`'s (M185): its cards, buttons,
+// The Data Quality Manager screen's layout (Plan O M247, DEC-1817). The look is `ui/theme.css`'s (M185): its cards, buttons,
 // chips, form controls and tokens. This adds layout only - the two columns, the spacing on the 8px scale, and the
 // 40px touch targets of the rows a person ticks - as the design §13.3 says. Light only (DEC-1122).
 

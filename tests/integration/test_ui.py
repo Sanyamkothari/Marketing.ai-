@@ -241,7 +241,7 @@ def test_index_is_served_as_the_prototype_page(client: TestClient) -> None:
     body = response.text
     assert '<div id="app"' in body
     assert '<script type="module" src="./app.js"></script>' in body
-    assert "<title>Marketing AI · Minfy</title>" in body
+    assert "<title>Campaign Manager.ai · Minfy</title>" in body
 
 
 def test_every_module_is_served_as_javascript(client: TestClient) -> None:

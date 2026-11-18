@@ -1,4 +1,4 @@
-"""Benchmark the Data Doctor: take each library dataset through the real visit with a scripted person.
+"""Benchmark the Data Quality Manager: take each library dataset through the real visit with a scripted person.
 
 Roadmap section 3.1. For every dataset the harness fetches the file (outside the repo), opens a case through
 the real API (FastAPI TestClient, a fresh data dir each time) and plays a person who takes the first offered

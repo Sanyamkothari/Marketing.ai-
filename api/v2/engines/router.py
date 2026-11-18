@@ -21,7 +21,7 @@ from autonomy.contracts import Contract
 PREFIX = "/v2/engines"
 
 ENGINES: tuple[tuple[str, str, str], ...] = (
-    ("P1", "Data Doctor", "api.v2.engines.doctor"),
+    ("P1", "Data Quality Manager", "api.v2.engines.doctor"),
     ("P2", "Mandate & Catalogue", "api.v2.engines.mandates"),
     ("P3", "Decision Hub & Clearinghouse", "api.v2.engines.decisions"),
     ("P4", "Creative & Compliance Studio", "api.v2.engines.studio"),

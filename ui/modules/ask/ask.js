@@ -4,7 +4,7 @@
 // WHAT THE PERSON SEES
 //   * A question box ("Try “Churn rate by state” or “Who are the top 10% spenders?”") and the chat,
 //     in the generative assistant's chat bubbles. Every reply is the API's text, escaped and never reworded;
-//     under it, "What the AI looked at" (`sent.js`) as in the Data Doctor chat.
+//     under it, "What the AI looked at" (`sent.js`) as in the Data Quality Manager chat.
 //   * Under a reply whose turn grouped the rows (`rate_by`), a bar chart per grouping: one bar per group,
 //     with the group's rate, mean or rows. Every number on a bar is the tool result's own (the API's
 //     `charts`, read from the stored result), never a number from the reply's text. A group too small to
@@ -155,7 +155,7 @@ export function panelHtml(st, open = new Set()) {
   const messages = messagesHtml(st, open);
   const log = messages ? `<div class="gchat" data-ask-chat>${messages}</div>` : "";
   if (chat.available === false) {
-    // Plan M M192 (DEC-1622): in the campaigns layout the sentence names Settings › AI service and links there.
+    // Plan M M192 (DEC-1622): in the campaigns layout the sentence names Configurations › AI service and links there.
     const say = campaignLayoutNow()
       ? aiNotConnectedHtml({ canConnect: canAccess("PUT", "/ai-service/{slot}") })
       : `<p><a href="${PRODUCT_AI_HREF}">Connect an AI service</a> to chat with the helper.</p>`;

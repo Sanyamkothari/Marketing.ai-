@@ -6,7 +6,7 @@ answer carries the same label: **"Describes your file. Not a cause and not a pre
 
 Two pictures, one contract (`FirstLook`):
 
-* **The outcome, by column** (`outcome_look`), for a use case Data Doctor says is `ready` or `check` on a
+* **The outcome, by column** (`outcome_look`), for a use case Data Quality Manager says is `ready` or `check` on a
   file: the file's base rate of "yes" (by the engine's own label rule), and the rate by the
   `FIRST_LOOK_COLUMNS` most informative columns. Each column's groups are the Ask-your-data `rate_by`
   tool's own (`engine.agent.tools`, DEC-1252): a number column in five ranges of about equal rows, a text

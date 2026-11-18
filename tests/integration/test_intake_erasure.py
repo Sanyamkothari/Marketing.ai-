@@ -2,7 +2,7 @@
 
 A workbook is a zip, so its bytes never show an id; an original CSV with titles above its header cannot
 be matched by key column. Both are found, and erasure deletes them rather than rewriting them, so no
-copy of the person is left behind; Data Doctor's hand-off then uses the table read from the file.
+copy of the person is left behind; Data Quality Manager's hand-off then uses the table read from the file.
 """
 
 from __future__ import annotations

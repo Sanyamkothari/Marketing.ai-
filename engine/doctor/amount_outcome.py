@@ -264,7 +264,7 @@ def offer_amount_outcome(files: Sequence[LoadedFile], config: UseCaseConfig) -> 
             amount_candidates=tuple(c.column for c in hinted[:8]),
             sentence=(
                 f"{file.file_name} has an order per row, so the spend of each {entity} after the snapshot date can "
-                "be built from it. Ask Data Doctor to propose it: which amount (or quantity times price), over how "
+                "be built from it. Ask Data Quality Manager to propose it: which amount (or quantity times price), over how "
                 f"many days, and who counts; you approve the sentence.{negatives}"
             ),
         )
@@ -290,7 +290,7 @@ def register_amount_tools(registry: DataToolRegistry) -> tuple[str, ...]:
             route_policy=RoutePolicy(
                 role=Role.ANALYST,
                 action="doctor.propose_amount_outcome",
-                purpose="ask Data Doctor for a suggestion",
+                purpose="ask Data Quality Manager for a suggestion",
             ),
             exposure=Exposure.SESSION_ONLY,
             run=propose_amount_outcome,

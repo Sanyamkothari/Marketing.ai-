@@ -405,8 +405,8 @@ test("Connect: needs reconnect is the only loud state, and its Reconnect is the 
   const shopRow = rowFor(root, "shopify");
   assert.ok(shopRow.classes().includes("is-loud"));
   assert.deepEqual(byClass(shopRow, "pill").map((p) => [p.textContent, p.classes().includes("pill-critical")]), [["Needs reconnect", true]]);
-  assert.deepEqual(primaries(root).map((b) => b.textContent), ["Reconnect"], "the Data Doctor's Answer steps back");
-  assert.equal(byText(root, "a", "Answer in the Data Doctor").length, 1);
+  assert.deepEqual(primaries(root).map((b) => b.textContent), ["Reconnect"], "the Data Quality Manager's Answer steps back");
+  assert.equal(byText(root, "a", "Answer in the Data Quality Manager").length, 1);
   // every other pill is calm
   const loud = root.querySelectorAll("span").filter((n) => n.classes().includes("pill-critical"));
   assert.equal(loud.length, 1);
@@ -455,7 +455,7 @@ test("Connect on an API without the connector routes: the platforms say so, file
     assert.equal(byClass(r, "cn-p-line")[0].textContent, "Not available on this server yet.");
     assert.equal(r.querySelector("button").disabled, true);
   }
-  assert.ok(root.querySelectorAll("a").some((a) => a.getAttribute("href") === "/" && a.classes().includes("btn-primary")), "no data yet: the Data Doctor is the next step");
+  assert.ok(root.querySelectorAll("a").some((a) => a.getAttribute("href") === "/" && a.classes().includes("btn-primary")), "no data yet: the Data Quality Manager is the next step");
 });
 
 test("Connect: problems and a stale card read in words, behind a calm pill", async () => {
@@ -478,7 +478,7 @@ test("Connect: problems and a stale card read in words, behind a calm pill", asy
   assert.ok(!/connector\.[a-z_]+/.test(visible(root)));
 });
 
-test("choosePrimary: reconnect, then the Data Doctor's questions, then the first platform not connected", () => {
+test("choosePrimary: reconnect, then the Data Quality Manager's questions, then the first platform not connected", () => {
   const lost = { connections: [{ connection_id: "c1", phase: "needs_reconnect" }] };
   assert.equal(connect.choosePrimary([{ kind: "shopify", ...lost }], { waiting: true }), "reconnect:c1");
   assert.equal(connect.choosePrimary([{ kind: "shopify", connections: [] }], { waiting: true }), null);

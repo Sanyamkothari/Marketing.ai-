@@ -1,4 +1,4 @@
-"""What the Data Doctor's AI is told, and refused, in plain and checkable words (clean run 3, the AI side).
+"""What the Data Quality Manager's AI is told, and refused, in plain and checkable words (clean run 3, the AI side).
 
 The chosen goal is named with what a yes means; the build's parameters are in the state; the next AI turn is told to
 propose a missing build; a refusal names what tripped it and what to do; the AI may repeat the settings of its own

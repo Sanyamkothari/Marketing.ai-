@@ -97,7 +97,7 @@ function itemHtml(item) {
   if (Number.isFinite(item.chars)) meta.push(`${item.chars.toLocaleString("en-US")} characters sent`);
   const preview =
     typeof item.preview === "string" && item.preview
-      ? `<pre class="ag-sent-pre" role="region" tabindex="0" aria-label="What was sent">${esc(plain(item.preview))}</pre>`
+      ? `<pre class="ag-sent-pre tech" data-technical role="region" tabindex="0" aria-label="What was sent">${esc(plain(item.preview))}</pre>`
       : "";
   return `<li class="ag-sent-item" data-ag-sent-item="${esc(plain(item.tool))}"><span class="ag-sent-tool">${esc(
     toolPhrase(item.tool),
@@ -111,7 +111,7 @@ export function sentHtml(sent, { id = "", open = false } = {}) {
   if (!items.length) return "";
   const rest = items.length - MAX_ITEMS;
   const more = rest > 0 ? `<li class="ag-sent-more">${esc(`+${rest} more`)}</li>` : "";
-  return `<details class="ag-sent" data-ag-sent="${esc(String(id))}"${open ? " open" : ""}><summary>${esc(
+  return `<details class="ag-sent tech" data-technical data-ag-sent="${esc(String(id))}"${open ? " open" : ""}><summary>${esc(
     `What the AI looked at (${items.length})`,
   )}</summary><ul class="ag-sent-list">${items.slice(0, MAX_ITEMS).map(itemHtml).join("")}${more}</ul><p class="ag-sent-foot">${esc(
     SENT_FOOTER,

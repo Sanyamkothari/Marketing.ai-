@@ -251,9 +251,9 @@ class _Adapter:
         declared = getattr(spec, "role", Role.VIEWER)
         role = _role(declared, exposure)
         purpose = (
-            "ask Data Doctor for a suggestion"
+            "ask Data Quality Manager for a suggestion"
             if kind is DataToolKind.PROPOSE
-            else "ask Data Doctor about the data"
+            else "ask Data Quality Manager about the data"
         )
         given = getattr(spec, "wraps", None)
         wraps = given if isinstance(given, str) else ", ".join(given or ())

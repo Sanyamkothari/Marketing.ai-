@@ -3,7 +3,7 @@
 For each of six non-retail files (bank telemarketing, telco churn, health-insurance cross-sell,
 hotel bookings, credit-card default, KDD Cup 98 donations), the steps a business would take:
 
-1. **Data Doctor** on the file as published: the real route (`POST /v2/engines/doctor/profile`
+1. **Data Quality Manager** on the file as published: the real route (`POST /v2/engines/doctor/profile`
    through FastAPI's TestClient, so the 20 MB cap and the parser are the product's) and the same
    profiler in-process (`read_csv_bytes` + `profile_frame`) with the dataset's own target and key,
    so the leak check runs.

@@ -2,7 +2,7 @@
 //
 // Six steps a first-time user needs: Home → a use case's Setup, then a training run's results → who
 // to contact, then the campaign's results → the reports (Plan H: the bar is Home, Connections,
-// Results and Settings; the steps are named for what they show, not for a menu). Each
+// Results and Configurations; the steps are named for what they show, not for a menu). Each
 // step opens the demo's own screen (its use case, its training run, its scoring run), read from
 // `GET /pilot/demo`, outlines the part of the screen it talks about and puts its card away from it
 // (a bottom sheet on a phone). The tour exists only when demo mode is on *and* the demo is seeded.
@@ -30,7 +30,7 @@ export function generalSteps() {
   return [
     {
       title: "Home",
-      text: "Your goals, each labelled with its customer stage. The bar at the top takes you anywhere: Home, Connections, Results and Settings.",
+      text: "Your goals, each labelled with its customer stage. The bar at the top takes you anywhere: Home, Connections, Results and Configurations.",
       hash: "#/",
       targets: [".uc-list"],
       optional: true,
@@ -50,7 +50,7 @@ export function generalSteps() {
       optional: true,
     },
     {
-      title: "Settings",
+      title: "Configurations",
       text: "Things you set up once: privacy, schedules, costs and the advanced tools.",
       hash: "#/settings",
       targets: ["[data-settings-main]", "[data-settings-advanced]"],
@@ -74,13 +74,13 @@ export function tourSteps(demo) {
   return [
     {
       title: "Home",
-      text: "Every goal, labelled with its customer stage. The bar at the top takes you anywhere: Home, Connections, Results and Settings.",
+      text: "Every goal, labelled with its customer stage. The bar at the top takes you anywhere: Home, Connections, Results and Configurations.",
       hash: "#/",
       targets: ["#pb-bar .topnav", ".uc-list"],
     },
     {
       title: "Set up a model",
-      text: "The Data Doctor checks your file and recommends the settings; you approve, then click Build the model.",
+      text: "The Data Quality Manager checks your file and recommends the settings; you approve, then click Build the model.",
       hash: m ? `#/uc/${uc}` : null,
       targets: ["#f-run", ".setup-grid", ".pick"],
     },

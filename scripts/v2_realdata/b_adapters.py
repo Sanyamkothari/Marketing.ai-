@@ -52,7 +52,7 @@ FAMILY_B = (
 
 @dataclass
 class DoctorInput:
-    """One file as a customer would upload it to the Data Doctor (`/v2/engines/doctor/profile`)."""
+    """One file as a customer would upload it to the Data Quality Manager (`/v2/engines/doctor/profile`)."""
 
     label: str
     path: Path
@@ -231,7 +231,7 @@ def adapt_online_retail_ii(clock: Clock) -> Adapted:
         ],
         cannot=[
             "Use the built-in Online Retail loader without renaming columns and rewriting dates.",
-            "Upload the published .xlsx to the Data Doctor (CSV only), or the 95 MB CSV (20 MB cap).",
+            "Upload the published .xlsx to the Data Quality Manager (CSV only), or the 95 MB CSV (20 MB cap).",
         ],
         facts=facts,
     )

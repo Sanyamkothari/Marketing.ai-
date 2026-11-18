@@ -362,7 +362,7 @@ def stray_keys(value: Any, columns: Iterable[str] = ()) -> list[str]:
 
 
 def add_look_tool(monkeypatch: Any, tool: Tool) -> None:
-    """A look tool nobody has written yet: in Plan G's tools and, as the registry lists them, in Data Doctor's."""
+    """A look tool nobody has written yet: in Plan G's tools and, as the registry lists them, in Data Quality Manager's."""
     tools = dict(TOOLS)
     tools[tool.name] = tool
     monkeypatch.setattr("engine.agent.tools.TOOLS", tools)

@@ -165,14 +165,14 @@ export function aiNoticeHtml(uc, backHtml) {
 
 // --- Plan M M192 (DEC-1622): the AI service in one click -------------------------------------------------------
 //
-// Settings › AI service (`#/settings/ai`, drawn by `modules/simple/ai_service.js`) is the one place a person finds the
+// Configurations › AI service (`#/settings/ai`, drawn by `modules/simple/ai_service.js`) is the one place a person finds the
 // two AI services, in plain words, with a direct Connect / Change button to each key form. In the campaigns layout a
 // feature that answers 409 `AI_NOT_CONNECTED` says so in one sentence that links there (`aiNotConnectedHtml`), and the
 // notice above sends there too; the classic layout keeps its own words and links. The layout is read from
 // `<html data-ui-layout>` (`ui/layout.js` sets it only in the campaigns layout), so this file still imports only
 // `api.js` and `dom.js`.
 
-/** The Settings › AI service page. */
+/** The Configurations › AI service page. */
 export const AI_SETTINGS_HREF = "#/settings/ai";
 
 /** The first sentence a feature shows when no AI service is connected (campaigns layout). */
@@ -184,7 +184,7 @@ export function campaignLayoutNow(doc = typeof document === "undefined" ? null :
 }
 
 /**
- * "No AI service is connected. Connect one in Settings › AI service." with the place as a link, for a person who may
+ * "No AI service is connected. Connect one in Configurations › AI service." with the place as a link, for a person who may
  * connect one (`canConnect`: `PUT /ai-service/{slot}`); anyone else is told to ask an admin, with no link to a form
  * they could not save. Without `canConnect` the question registered with `registerAiServiceAccess` answers it. `tag`
  * is the element ("p" by default), `attrs` extra attribute markup the caller wrote.
@@ -193,8 +193,8 @@ export function aiNotConnectedHtml({ canConnect = undefined, tag = "p", attrs = 
   const el = /^[a-z][a-z0-9]*$/.test(tag) ? tag : "p";
   const may = canConnect === undefined ? mayConnect() : Boolean(canConnect);
   const rest = may
-    ? `Connect one in <a href="${AI_SETTINGS_HREF}" data-ai-settings-link>Settings › AI service</a>.`
-    : "Ask an admin to connect one in Settings › AI service.";
+    ? `Connect one in <a href="${AI_SETTINGS_HREF}" data-ai-settings-link>Configurations › AI service</a>.`
+    : "Ask an admin to connect one in Configurations › AI service.";
   return `<${el} data-ai-not-connected${attrs ? ` ${attrs}` : ""}>${esc(AI_NOT_CONNECTED_SENTENCE)} ${rest}</${el}>`;
 }
 
@@ -204,7 +204,7 @@ export function aiNotConnectedFor(error, options = {}) {
   return aiNotConnectedHtml(options);
 }
 
-/** The notice card in the campaigns layout: the same title, the one sentence, and the way to Settings › AI service. */
+/** The notice card in the campaigns layout: the same title, the one sentence, and the way to Configurations › AI service. */
 function aiNoticeCardCampaigns(uc) {
   const admin = mayConnect();
   const back = journeyBack(uc);
@@ -212,16 +212,16 @@ function aiNoticeCardCampaigns(uc) {
     title: AI_NOTICE_TITLE,
     text: [
       admin
-        ? `${AI_NOT_CONNECTED_SENTENCE} Connect one in Settings › AI service.`
-        : `${AI_NOT_CONNECTED_SENTENCE} Ask an admin to connect one in Settings › AI service.`,
+        ? `${AI_NOT_CONNECTED_SENTENCE} Connect one in Configurations › AI service.`
+        : `${AI_NOT_CONNECTED_SENTENCE} Ask an admin to connect one in Configurations › AI service.`,
       "Everything else works without it.",
     ],
     action: admin
-      ? { label: "Open Settings › AI service", href: AI_SETTINGS_HREF, kind: "primary" }
+      ? { label: "Open Configurations › AI service", href: AI_SETTINGS_HREF, kind: "primary" }
       : { label: `Back to ${back.label}`, href: back.href, kind: "secondary" },
     attrs: "data-ai-notice-card data-ai-not-connected",
   });
 }
 
-// The key forms (`modules/connections/ai.js`) put Settings › AI service in their breadcrumb whenever the layout is the
+// The key forms (`modules/connections/ai.js`) put Configurations › AI service in their breadcrumb whenever the layout is the
 // campaigns one (`campaignLayoutNow()`): that is where the AI service lives there, on a reload or a bookmark too.

@@ -514,16 +514,16 @@ test("plain-words helpers", () => {
   assert.equal(planScreen.followUpWords({ after_days: 1, when: "no_response", channel: "email" }), "After 1 day, if they have not responded, follow up by Email.");
 });
 
-test("Connect screen: explains, links to the Data Doctor, and shows what the Data Doctor reports", async () => {
+test("Connect screen: explains, links to the Data Quality Manager, and shows what the Data Quality Manager reports", async () => {
   const { ctx } = makeCtx(mockApi(), null);
   const root = C.el("div");
   await connectScreen.render(root, ctx);
   const text = root.textContent;
   assert.match(text, /Bring your data in/);
-  assert.ok(root.querySelectorAll("a").some((a) => a.getAttribute("href") === "/" && a.textContent === "Open the Data Doctor"));
+  assert.ok(root.querySelectorAll("a").some((a) => a.getAttribute("href") === "/" && a.textContent === "Open the Data Quality Manager"));
   // The sample report (mock/data_status.json) is shown; the "not available" wording is for an API without it
   // (covered in tests/v2/promise/connect_goal.test.mjs).
-  assert.match(text, /What the Data Doctor fixed/);
+  assert.match(text, /What the Data Quality Manager fixed/);
   assert.match(text, /Waiting for your answer \(1\)/);
 });
 

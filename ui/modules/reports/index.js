@@ -65,7 +65,7 @@ async function render(app, parts) {
   if (tab === "check" && lastTab !== "check") Object.assign(check, { files: emptyFiles(), busy: false, error: null, programmeBusy: false, programmeError: null });
   lastTab = tab;
   setActiveNav("reports"); // "reports" is the campaigns layout's item; the classic top bar maps it to Results (ui/chrome.js OLD_GOALS)
-  document.title = "Reports · Marketing AI";
+  document.title = "Reports · Campaign Manager.ai";
   // Value proof's one primary action (the newest pack) is known only once the list is in: until then an empty slot of
   // the button's height holds its place, so the tabs do not jump down when it arrives on a phone (M188 review).
   app.innerHTML = reportsPageHtml({ tab, bodyHtml: loading, primary: tab === "value-proof" ? SLOT : null });

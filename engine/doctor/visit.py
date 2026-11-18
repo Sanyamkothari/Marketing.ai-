@@ -1,4 +1,4 @@
-r"""The visit (Plan O M235, DEC-1805; the design §3.3-§3.4): Data Doctor's persisted state machine over one case.
+r"""The visit (Plan O M235, DEC-1805; the design §3.3-§3.4): Data Quality Manager's persisted state machine over one case.
 
 The visit is copied from Plan K's planner pattern (`engine.agentic.planner`): **one step per transition, saved
 after each, resumable, idempotent**. INTERRUPT means "waiting for the person".
@@ -2918,7 +2918,7 @@ def _proposers(case: Case, item: CaseItem) -> tuple[str, ...]:
     """Everyone who proposed an item or answered the question it came from (separation of duties, O17).
 
     An item a question's answer added (`<question_id>:<option_id>`) was proposed by whoever answered it; whoever
-    ticked or unticked it since (`decided_by`) took part too. Data Doctor (the rules, the AI) is no one."""
+    ticked or unticked it since (`decided_by`) took part too. Data Quality Manager (the rules, the AI) is no one."""
     found: list[str] = []
     origin = next((q for q in case.questions if item.item_id.startswith(f"{q.question_id}:")), None)
     asked = (
@@ -3163,7 +3163,7 @@ def chat(
     actor: str,
     op_id: str | None = None,
 ) -> Case:
-    """The person writes to Data Doctor: the message is masked and kept, then CONVERSE answers it."""
+    """The person writes to Data Quality Manager: the message is masked and kept, then CONVERSE answers it."""
     from engine.pii import redact_text
 
     run = _Run(deps, actor)
@@ -3172,7 +3172,7 @@ def chat(
 
     def build(case: Case) -> _Step:
         if case.state not in _CHAT_FROM:
-            raise _not_waiting("Data Doctor is still reading the files; write again in a moment.")
+            raise _not_waiting("Data Quality Manager is still reading the files; write again in a moment.")
         entry = CaseChatEntry(role="user", text=text, at=now, by=actor)
         return _Step(
             to=VisitState.CONVERSE,

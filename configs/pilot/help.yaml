@@ -281,15 +281,15 @@ codes:
   RECIPE_GUARD_STOP:
     title: The saved steps would harm this file
     meaning: Run on this file, the preparation steps saved with the model lose or double customers, or leave nothing, so the rows were not prepared and nothing was scored.
-    fix: Open the Data Doctor check for this data to look at the counts, or change the plan.
+    fix: Open the Data Quality Manager check for this data to look at the counts, or change the plan.
   RECIPE_NEW_VALUE:
     title: A yes / no column has a new spelling
     meaning: The preparation saved with the model reads a yes / no column by a fixed list of spellings, and this file writes it another way. The saved steps are not changed until you say what each new spelling means.
-    fix: Open Guided setup or the Data Doctor check and say whether each new spelling means yes or no.
+    fix: Open Guided setup or the Data Quality Manager check and say whether each new spelling means yes or no.
   LOCALE_CHANGED:
     title: This file is written another way than the approved ones
     meaning: Numbers, dates or yes / no words in this file are written differently from the files the model's preparation was approved on, so the same text could mean something else.
-    fix: Check how this file writes them against the approved files, or open the Data Doctor check and say which is right.
+    fix: Check how this file writes them against the approved files, or open the Data Quality Manager check and say which is right.
   CURRENCY_FOREIGN:
     title: A money column is in another currency
     meaning: This file writes a money column in a currency other than the one the model's preparation was approved with. Amounts in different currencies are never added together, so nothing was scored.
@@ -902,10 +902,10 @@ codes:
     title: "Variant's words have no registered template to check against"
     meaning: "A message variant's words cannot be checked on this channel, so they are not sent (fail closed). Either no catalogue action registers those exact words on the channel (its template_ref names them), or the channel's region rule requires a DLT template (for example SMS in India) and the variant's action has no dlt_template_text, or no real dlt_template_id. A campaign does not compare a variant whose customers were withheld for this."
     fix: "Add the variant's catalogue action for this channel with its registered DLT template id and template text, then draw the variant arms again."
-  # --- Plan O M231: Data Doctor cases (DEC-1801) -------------------------------------------------------------------
+  # --- Plan O M231: Data Quality Manager cases (DEC-1801) -------------------------------------------------------------------
   CASE_NOT_FOUND:
     title: "No such case"
-    meaning: "There is no Data Doctor case with this id for this client. A case that belongs to another client is never shown here, and the answer does not say whether it exists."
+    meaning: "There is no Data Quality Manager case with this id for this client. A case that belongs to another client is never shown here, and the answer does not say whether it exists."
     fix: "Check the link, or check that you picked the right client."
   CASE_VERSION_CONFLICT:
     title: "Someone else changed this case"
@@ -918,7 +918,7 @@ codes:
   CASE_UNREADABLE:
     title: "This case cannot be read"
     meaning: "The case is stored in a form this version cannot read, or an earlier Guided setup cannot be shown as a case. Nothing was changed, and a privacy job never saves a case in this state (it refuses instead)."
-    fix: "Open an earlier Guided setup from the Guided setup screen. For a Data Doctor case, ask an administrator to look at the case's file under cases/<client>/<case>/case.json."
+    fix: "Open an earlier Guided setup from the Guided setup screen. For a Data Quality Manager case, ask an administrator to look at the case's file under cases/<client>/<case>/case.json."
   # --- Plan O M234: the readiness report's probes (DEC-1804) -------------------------------------------------------
   X_TIME_ALL_PARSE:
     title: "Some rows have no date the run can read"
@@ -983,7 +983,7 @@ codes:
   # --- Plan O M237: several files (DEC-1807) -------------------------------------------------------------------------
   JOIN_KEY_REPEATS:
     title: "A customer is on two different rows of a per-customer file"
-    meaning: "A file joined onto the customer list must have one row per customer. In this file some customers appear on more than one row with different values, so Data Doctor cannot tell which row to use."
+    meaning: "A file joined onto the customer list must have one row per customer. In this file some customers appear on more than one row with different values, so Data Quality Manager cannot tell which row to use."
     fix: "Stack the files, or keep only the latest row for each customer, then join again."
   JOIN_COLUMN_MISSING:
     title: "A file is missing a column the join reads"
@@ -991,7 +991,7 @@ codes:
     fix: "Upload a file with that column, or review the join again."
   JOIN_COLUMN_CLASH:
     title: "Two files would add a column with the same name"
-    meaning: "The joined table already has a column with this name, and adding a second one would overwrite it. Data Doctor renames clashing columns when it suggests a join."
+    meaning: "The joined table already has a column with this name, and adding a second one would overwrite it. Data Quality Manager renames clashing columns when it suggests a join."
     fix: "Review the join again to get a fresh suggestion."
   JOIN_DROPS_ROWS:
     title: "Joining leaves out more than 2% of a file's rows"
@@ -1003,7 +1003,7 @@ codes:
     fix: "Read the exact sentence shown and approve it yourself only if it says what you mean."
   JOIN_KEYS_DO_NOT_MEET:
     title: "A file's customer IDs do not match the customer list"
-    meaning: "Fewer than 80% of this file's customer IDs are on the customer list, even after removing prefixes, leading zeros, spaces and upper or lower case. Data Doctor never joins on IDs that only look alike, so the file is left out."
+    meaning: "Fewer than 80% of this file's customer IDs are on the customer list, even after removing prefixes, leading zeros, spaces and upper or lower case. Data Quality Manager never joins on IDs that only look alike, so the file is left out."
     fix: "Check that both files use the same customer numbers."
   STACK_CONFLICTS_UNDECIDED:
     title: "Two exports give the same customer and date different values"
@@ -1020,10 +1020,10 @@ codes:
   STACK_TOO_FEW_FILES:
     title: "The stack was not given one table per file"
     meaning: "A saved stack names its files in order, and each needs its table."
-    fix: "Give every file the stack names, or ask Data Doctor to suggest the stack again."
+    fix: "Give every file the stack names, or ask Data Quality Manager to suggest the stack again."
   BUILD_PLAN_NOT_APPROVED:
     title: "The build plan was not the one approved"
-    meaning: "Data Doctor builds only the exact plan you approved. This plan has changed since then (a file, a rule or a setting), so nothing was built."
+    meaning: "Data Quality Manager builds only the exact plan you approved. This plan has changed since then (a file, a rule or a setting), so nothing was built."
     fix: "Review the plan and approve it again."
   BUILD_PLAN_INCOMPLETE:
     title: "The build plan is not complete yet"
@@ -1039,7 +1039,7 @@ codes:
     fix: "Approve the build only if the outcome sentence still says what you mean."
   BUILD_FILE_LEFT_OUT:
     title: "A file is left out of the build"
-    meaning: "Data Doctor could not place this file in the build. It may be a second customer list (join it first), have no column naming the customer or no date, or need the IDs tidied differently from the other files. The reason is given next to the file."
+    meaning: "Data Quality Manager could not place this file in the build. It may be a second customer list (join it first), have no column naming the customer or no date, or need the IDs tidied differently from the other files. The reason is given next to the file."
     fix: "Follow the reason given next to the file, then plan the build again."
   BUILD_STEP_FAILED:
     title: "A step of the build could not run"
@@ -1047,7 +1047,7 @@ codes:
     fix: "Fix the file and try again."
   BUILD_REPLAY_FILES:
     title: "A file is missing for the approved build"
-    meaning: "A replay of an approved Data Doctor build needs a file for every source the plan built."
+    meaning: "A replay of an approved Data Quality Manager build needs a file for every source the plan built."
     fix: "Give next month's file for each one named, then run it again."
   APPROVAL_SENTENCE_CHANGED:
     title: "The sentence approved is not the one shown now"
@@ -1065,7 +1065,7 @@ codes:
   IMPOSSIBLE_VALUE:
     title: "Values that cannot be true"
     meaning: "Some values cannot be right for what the column holds. Examples: an age over 120 or below 0, a negative amount, tenure or count, a percentage over 100, a date in 2099 or later, a date before 1900, or a date that has not happened yet."
-    fix: "Tick the offer to empty them if they are wrong. For a date in the future Data Doctor only tells you, and you decide."
+    fix: "Tick the offer to empty them if they are wrong. For a date in the future Data Quality Manager only tells you, and you decide."
   UNIT_MISMATCH:
     title: "Values in different units"
     meaning: "One column mixes units, such as GB with MB, or lakh with crore and plain numbers. It may also hold a group of values about 1,000, 100,000 or 10,000,000 times smaller or larger than the rest. Nothing is converted until you agree, and a number whose comma may group thousands, such as '1,500 MB', is never converted."
@@ -1107,7 +1107,7 @@ codes:
     title: "Every row was read one or more columns to the left"
     meaning: "The first data line has more values than the header has column names, so the reader took the extra leading values as a row label and threw them away. No row is lost, but the first column(s) are gone and each value sits under the wrong name. A stray comma or a missing column name is the usual cause."
     fix: "Open the file, look at the line the check names, fix it and upload the file again."
-  # --- Plan O M233: a policy for every Data Doctor suggestion (DEC-1803) -------------------------------------------
+  # --- Plan O M233: a policy for every Data Quality Manager suggestion (DEC-1803) -------------------------------------------
   POLICY_NEVER_TICKED:
     title: "This suggestion cannot start ticked"
     meaning: "Some suggestions are always left for you to decide: whatever the AI suggests, placeholder codes, ranges, and keeping the latest row per customer. This one arrived already ticked, so it was refused. Only you may tick it."
@@ -1122,8 +1122,8 @@ codes:
     fix: "Answer the question about 'NA', or approve the new spelling yourself."
   # --- Plan O M235: the visit and the goal brief (DEC-1805) --------------------------------------------------------
   VISIT_NOT_WAITING:
-    title: "Data Doctor is not waiting for that now"
-    meaning: "You tried to approve, or to write in the chat, at a moment when Data Doctor was not waiting for it. For example, nothing was ready to approve yet, or the files were still being read. Nothing was changed."
+    title: "Data Quality Manager is not waiting for that now"
+    meaning: "You tried to approve, or to write in the chat, at a moment when Data Quality Manager was not waiting for it. For example, nothing was ready to approve yet, or the files were still being read. Nothing was changed."
     fix: "Reload the case to see what it is waiting for: an answer, an approval or the next file."
   VISIT_UNKNOWN_CHOICE:
     title: "That question or suggestion is not in this case"
@@ -1136,7 +1136,7 @@ codes:
   # --- Plan O M236: the remaining wrapper tools and explain (DEC-1806) ---------------------------------------------
   CONNECTION_BUSY:
     title: "Too many connection calls at once"
-    meaning: "At most four calls to a client's systems (a test, a listing or a preview of a saved connection) run at once. This counts the Connections screen and Data Doctor's previews and imports together. All four were taken, so this call was not made. Nothing was read or changed."
+    meaning: "At most four calls to a client's systems (a test, a listing or a preview of a saved connection) run at once. This counts the Connections screen and Data Quality Manager's previews and imports together. All four were taken, so this call was not made. Nothing was read or changed."
     fix: "Wait a few seconds and try again."
   AGENT_SESSION_APPLIED:
     title: "This setup was already approved"
@@ -1153,19 +1153,19 @@ codes:
     fix: "Open the change, read its sentence and confirm it. Then approve again."
   DOUBT_UNGROUNDED:
     title: "A doubt stated a number nothing measured"
-    meaning: "When Data Doctor is unsure, it says why, what it would do and what changes if not. Every number it gives must come from something it measured. One of its checks gave a number no measurement holds, so the visit stopped instead of showing it. Nothing was changed."
-    fix: "Try again; if this keeps happening, report it to whoever looks after your Data Doctor setup."
+    meaning: "When Data Quality Manager is unsure, it says why, what it would do and what changes if not. Every number it gives must come from something it measured. One of its checks gave a number no measurement holds, so the visit stopped instead of showing it. Nothing was changed."
+    fix: "Try again; if this keeps happening, report it to whoever looks after your Data Quality Manager setup."
   STANDING_ANSWER_NOT_FOUND:
     title: "No such remembered answer"
     meaning: "That remembered answer does not exist for this client. It may belong to another client, or the link may be out of date."
     fix: "Open Settings, then Remembered answers, to see this client's answers and revoke any of them there."
   DATA_REQUESTED:
     title: "More data is needed"
-    meaning: "Data Doctor needs data the file does not have, for example a column saying whether each customer converted, or the date of each customer's last order. The request says what to ask for, from whom, why your goal needs it, and which columns the file should have, one row per customer."
+    meaning: "Data Quality Manager needs data the file does not have, for example a column saying whether each customer converted, or the date of each customer's last order. The request says what to ask for, from whom, why your goal needs it, and which columns the file should have, one row per customer."
     fix: "Add it and upload again, or answer 'I cannot get it', which keeps things as they are."
   DIFFERENT_FILE_REQUESTED:
     title: "A different file is needed"
-    meaning: "This file cannot be made usable for your goal by any change Data Doctor could make: for example, it holds one row per order when one row per customer is needed. The request says which file to ask for, from whom and why."
+    meaning: "This file cannot be made usable for your goal by any change Data Quality Manager could make: for example, it holds one row per order when one row per customer is needed. The request says which file to ask for, from whom and why."
     fix: "Upload that file, or answer 'I cannot get it', which keeps things as they are."
   # --- Plan O M242: currency (DEC-1812) ----------------------------------------------------------------------------
   CURRENCY_FOREIGN:
@@ -1195,8 +1195,8 @@ codes:
     fix: "Choose the audience of customers who have gone quiet, or give a list of lapsed customers only, so the campaign reaches customers who need it."
   OUTCOME_UNDECIDED:
     title: "Something that decides the outcome is not answered yet"
-    meaning: "The outcome is what the model learns, so Data Doctor never picks it on its own. Something that changes its meaning is still open: what a value means, which file or date to read (including the date of a file that leaves customers out), or the window. No definition is offered until it is answered."
-    fix: "Answer the question shown. Data Doctor then shows the outcome in one sentence for you to approve."
+    meaning: "The outcome is what the model learns, so Data Quality Manager never picks it on its own. Something that changes its meaning is still open: what a value means, which file or date to read (including the date of a file that leaves customers out), or the window. No definition is offered until it is answered."
+    fix: "Answer the question shown. Data Quality Manager then shows the outcome in one sentence for you to approve."
   OUTCOME_TOO_MANY_VALUES:
     title: "This column has too many different values to be a yes/no outcome"
     meaning: "A yes/no outcome is mapped value by value, and this column has more than 20 different values. A number is an amount to predict, or a threshold such as 'paid more than 7 days late'. Text with many values is not an outcome."
@@ -1212,7 +1212,7 @@ codes:
   OUTCOME_VALUE_NOT_MAPPED:
     title: "A value the approved outcome never mentioned"
     meaning: "The approved outcome says what each of its values means. This file has a value the approval never mentioned, so the build stopped instead of guessing whether it means yes or no."
-    fix: "Say what the new value means. Data Doctor shows the outcome again with it, for you to approve."
+    fix: "Say what the new value means. Data Quality Manager shows the outcome again with it, for you to approve."
   # --- Plan O M244: time settings (DEC-1814) -----------------------------------------------------------------------
   TIME_COLUMN_UNREADABLE:
     title: "That column cannot be read as dates"
@@ -1225,12 +1225,12 @@ codes:
   # --- Plan O M243: the prescription (DEC-1813) --------------------------------------------------------------------
   PRESCRIPTION_DRIFT:
     title: "The data changed since the preparation was approved"
-    meaning: "Data Doctor replays the preparation you approved on every new file, both for training and for scoring. This file no longer matches it. A column may be gone or now hold another kind of value, a column whose values were all known may hold a new one, a yes/no column may use a spelling with no meaning yet, or a step of the preparation can no longer run. Nothing was trained or scored, and nothing was learnt again."
+    meaning: "Data Quality Manager replays the preparation you approved on every new file, both for training and for scoring. This file no longer matches it. A column may be gone or now hold another kind of value, a column whose values were all known may hold a new one, a yes/no column may use a spelling with no meaning yet, or a step of the preparation can no longer run. Nothing was trained or scored, and nothing was learnt again."
     fix: "Answer the question shown, for example say what the new value means or which column it is called now, or fix the file and send it again. If the change is meant to stay, open the case and approve the preparation again."
   PRESCRIPTION_NOT_FOUND:
     title: "The approved preparation could not be found"
-    meaning: "This file, dataset or model points to an approved preparation (a prescription) that is missing, or that no longer matches its own fingerprint. Data Doctor does not guess a preparation, so nothing was run."
-    fix: "Open the Data Doctor case the data came from and approve its preparation again. If you do not need the preparation, ask an Admin to remove the link."
+    meaning: "This file, dataset or model points to an approved preparation (a prescription) that is missing, or that no longer matches its own fingerprint. Data Quality Manager does not guess a preparation, so nothing was run."
+    fix: "Open the Data Quality Manager case the data came from and approve its preparation again. If you do not need the preparation, ask an Admin to remove the link."
 
 settings:
   actions.bands[*].min_score:

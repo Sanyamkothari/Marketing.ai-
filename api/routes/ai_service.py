@@ -331,7 +331,7 @@ def resolve_slot(
     `consent` says what the calls carry (`engine.ai_consent`) and has no default. A call that carries a client's
     data without that client's consent is refused by the client itself, whoever calls; here the route is
     refused at once with `409 AI_CONSENT_REQUIRED`, before it stores anything. `ask_now=False` leaves the
-    refusal to the first call, for a caller that serves several clients and says so itself (the Data Doctor's
+    refusal to the first call, for a caller that serves several clients and says so itself (the Data Quality Manager's
     chat, which tells the person in its own words).
     """
     try:

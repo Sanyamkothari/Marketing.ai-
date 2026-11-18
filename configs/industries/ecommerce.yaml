@@ -6,7 +6,7 @@ journey_label: Shopper Lifecycle
 # Two public datasets carry this industry today: the UCI Online Retail invoice log, aggregated to
 # one row per lapsed shopper, at Win-back, and the MineThatData e-mail test (Hillstrom), randomised
 # into three groups, at Retention (Plan J M110). Growth holds the customer-spend amount goal, whose
-# outcome the Data Doctor works out from an order history. The two planned entries are the stages a
+# outcome the Data Quality Manager works out from an order history. The two planned entries are the stages a
 # transaction log cannot answer until Phase 2's aggregation lets the engine build the rows itself.
 
 stages:

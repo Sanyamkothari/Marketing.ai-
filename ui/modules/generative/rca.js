@@ -110,7 +110,7 @@ const generateAction = (s) =>
     s.generating ? "Starting…" : "Generate root causes"
   }</button>`;
 
-// Plan M M192 (DEC-1622): no AI service (409 AI_NOT_CONNECTED) says so and links Settings › AI service (campaigns layout).
+// Plan M M192 (DEC-1622): no AI service (409 AI_NOT_CONNECTED) says so and links Configurations › AI service (campaigns layout).
 const generateErrorHtml = (s) =>
   s.generateError ? `<div class="gbody">${aiNotConnectedFor(s.generateError) || errorBox(s.generateError)}</div>` : "";
 

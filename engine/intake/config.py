@@ -1,4 +1,4 @@
-"""`configs/intake.yaml`: the settings of Data Doctor's intake rules (Plan L M150, DEC-1500).
+"""`configs/intake.yaml`: the settings of Data Quality Manager's intake rules (Plan L M150, DEC-1500).
 
 The model's defaults are the shipped file's values, so a configuration directory without an
 `intake.yaml` (a test's temporary root, a deployment that never copied it) reads files exactly as the

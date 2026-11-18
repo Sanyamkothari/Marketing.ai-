@@ -139,12 +139,12 @@ class PolicyConfig(_Strict):
     budget: BudgetThresholds = Field(default_factory=BudgetThresholds)
     consent: ConsentThresholds = Field(default_factory=ConsentThresholds)
     proposals: ProposalSettings = Field(default_factory=ProposalSettings)
-    # Plan O M233 (DEC-1803): Data Doctor's rule sets, one per PROPOSE kind. Read and checked by
+    # Plan O M233 (DEC-1803): Data Quality Manager's rule sets, one per PROPOSE kind. Read and checked by
     # `engine.doctor.policy.load_data_policy` ; kept as plain data here so Plan K's
     # policy neither imports nor changes with them. A file without the section reads exactly as before.
     data: dict[str, Any] = Field(
         default_factory=dict,
-        description="Data Doctor's rule sets (Plan O M233); validated by engine.doctor.policy.DataPolicyConfig.",
+        description="Data Quality Manager's rule sets (Plan O M233); validated by engine.doctor.policy.DataPolicyConfig.",
     )
 
     @field_validator("rule_sets")

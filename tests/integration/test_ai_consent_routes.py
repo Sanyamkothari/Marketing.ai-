@@ -1,5 +1,5 @@
 """Require consent for every AI call: the routes that send a client's data to the AI refuse without the client's
-yes (`409 AI_CONSENT_REQUIRED`, nothing stored), work after it is given the way the Data Doctor gives it, and the
+yes (`409 AI_CONSENT_REQUIRED`, nothing stored), work after it is given the way the Data Quality Manager gives it, and the
 settings "test connection" call, which carries no client data, works without it."""
 
 from __future__ import annotations

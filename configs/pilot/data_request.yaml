@@ -42,9 +42,9 @@ do_not_send_notes:
   - "Notes and remarks columns often contain phone numbers or e-mail addresses typed by an agent. Remove them, or strip contact details, before sending."
   - "Bank account and card numbers are never needed."
 
-# What still matters about the files (Plan L follow-up, DEC-1598). Data Doctor reads files the way they
+# What still matters about the files (Plan L follow-up, DEC-1598). Data Quality Manager reads files the way they
 # come out of a system (docs/DATA_DOCTOR.md), so this list keeps only what it cannot repair for you.
-# Every sentence must stay true of the code: what Data Doctor cannot read is said here, too.
+# Every sentence must stay true of the code: what Data Quality Manager cannot read is said here, too.
 formats:
   - "Keep the column names the same from one month's export to the next. A renamed column has to be matched again by hand before next month's file can be scored."
   - "Give each customer one ID that is the same customer in every file, written the same way where you can. Leading zeros, spaces and upper or lower case can be tidied when the files are joined. For other differences, such as CUST-00123 in one file and 123 in another, the platform names the tidy-up and counts how many rows it would match, but the export is the place to fix them. It cannot match people by name or address."
@@ -54,7 +54,7 @@ formats:
   - "Amounts as plain numbers where you can (1499.00 rather than Rs. 1,499). Guided setup offers to tidy amounts written with a currency sign or commas in a single file, but tables that are joined together are read as they are."
   - "Old Excel files (.xls, .xlsb) and password-protected workbooks cannot be read: save them as .xlsx or CSV first. Scanned PDFs and photos of tables cannot be read at all."
 
-# What no longer matters: the shape Data Doctor reads for you (docs/DATA_DOCTOR.md sections 1 and 3).
+# What no longer matters: the shape Data Quality Manager reads for you (docs/DATA_DOCTOR.md sections 1 and 3).
 not_needed:
   - "Excel is fine. Send .xlsx or .xlsm workbooks as they are, or CSV or Parquet. In a workbook with several sheets the platform reads the sheet that holds the table and tells you which other sheets it saw."
   - "Titles and totals are fine. A title, a date line or blank rows above the column names, two rows of column names, or a Grand Total or Sub-total row at the end: the platform reads past them and says what it did."

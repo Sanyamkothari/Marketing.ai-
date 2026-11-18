@@ -1,4 +1,4 @@
-"""Synthetic data generators for Data Doctor scenarios (Stage 0).
+"""Synthetic data generators for Data Quality Manager scenarios (Stage 0).
 
 Deterministic, fast, seeded generators matching the required scenario shapes.
 """

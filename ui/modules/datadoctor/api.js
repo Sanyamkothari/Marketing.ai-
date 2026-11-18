@@ -1,4 +1,4 @@
-// The Data Doctor screen's calls (Plan O M247, DEC-1817): the case routes of M231, M235 and M246, and M247's own
+// The Data Quality Manager screen's calls (Plan O M247, DEC-1817): the case routes of M231, M235 and M246, and M247's own
 // two reads (`api/routes/case_screen.py`). Every change names the case version it was made against and carries an
 // idempotency key, so a click sent twice changes the case once. Errors are the shared `ApiError` of `ui/api.js`.
 
@@ -116,7 +116,7 @@ export const revokeStanding = (c, answerId) =>
     body: { version: c.version, op_id: opId() },
   });
 
-/** Write to Data Doctor; with no AI service the reply says so and nothing else changes. */
+/** Write to Data Quality Manager; with no AI service the reply says so and nothing else changes. */
 export const sendChat = (c, message) =>
   call(one(c.case_id, "/chat"), { method: "POST", body: { version: c.version, message, op_id: opId() } });
 

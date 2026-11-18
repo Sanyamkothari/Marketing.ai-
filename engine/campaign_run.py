@@ -122,7 +122,7 @@ class CampaignRun(Artefact):
     client_id: str | None = None
     case_id: str | None = Field(
         default=None,
-        description="The Data Doctor case the prepared file came from, for 'What the Doctor did'.",
+        description="The Data Quality Manager case the prepared file came from, for 'What the Doctor did'.",
     )
     primary_key: PrimaryKey | None = None
     target: str | None = None
@@ -224,7 +224,7 @@ class CampaignRunStore:
         accept: Callable[[CampaignRun], bool] | None = None,
     ) -> list[CampaignRun]:
         """Newest first (ids sort by date); `score_run_id` keeps only the run that made that contact list,
-        `case_id` only the runs started from that Data Doctor case.
+        `case_id` only the runs started from that Data Quality Manager case.
 
         `accept` filters while scanning, so `limit` counts the runs kept, not the runs looked at."""
         kept: list[CampaignRun] = []

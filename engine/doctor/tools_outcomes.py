@@ -515,7 +515,7 @@ def register_outcome_tools(registry: DataToolRegistry) -> tuple[str, ...]:
                     role=Role.ANALYST,
                     action=f"doctor.{name}",
                     purpose=(
-                        "ask Data Doctor for a suggestion" if proposes else "ask Data Doctor about the data"
+                        "ask Data Quality Manager for a suggestion" if proposes else "ask Data Quality Manager about the data"
                     ),
                 ),
                 exposure=Exposure.SESSION_ONLY,

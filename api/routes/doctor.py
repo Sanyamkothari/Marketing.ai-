@@ -1,4 +1,4 @@
-"""`POST /doctor/diagnosis` and `POST /doctor/handoff`: Data Doctor, the place (Plan L M151, DEC-1512).
+"""`POST /doctor/diagnosis` and `POST /doctor/handoff`: Data Quality Manager, the place (Plan L M151, DEC-1512).
 
 Home's "Bring your data" uploads each file the ordinary way (`POST /uploads`, so intake, limits,
 retention and erasure are an upload's) and then asks here what the files are and what they can power.
@@ -96,12 +96,12 @@ _ERRORS: Final[dict[int | str, dict[str, object]]] = {
 register(
     {
         ("POST", "/doctor/diagnosis"): RoutePolicy(
-            role=Role.ANALYST, action="doctor.diagnose", purpose="ask Data Doctor about uploaded files"
+            role=Role.ANALYST, action="doctor.diagnose", purpose="ask Data Quality Manager about uploaded files"
         ),
         ("POST", "/doctor/handoff"): RoutePolicy(
             role=Role.ANALYST,
             action="doctor.handoff",
-            purpose="start a use case from a file Data Doctor looked at",
+            purpose="start a use case from a file Data Quality Manager looked at",
             object_type="upload",
         ),
         # Plan L #16 (DEC-1597): a copy of the file with the columns the person ticked renamed back.
@@ -115,7 +115,7 @@ register(
         ("POST", "/doctor/outcome"): RoutePolicy(
             role=Role.ANALYST,
             action="doctor.outcome",
-            purpose="agree the outcome Data Doctor builds from an event file",
+            purpose="agree the outcome Data Quality Manager builds from an event file",
             object_type="upload",
         ),
     }
@@ -354,7 +354,7 @@ def agree_outcome(body: OutcomeRequest, storage: StorageDep, root: ConfigRootDep
     template = catalogue.templates.get(config.id)
     if template is None:
         raise http_error(
-            404, "OUTCOME_NO_SENTENCE", f"Data Doctor has no outcome sentence for {config.name}.", "use_case"
+            404, "OUTCOME_NO_SENTENCE", f"Data Quality Manager has no outcome sentence for {config.name}.", "use_case"
         )
     if body.entity_upload_id == body.event_upload_id:
         raise http_error(
@@ -503,20 +503,20 @@ register(
         ("GET", "/doctor/lessons"): RoutePolicy(
             role=Role.VIEWER,
             action="doctor.lessons",
-            purpose="see the lessons Data Doctor proposed or learned",
+            purpose="see the lessons Data Quality Manager proposed or learned",
         ),
         ("POST", "/doctor/lessons/{lesson_id}/approve"): RoutePolicy(
             role=Role.ADMIN,
             action="doctor.lesson_approve",
-            purpose="approve a lesson for Data Doctor's guides",
+            purpose="approve a lesson for Data Quality Manager's guides",
         ),
         ("POST", "/doctor/lessons/{lesson_id}/reject"): RoutePolicy(
-            role=Role.ADMIN, action="doctor.lesson_reject", purpose="reject a lesson Data Doctor proposed"
+            role=Role.ADMIN, action="doctor.lesson_reject", purpose="reject a lesson Data Quality Manager proposed"
         ),
         ("POST", "/doctor/lessons/{lesson_id}/retire"): RoutePolicy(
             role=Role.ADMIN,
             action="doctor.lesson_retire",
-            purpose="take an approved lesson back out of Data Doctor's guides",
+            purpose="take an approved lesson back out of Data Quality Manager's guides",
         ),
     }
 )

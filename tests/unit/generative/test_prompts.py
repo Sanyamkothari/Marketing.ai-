@@ -89,9 +89,9 @@ VALUES: dict[str, object] = {
     # Plan K M142: Guided setup's optional second opinions (data_agent_assist)
     "task": "rerank",
     "payload": '{"header_candidates": []}',
-    # Plan O M236: Data Doctor's claim-checked explanation (data_explain, DEC-1806)
+    # Plan O M236: Data Quality Manager's claim-checked explanation (data_explain, DEC-1806)
     "facts": '[{"ref": "f1", "type": "count", "about": "rows"}]',
-    # The Data Doctor's one turn (data_doctor)
+    # The Data Quality Manager's one turn (data_doctor)
     "questions": ["Q1 main customer ID (blocking): values choices, file"],
     "actions": ['`{"action": "reply", "text": "..."}` - what you tell the person.'],
     "inline_reply": "An action may carry a `reply` of its own.",

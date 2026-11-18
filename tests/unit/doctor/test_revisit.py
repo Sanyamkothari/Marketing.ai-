@@ -1,6 +1,6 @@
 """An approved case is reopened: it shows what was approved and asks nothing that was already answered.
 
-The Data Doctor screen reads the case again every time it opens (`GET /cases/{id}/screen`, after `POST /cases/{id}/
+The Data Quality Manager screen reads the case again every time it opens (`GET /cases/{id}/screen`, after `POST /cases/{id}/
 visit` resumes a case resting mid-step). For a case past Approve - the hand-off done, waiting for next month's file -
 both must leave every answer where it was: no question comes back unless something it depends on changed.
 """

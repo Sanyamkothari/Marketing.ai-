@@ -52,7 +52,7 @@ for (const layout of ["classic", "campaigns"]) {
     ]) {
       await useMe(me(fixture));
       const wordmark = document.getElementById("pb-bar").querySelector("a.wordmark").textContent;
-      assert.equal(wordmark, brand === "custom" ? "Acme Growth" : "Marketing AI");
+      assert.equal(wordmark, brand === "custom" ? "Acme Growth" : "Campaign Manager.ai");
       for (const page of PAGES) {
         const one = await drawn(page);
         const bar = document.getElementById("pb-bar");

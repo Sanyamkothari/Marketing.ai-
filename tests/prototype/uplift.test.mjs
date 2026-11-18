@@ -139,7 +139,7 @@ test("DEC-608: Phase 1's change… never offers Uplift, not even for a file with
   assert.equal($(dom, "#f-learner"), null);
   assert.equal($(dom, ".upchecks"), null);
   // Uplift is chosen by going to its screen: not from the use case's header (Plan H, UI_AUDIT §8.4
-  // item 8) but from the workbench's index, #/uplift (Settings → Advanced in the product)
+  // item 8) but from the workbench's index, #/uplift (Configurations → Advanced in the product)
   assert.equal($(dom, ".head-actions a.related"), null, "no uplift link on the use case");
   go(dom, "#/uplift");
   const link = $(dom, `.uindex a[href="${UP}"]`);
@@ -1073,7 +1073,7 @@ test("Campaign results and Results date a run on the same day in Asia/Kolkata (I
 test("DEC-608 under Plan H: no use case links to the uplift workbench; its screens stay at #/uplift", async () => {
   const dom = winback();
   // Plan H (UI_AUDIT §8.4 item 8): uplift is step 4 of a use case, "Measure the campaign", and the
-  // workbench sits under Settings → Advanced, so a use case's header has no "Also: target with uplift ›"
+  // workbench sits under Configurations → Advanced, so a use case's header has no "Also: target with uplift ›"
   // related link (and never a pill injected under the rule)
   const entry = () => $(dom, ".head .head-actions a.related");
   const noLink = (where) => {
@@ -1106,7 +1106,7 @@ test("DEC-608 under Plan H: no use case links to the uplift workbench; its scree
   assert.equal($(dom, '#pb-bar #tn-models a[href="#/uplift"]').textContent, "Uplift models");
   // the uplift screen: the product's header, the breadcrumb as the way back, and its own Setup
   go(dom, UP);
-  assert.equal(dom.window.document.title, "Win-back Campaign · Uplift · Marketing AI");
+  assert.equal(dom.window.document.title, "Win-back Campaign · Uplift · Campaign Manager.ai");
   assert.equal($(dom, "h1").textContent, "Win-back Campaign · Uplift");
   assert.deepEqual($$(dom, ".crumbs a, .crumbs .cur").map((e) => e.textContent), ["Home", "Customer Lifecycle", "Win-back Campaign", "Uplift"]);
   assert.equal($(dom, ".crumbs a:last-of-type").getAttribute("href"), `#/uc/${WB}`);

@@ -314,7 +314,7 @@ def _metric_rules(config: UseCaseConfig, facts: DataFacts) -> list[SettingRecomm
 def _budget_rules(
     config: UseCaseConfig, facts: DataFacts, budget: TrainingBudget | None
 ) -> list[SettingRecommendation]:
-    """Plan O M244 (DEC-1814): Data Doctor's budget for the search's time limit.
+    """Plan O M244 (DEC-1814): Data Quality Manager's budget for the search's time limit.
 
     The search's limit is Balanced, the point of diminishing returns, offered as a plain choice ("Balanced (about
     15 min, recommended)") with Quick and Thorough beside it; never a raw number of minutes to type. Without a
@@ -551,7 +551,7 @@ def recommend_settings(
 
     `holdout` is the planner's reading (`holdout_advice`) when the caller has it already, so it is worked out
     once per setup pass; left out (`...`), it is worked out here. `None` means there is nothing to plan.
-    `training_budget` is Data Doctor's budget worked out on this deployment's runs (Plan O M244); it sets the time limit.
+    `training_budget` is Data Quality Manager's budget worked out on this deployment's runs (Plan O M244); it sets the time limit.
     """
     advice = holdout_advice(config, facts) if isinstance(holdout, EllipsisType) else holdout
     fields = settings_fields(schema)

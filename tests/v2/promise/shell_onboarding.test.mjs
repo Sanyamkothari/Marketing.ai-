@@ -277,7 +277,7 @@ test("in Shadow: the trial day, what it would have done and its forecast, labell
   assert.match(t, /-\$12\.00 – \$72\.00|−\$12\.00 – \$72\.00/);
   assert.match(t, /not sure yet/);
   assert.match(t, /forecast, not proof/);
-  assert.match(t, /Data Doctor has 1 question/);
+  assert.match(t, /Data Quality Manager has 1 question/);
   assert.match(t, /9 more days/);
   assert.match(t, /General guidance|in general/i);
   assert.match(t, /not a number about your shop/);

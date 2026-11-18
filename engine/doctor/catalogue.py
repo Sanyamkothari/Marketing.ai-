@@ -1,6 +1,6 @@
 """The tool catalogue of the design §5.5, as data (Plan O M232, DEC-1802).
 
-Every capability Data Doctor will have, one row each: its number, name, kind, mode, status and exposure. The
+Every capability Data Quality Manager will have, one row each: its number, name, kind, mode, status and exposure. The
 registry (`engine.doctor.registry`) holds the tools built so far; a registered tool must match its row here
 (`tests/unit/doctor/test_registry.py`), so the registry cannot drift from the design. Rows are added to the
 registry milestone by milestone; the catalogue itself changes only with the design.
@@ -141,13 +141,13 @@ CATALOGUE: Final[tuple[CatalogueRow, ...]] = (
     # M. Added in Plan O M236 (DEC-1806): M240's two tools, built in wave 1 (§A reading, §E fixing)
     _R(82, "read_workbook_sheets", "read", "rules", "new"),
     _R(83, "find_excel_serial_dates", "read", "rules", "new"),
-    # N. The Data Doctor's own SQL step (sandboxed, read-only)
+    # N. The Data Quality Manager's own SQL step (sandboxed, read-only)
     _R(84, "propose_sql_step", "propose", "rules + ai", "new"),
     # O. The agent looks at its own work: the first rows before and after the plan (masked)
     _R(85, "preview_working_copy", "read", "ai", "new"),
     # P. Behaviour features from the point-in-time library (Step 7)
     _R(86, "propose_features", "propose", "rules + ai", "new"),
-    # Q. Guided setup's reshape question, as a Data Doctor tool (merging Guided setup into the Data Doctor)
+    # Q. Guided setup's reshape question, as a Data Quality Manager tool (merging Guided setup into the Data Quality Manager)
     _R(87, "propose_combine_rows", "propose", "rules + ai", "new"),
     # R. An amount as the outcome (a regression goal): the spend in the days after the snapshot
     _R(88, "propose_amount_outcome", "propose", "rules", "new"),

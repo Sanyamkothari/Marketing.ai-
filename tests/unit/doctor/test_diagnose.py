@@ -1,4 +1,4 @@
-"""Data Doctor's diagnosis (Plan L M151, DEC-1511): what a file is, and what the files can power."""
+"""Data Quality Manager's diagnosis (Plan L M151, DEC-1511): what a file is, and what the files can power."""
 
 from __future__ import annotations
 

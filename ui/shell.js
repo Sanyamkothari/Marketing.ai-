@@ -1,17 +1,17 @@
 /* The new shell (Plan M §3, M174, DEC-1604): drawn by `chrome.js` in place of today's top bar when the
    deployment's `ui_layout` is "campaigns" (`ui/layout.js`). Today's bar is untouched in "classic".
 
-     [Marketing AI] [Menu]                                          [sample data] [?] [profile] [Minfy]
+     [Campaign Manager.ai] [Menu]                                          [sample data] [?] [profile] [Minfy]
      ┌──────────────┐
      │ Overview     │   (the page, in #app)
      │ Campaigns    │
      │ Data         │
-     │ Settings     │
+     │ Configurations     │
      └──────────────┘
 
    - The left sidebar is the v1 flow's places of `layout.js` MENU_PLACES (PLACES but those marked `menu: false`:
      Reports is out of the menu, and so is the approvals bell - v1 approves inside the campaign; their pages work
-     and Settings, More tools lists them), the same for every role (as Plan H's four
+     and Configurations, More tools lists them), the same for every role (as Plan H's four
      were): what a role may DO is still decided by each page and the API. The place marked is the route's
      `home` in layout.js's table, with `aria-current="page"`.
    - The wordmark and the Minfy logo open the Overview (`#/overview`), where "#/" would redirect.
@@ -48,7 +48,7 @@ const ICONS = {
   ),
 };
 
-/** The sidebar: the v1 places (Overview, Campaigns, Data, Settings), the route's own marked. */
+/** The sidebar: the v1 places (Overview, Campaigns, Data, Configurations), the route's own marked. */
 export function sidebarHtml(here) {
   const items = MENU_PLACES.map((place) => {
     const on = place.id === here;

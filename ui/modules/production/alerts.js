@@ -230,7 +230,7 @@ export const alertsHtml = () =>
   monitoringScreen(
     "alerts",
     "Alerts",
-    "Problems Marketing AI found on its own: results that dropped, new customers that look different, and scheduled work that failed or was missed.",
+    "Problems Campaign Manager.ai found on its own: results that dropped, new customers that look different, and scheduled work that failed or was missed.",
     ["GET", "/monitoring/alerts"],
     alertsCard,
   );
@@ -276,7 +276,7 @@ export const missedHtml = () =>
   monitoringScreen(
     "missed",
     "Missed schedules",
-    "Scheduled work that should have happened while Marketing AI was switched off. It catches up once for each schedule, never once for every time it missed.",
+    "Scheduled work that should have happened while Campaign Manager.ai was switched off. It catches up once for each schedule, never once for every time it missed.",
     ["GET", "/monitoring/missed-firings"],
     missedCard,
   );

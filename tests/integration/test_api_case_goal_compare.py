@@ -1,4 +1,4 @@
-"""A file that fits another goal better than the one the person chose: Data Doctor says so, the person decides.
+"""A file that fits another goal better than the one the person chose: Data Quality Manager says so, the person decides.
 
 The file is generated here (no real data): an e-mail experiment of 6,000 customers split at random into a men's
 e-mail, a women's e-mail and no e-mail, with the visit, the purchase and the spend of the next two weeks. The check is

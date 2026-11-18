@@ -35,7 +35,7 @@ from engine.utils.time import utc_now
 __all__ = ["DERIVED_DIR", "CaseFiles"]
 
 DERIVED_DIR: Final[str] = "doctor"
-"""The folder, inside an upload's directory, for the files Data Doctor makes from it."""
+"""The folder, inside an upload's directory, for the files Data Quality Manager makes from it."""
 
 _DERIVED_NAME: Final[re.Pattern[str]] = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _RECORD: Final[str] = "upload.json"
@@ -94,7 +94,7 @@ class CaseFiles:
         self._file(file_id)
         if not _DERIVED_NAME.fullmatch(name) or ".." in name:
             raise DataToolError(
-                "TOOL_INPUT_INVALID", "That is not a file name Data Doctor writes.", status=422
+                "TOOL_INPUT_INVALID", "That is not a file name Data Quality Manager writes.", status=422
             )
         return upload_key(file_id, f"{DERIVED_DIR}/{name}")
 

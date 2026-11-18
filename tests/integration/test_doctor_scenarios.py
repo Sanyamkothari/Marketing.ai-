@@ -1,8 +1,8 @@
-"""The Data Doctor scenarios (AI-first build brief, Stage 0): the real app, a person who is a script, a replay model.
+"""The Data Quality Manager scenarios (AI-first build brief, Stage 0): the real app, a person who is a script, a replay model.
 
 Each scenario folder of `tests/fixtures/doctor_scenarios` is run once with the AI and once without it. Every
 checkpoint of its `expect.json` (a named step of the person's script, or `final`) is one test, and so is every
-invariant. The suite is honest about the product: where the Data Doctor is not AI-first yet, the check is marked
+invariant. The suite is honest about the product: where the Data Quality Manager is not AI-first yet, the check is marked
 `xfail(strict=True)` with the stage that fixes it, taken from the scenario's `expect.json` (`"xfail"`). A check that
 starts to pass turns into an error, so its mark is removed in the commit that fixes it; every other check must pass.
 """

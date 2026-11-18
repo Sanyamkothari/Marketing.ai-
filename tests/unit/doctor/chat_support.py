@@ -1,4 +1,4 @@
-"""What the Data Doctor chat's tests share: an orders file with test accounts, a case at its first rest, the chat
+"""What the Data Quality Manager chat's tests share: an orders file with test accounts, a case at its first rest, the chat
 port over a scripted model, and a way to say something to the Doctor."""
 
 from __future__ import annotations

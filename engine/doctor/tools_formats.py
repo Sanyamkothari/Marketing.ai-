@@ -1,4 +1,4 @@
-"""Data Doctor tools for input formats and parser safety (Plan O M240, DEC-1810).
+"""Data Quality Manager tools for input formats and parser safety (Plan O M240, DEC-1810).
 
 Standalone mode (`plan_o_standalone.md`): M232's registry is not on this branch, so the four tools are declared
 here as plain frozen specs shaped like the design's section 5.2, with one `register(registry)` the integrator

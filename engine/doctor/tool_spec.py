@@ -1,4 +1,4 @@
-"""Unified tool specification for Data Doctor tools across wave modules."""
+"""Unified tool specification for Data Quality Manager tools across wave modules."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ ExposureType = Exposure | Literal["session-only", "aggregate"] | str
 
 @dataclass(frozen=True)
 class DoctorToolSpec(Generic[In, Out]):
-    """One Data Doctor tool specification in the unified shape across wave modules."""
+    """One Data Quality Manager tool specification in the unified shape across wave modules."""
 
     name: str
     kind: ToolKindName | str = "read"

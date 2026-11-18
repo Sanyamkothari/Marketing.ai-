@@ -2,12 +2,12 @@
 // this file is the only wiring the four-page product needs, and `ui/index.html`'s PLAN-G block is
 // where it is imported.
 //
-// It registers two screens - Results (`#/results`) and Settings (`#/settings`), drawn by `pages.js` -
+// It registers two screens - Results (`#/results`) and Configurations (`#/settings`), drawn by `pages.js` -
 // and the links under a run's results (`registerResultLink`): Model health, the Schedule and the
 // report, which used to be top-level menu items. The top bar's four places are `ui/chrome.js`'s.
 // Plan M M173 adds the Help pages (`#/help/glossary`, `#/help/whats-new`, drawn by `help.js`) and their
 // two entries in the Help (?) menu.
-// Plan M M192 (DEC-1622) adds Settings › AI service (`#/settings/ai`, drawn by `ai_service.js`): the two AI services in
+// Plan M M192 (DEC-1622) adds Configurations › AI service (`#/settings/ai`, drawn by `ai_service.js`): the two AI services in
 // plain words, each with a direct button to its key form.
 
 import { accessStatus } from "../../chrome.js";
@@ -63,7 +63,7 @@ async function renderResults(app, parts) {
   // Plan J M103: a person who may audit a campaign another tool ran gets the way to it, beside the runs.
   const auditHref = canAccess("POST", "/campaigns/audit") ? "#/audit" : null;
   paint(resultsHtml({ ...answer, waiting, lists, auditHref, summary, campaigns }));
-  document.title = "Results · Marketing AI";
+  document.title = "Results · Campaign Manager.ai";
 }
 
 async function renderSettings(app, parts) {
@@ -75,20 +75,20 @@ async function renderSettings(app, parts) {
       v1: document.documentElement.dataset.uiLayout === "campaigns", // layout.js: set only in the campaigns layout
     });
   paint(draw(null));
-  document.title = "Settings · Marketing AI";
+  document.title = "Configurations · Campaign Manager.ai";
   // Drawn again once the version is in: by then a deep link's sign-in state has settled too.
   paint(draw(await engineVersion()));
 }
 
 /**
- * Plan M M192 (DEC-1622): `#/settings/ai`, Settings › AI service. Drawn at once ("Loading…"), then from
+ * Plan M M192 (DEC-1622): `#/settings/ai`, Configurations › AI service. Drawn at once ("Loading…"), then from
  * `GET /ai-service`; a failed call is the error with "Try again"; a person who may not read the AI service gets the
  * page's notice without a call.
  */
 async function renderAiSettings(app, parts) {
   const paint = painter(app, parts);
   const can = canAccess;
-  document.title = "AI service · Marketing AI";
+  document.title = "AI service · Campaign Manager.ai";
   paint(aiServiceHtml({ can }));
   if (!can("GET", "/ai-service")) return;
   try {
@@ -103,11 +103,11 @@ async function renderHelp(app, parts) {
   const paint = painter(app, parts);
   if (parts[1] === "whats-new") {
     paint(whatsNewHtml(await loadWhatsNew()));
-    document.title = "What's new · Marketing AI";
+    document.title = "What's new · Campaign Manager.ai";
     return;
   }
   paint(glossaryHtml());
-  document.title = "Glossary · Marketing AI";
+  document.title = "Glossary · Campaign Manager.ai";
 }
 
 registerModule({

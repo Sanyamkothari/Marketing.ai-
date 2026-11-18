@@ -171,11 +171,11 @@ const upliftChip = () => `<div class="chips"><span class="chip type">Campaign ef
 const screenOf = (uc, head, body) =>
   `<main class="screen t-${esc((uc && uc.marker) || "P")}" data-module="uplift">${pageHead(head)}${body}</main>`;
 
-/** The workbench is under Settings → Advanced tools (Plan H M82), and named as Settings names it. */
+/** The workbench is under Configurations → Advanced tools (Plan H M82), and named as Configurations names it. */
 export const INDEX_LABEL = "Campaign effect workbench";
 const INDEX_CRUMB = { label: INDEX_LABEL, href: routes.index() };
 
-/** Settings › Uplift workbench › <use case> › <current>. */
+/** Configurations › Uplift workbench › <use case> › <current>. */
 const upliftCrumbs = (uc, current) =>
   crumbs([SETTINGS_CRUMB, INDEX_CRUMB, { label: uc.name, href: routes.setup(uc.id) }, { label: current }]);
 

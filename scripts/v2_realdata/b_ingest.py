@@ -1,8 +1,8 @@
-"""Family B, stage 1: Data Doctor, mapping, customer-state rebuild, goal suggestions, warm-start inputs.
+"""Family B, stage 1: Data Quality Manager, mapping, customer-state rebuild, goal suggestions, warm-start inputs.
 
 For each transaction dataset this runs, in order, what a customer onboarding Autonomy would hit:
 
-1. **Data Doctor** (`api.v2.engines.doctor.profile_frame`, the function behind
+1. **Data Quality Manager** (`api.v2.engines.doctor.profile_frame`, the function behind
    `POST /v2/engines/doctor/profile`) on each file as a customer would upload it, after the same
    `read_csv_bytes` the route uses. Whether the route itself would accept the upload (CSV only,
    20 MB cap) is recorded beside it; one file per dataset is also posted to the real route through
@@ -64,7 +64,7 @@ def decision_moment(events: list[Event], tz: str) -> datetime:
     return datetime(day.year, day.month, day.day, 10, 0, tzinfo=ZoneInfo(tz))
 
 
-# --------------------------------------------------------------------------- Data Doctor
+# --------------------------------------------------------------------------- Data Quality Manager
 
 
 def run_doctor(inp: DoctorInput, snapshot: datetime | None, *, use_v1: bool) -> dict[str, Any]:

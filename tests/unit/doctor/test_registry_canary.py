@@ -1,4 +1,4 @@
-"""Every Data Doctor tool is in the egress canary and passes in both modes (Plan O M232, DEC-1802; design §5.4).
+"""Every Data Quality Manager tool is in the egress canary and passes in both modes (Plan O M232, DEC-1802; design §5.4).
 
 The canary is Plan G's (`tests/unit/agent/egress_canary.py`): fake personal data planted in cells, in headers, in
 the ID column - and here also in a second file, in file names and in intake notes. Each registered tool is called
@@ -245,7 +245,7 @@ SPECS: dict[str, Calls | None] = {
             "amount_column": "amount",
         },
     ],
-    # Guided setup's reshape question as a Data Doctor tool (#87): the dates and carried columns named, on every column.
+    # Guided setup's reshape question as a Data Quality Manager tool (#87): the dates and carried columns named, on every column.
     "propose_combine_rows": lambda columns: [{}, {"time_column": "signup_date"}]
     + [{"time_column": column, "carry": [column]} for column in columns],
     "propose_amount_outcome": lambda _columns: [

@@ -1,4 +1,4 @@
-"""The Data Doctor cleans, with no AI: Guided setup's format fixes, the Indian-format checks and the mixed-currency
+"""The Data Quality Manager cleans, with no AI: Guided setup's format fixes, the Indian-format checks and the mixed-currency
 stop, as the visit's TREAT proposals.
 
 One detector (`engine.doctor.visit.DetectorPort`) reads each file three ways and gives back **one proposal per

@@ -124,7 +124,7 @@ def test_rule_diagnosis_is_valid_and_passes_its_own_checks(small: DataProfile, b
         assert d.outcome_metric in allowed_outcomes(p)
 
 
-# --- Data Doctor ---------------------------------------------------------------------------------
+# --- Data Quality Manager ---------------------------------------------------------------------------------
 
 
 def good_diagnosis(p: DataProfile) -> DataDoctorDiagnosis:

@@ -1,6 +1,6 @@
 """Plan O M230 (DEC-1800): the `data_doctor:` settings are validated, round-trip, and move nothing.
 
-There is no on/off switch: the one Data Doctor is always on. These tests pin that the settings are real validated
+There is no on/off switch: the one Data Quality Manager is always on. These tests pin that the settings are real validated
 values that survive a dump and a reload, and that at their defaults a run's `run_config.json` and recipe hash are
 exactly what they were before Plan O. They also pin that `PLAN_O_CODES` is wired into the catalogue check.
 """
@@ -50,7 +50,7 @@ def test_a_setting_round_trips_through_a_dump(config_root: Path) -> None:
 
 
 def test_a_setting_round_trips_through_yaml(tmp_path: Path, config_root: Path) -> None:
-    """A use-case file that sets a Data Doctor value loads with it, and its dump carries it."""
+    """A use-case file that sets a Data Quality Manager value loads with it, and its dump carries it."""
     root = tmp_path / "configs"
     shutil.copytree(config_root, root)
     path = root / "use_cases" / "targeted_advertisement.yaml"

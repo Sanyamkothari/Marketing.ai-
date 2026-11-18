@@ -1,4 +1,4 @@
-/* Plan O M247 (DEC-1817): ONE Data Doctor screen opened from three places, on ONE case, in the real app (jsdom).
+/* Plan O M247 (DEC-1817): ONE Data Quality Manager screen opened from three places, on ONE case, in the real app (jsdom).
 
    The Data page with no goal (`#/data/check`) -> answer -> "Choose this goal" -> the "New campaign" wizard's
    Customers step on the same case, inside the card's mount points, with nothing asked twice -> the same case in the
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 if (!process.env.DDS_FIXTURES) {
-  test("the Data Doctor places' jsdom suite (run it through tests/integration/test_data_doctor_ui.py)", {
+  test("the Data Quality Manager places' jsdom suite (run it through tests/integration/test_data_doctor_ui.py)", {
     skip: "DDS_FIXTURES is not set",
   }, () => {});
 } else {
@@ -101,7 +101,7 @@ if (!process.env.DDS_FIXTURES) {
     assert.ok(here.querySelector("[data-dds-verdict]"), "the rules' verdict is drawn");
     assert.ok(here.querySelector("[data-dds-question]"), "the rules' questions are asked");
     const chat = here.querySelector("[data-dds-composer]");
-    assert.ok(chat && chat.querySelector("a[data-ai-settings-link]"), "the chat says it needs the AI service, with the way to Settings");
+    assert.ok(chat && chat.querySelector("a[data-ai-settings-link]"), "the chat says it needs the AI service, with the way to Configurations");
     assert.equal(chat.querySelector('a[href^="#/connections"]'), null, "never Connections");
     assert.equal(here.querySelectorAll(".apierr").length, 0, "no error: the AI service is not needed to start");
   });

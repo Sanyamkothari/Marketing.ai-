@@ -1,7 +1,7 @@
-/* Plan M M188 (DEC-1618): the look of Settings and Help in jsdom - the markup the CSS and a screen reader read. The links
+/* Plan M M188 (DEC-1618): the look of Configurations and Help in jsdom - the markup the CSS and a screen reader read. The links
    and words are settings.test.mjs's and help.test.mjs's business; this file holds the look's contracts:
 
-   - Settings: the look's header with no breadcrumb (a top-level place); grouped cards of rows - the label is the link,
+   - Configurations: the look's header with no breadcrumb (a top-level place); grouped cards of rows - the label is the link,
      one sentence under it, a chevron that screen readers skip; the technical switch is a real checkbox with role=switch
      (a proper toggle in CSS); Advanced tools is a quiet list under a disclosure;
    - Glossary: a search box that filters the two-column list (word, what it means); the engine's names stay hidden;
@@ -28,18 +28,18 @@ const go = async (hash) => {
   await settle(4);
 };
 
-test("Settings: the look's header, no breadcrumb, one sentence and no action", async () => {
-  await until(() => $("[data-settings-main]") && $("[data-signin-off]"), 3000, "the Settings page");
+test("Configurations: the look's header, no breadcrumb, one sentence and no action", async () => {
+  await until(() => $("[data-settings-main]") && $("[data-signin-off]"), 3000, "the Configurations page");
   const header = $("main > .page-header");
   assert.ok(header, "components.js pageHeader");
   assert.equal(header.querySelectorAll("h1").length, 1);
-  assert.equal(text(header.querySelector("h1")), "Settings");
+  assert.equal(text(header.querySelector("h1")), "Configurations");
   assert.equal(header.querySelectorAll(".desc").length, 1);
-  assert.equal($(".crumbs"), null, "Settings is a top-level place: no breadcrumb");
+  assert.equal($(".crumbs"), null, "Configurations is a top-level place: no breadcrumb");
   assert.equal(header.querySelectorAll(".btn").length, 0, "nothing to do on this page but read and choose");
 });
 
-test("Settings: grouped cards of rows - the label is the link, one sentence under it, a chevron screen readers skip", () => {
+test("Configurations: grouped cards of rows - the label is the link, one sentence under it, a chevron screen readers skip", () => {
   const groups = $$("main .card.st-group");
   assert.ok(groups.length >= 4, "Services and data, Advanced tools, What you see, About");
   const rows = $$("[data-settings-main] .st-row");
@@ -55,7 +55,7 @@ test("Settings: grouped cards of rows - the label is the link, one sentence unde
   assert.ok($$("[data-settings-main] h3").every((h) => text(h) === "Services and data"));
 });
 
-test("Settings: the technical switch is a real checkbox with role=switch and its label, drawn as a toggle", () => {
+test("Configurations: the technical switch is a real checkbox with role=switch and its label, drawn as a toggle", () => {
   const section = $("[data-settings-view]");
   assert.ok(section.classList.contains("st-group"));
   const input = section.querySelector("input[data-tech-switch]");
@@ -67,7 +67,7 @@ test("Settings: the technical switch is a real checkbox with role=switch and its
   assert.match(text(label.querySelector(".ts-hint")), /It changes what you see, not what you are allowed to do\./);
 });
 
-test("Settings: Advanced tools is a closed disclosure holding a quiet list of the same rows", () => {
+test("Configurations: Advanced tools is a closed disclosure holding a quiet list of the same rows", () => {
   const card = $("[data-settings-advanced]");
   assert.ok(card.classList.contains("st-quiet"));
   const details = card.querySelector("details.adv");
@@ -79,7 +79,7 @@ test("Settings: Advanced tools is a closed disclosure holding a quiet list of th
   assert.equal(plain.querySelector("a"), null);
 });
 
-test("Settings drawn for a signed-in admin: the Admin group is a card of rows too", () => {
+test("Configurations drawn for a signed-in admin: the Admin group is a card of rows too", () => {
   const holder = w.document.createElement("div");
   holder.innerHTML = settingsHtml({ can: () => true, status: "signed-in", version: "1.2.3" });
   const admin = holder.querySelector("[data-settings-admin]");

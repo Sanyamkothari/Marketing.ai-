@@ -1,4 +1,4 @@
-// Screen 1, Connect: where the customer data comes from, what the Data Doctor did with it, what it is waiting
+// Screen 1, Connect: where the customer data comes from, what the Data Quality Manager did with it, what it is waiting
 // for you to answer, how messages go out, and how healthy the lists are. Numbers first (DESIGN.md section 6): each
 // card is its title, its numbers and at most one short line; what a number counts, a safety stop, a paused
 // channel's reason and what to bring are descriptions on the word they explain.
@@ -6,7 +6,7 @@
 // It leads with the platforms (GET /v2/connectors, api/v2/connectors.py): Shopify and Klaviyo, each with one line,
 // a status pill and one button. Connecting is the only human step (OAuth, or a pasted key for pilots); after it the
 // card only reports, in words ("Up to date, 4 minutes ago"), and "Needs reconnect" is its only loud state. Files and
-// databases still connect in the Data Doctor of the Marketing AI app (v1), and what comes next is listed, quietly.
+// databases still connect in the Data Quality Manager of the Campaign Manager.ai app (v1), and what comes next is listed, quietly.
 // Every number on it comes from the API (or the sample files in mock mode); nothing is made up, and a part the
 // server does not report says so in words.
 
@@ -66,8 +66,8 @@ export const PHASE_PILLS = Object.freeze({
 
 const KEY_LABELS = Object.freeze({ shopify: "Admin API access token", klaviyo: "Private API key" });
 const KEY_WHERE = Object.freeze({
-  shopify: "In your Shopify admin, open Settings, Apps, Develop apps, and create an app with this access:",
-  klaviyo: "In Klaviyo, open Settings, API keys, and create a private key with this access:",
+  shopify: "In your Shopify admin, open Configurations, Apps, Develop apps, and create an app with this access:",
+  klaviyo: "In Klaviyo, open Configurations, API keys, and create a private key with this access:",
 });
 
 const platformName = (kind) => (FIRST_PLATFORMS.find((p) => p.kind === kind) || { label: String(kind || "") }).label;
@@ -75,8 +75,8 @@ const live = (p) => (Array.isArray(p.connections) ? p.connections : []).filter((
 
 /**
  * The one primary button on the screen: Reconnect when access stopped working (the only loud state); otherwise the
- * Data Doctor's "Answer" when it waits for you (that card draws it); otherwise the first platform not connected yet;
- * otherwise, with no data at all, "Open the Data Doctor".
+ * Data Quality Manager's "Answer" when it waits for you (that card draws it); otherwise the first platform not connected yet;
+ * otherwise, with no data at all, "Open the Data Quality Manager".
  */
 export function choosePrimary(platforms, { waiting = false, hasData = false } = {}) {
   const list = Array.isArray(platforms) ? platforms : [];
@@ -378,7 +378,7 @@ function connectRow(p, env, { gone = null, unavailable = false } = {}) {
   );
 }
 
-/** The files and database rows: the existing flow, in the Data Doctor of the Marketing AI app (v1). */
+/** The files and database rows: the existing flow, in the Data Quality Manager of the Campaign Manager.ai app (v1). */
 function fileRows(env) {
   return [
     el(
@@ -387,7 +387,7 @@ function fileRows(env) {
       el(
         "div",
         { class: "cn-p-main" },
-        el("h3", { class: "cn-p-name cn-way-title" }, withInfo(el("span", {}, "Upload your files"), "Your column names do not need to match anything. The Data Doctor works out which column is which.")),
+        el("h3", { class: "cn-p-name cn-way-title" }, withInfo(el("span", {}, "Upload your files"), "Your column names do not need to match anything. The Data Quality Manager works out which column is which.")),
         el(
           "p",
           { class: "cn-p-line" },
@@ -399,7 +399,7 @@ function fileRows(env) {
         ),
       ),
       el("div", { class: "cn-p-status" }),
-      el("div", { class: "cn-p-actions" }, el("a", { class: ["btn", `btn-${kindOf("files", env.primary)}`], href: V1_APP }, "Open the Data Doctor")),
+      el("div", { class: "cn-p-actions" }, el("a", { class: ["btn", `btn-${kindOf("files", env.primary)}`], href: V1_APP }, "Open the Data Quality Manager")),
     ),
     el(
       "li",
@@ -464,7 +464,7 @@ function toolsCard(overview, error, env) {
       held ? notice(withInfo(el("span", {}, "Autonomy waits to decide until your data is ready."), overview.on_hold.join(" ")), { role: "note" }) : null,
       error ? errorBox("Could not load the connected platforms.", error, { retry: env.refresh }) : null,
       el("ul", { class: "cn-platforms" }, rows, fileRows(env), comingNext()),
-      el("p", { class: "cn-where" }, el("strong", {}, "Where: "), "files and databases go in through the Data Doctor (Marketing AI app)."),
+      el("p", { class: "cn-where" }, el("strong", {}, "Where: "), "files and databases go in through the Data Quality Manager (Campaign Manager.ai app)."),
     ],
   });
 }
@@ -563,7 +563,7 @@ function datasetsCard(datasets) {
     return card({
       title,
       level: 2,
-      body: [emptyState("Data status is not available here", "This server does not report its data yet. Open the Data Doctor to see and manage your connected data.")],
+      body: [emptyState("Data status is not available here", "This server does not report its data yet. Open the Data Quality Manager to see and manage your connected data.")],
     });
   }
   if (!datasets.length) {
@@ -574,7 +574,7 @@ function datasetsCard(datasets) {
     level: 2,
     body: [
       table({
-        caption: "Datasets the Data Doctor has built, newest first",
+        caption: "Datasets the Data Quality Manager has built, newest first",
         columns: [
           { key: "dataset_id", label: "Dataset" },
           { key: "use_case", label: "Built for" },
@@ -588,21 +588,21 @@ function datasetsCard(datasets) {
   });
 }
 
-// ---- 3. what the Data Doctor fixed ----------------------------------------------------------------------------
-const FIXED = "What the Data Doctor fixed";
+// ---- 3. what the Data Quality Manager fixed ----------------------------------------------------------------------------
+const FIXED = "What the Data Quality Manager fixed";
 const READS =
-  "The Data Doctor reads files the way real exports come: a title row above the column names, a \u201cTotal\u201d row at the end, \u201cN/A\u201d in empty cells, dates it cannot read, duplicate or missing ids, and personal details that should be hidden.";
+  "The Data Quality Manager reads files the way real exports come: a title row above the column names, a \u201cTotal\u201d row at the end, \u201cN/A\u201d in empty cells, dates it cannot read, duplicate or missing ids, and personal details that should be hidden.";
 
 function fixedCard(report) {
   if (!report) return null;
-  const title = titleInfo(FIXED, READS, { label: "About what the Data Doctor fixes" });
+  const title = titleInfo(FIXED, READS, { label: "About what the Data Quality Manager fixes" });
   if (!report.doctor_connected) {
     return card({
       title,
       level: 2,
       className: "cn-fixed",
-      body: [emptyState("Its report is not linked to Autonomy yet", "Open the Data Doctor to see what it found in your files.")],
-      actions: [el("a", { class: "btn btn-secondary", href: V1_APP }, "See it in the Data Doctor")],
+      body: [emptyState("Its report is not linked to Autonomy yet", "Open the Data Quality Manager to see what it found in your files.")],
+      actions: [el("a", { class: "btn btn-secondary", href: V1_APP }, "See it in the Data Quality Manager")],
     });
   }
   const fixes = Array.isArray(report.fixes) ? report.fixes : [];
@@ -631,11 +631,11 @@ function questionsCard(report, { primary = true } = {}) {
   if (!report) return null;
   const linked = Boolean(report.doctor_connected);
   const questions = linked && Array.isArray(report.questions) ? report.questions : [];
-  const how = "When the Data Doctor wants to change your data, it shows you the change and how many rows it touches, then waits for your yes.";
+  const how = "When the Data Quality Manager wants to change your data, it shows you the change and how many rows it touches, then waits for your yes.";
   const promise = el(
     "p",
     { class: "cn-promise" },
-    withInfo(el("strong", {}, "It asks before changing anything."), linked ? how : `${how} Its questions show here once its report is linked; until then they wait for you in the Data Doctor.`),
+    withInfo(el("strong", {}, "It asks before changing anything."), linked ? how : `${how} Its questions show here once its report is linked; until then they wait for you in the Data Quality Manager.`),
   );
   let body;
   if (!linked || !questions.length) body = [promise];
@@ -649,12 +649,12 @@ function questionsCard(report, { primary = true } = {}) {
       ),
     ];
   return card({
-    title: questions.length ? `Waiting for your answer (${int(questions.length)})` : "Data Doctor questions",
+    title: questions.length ? `Waiting for your answer (${int(questions.length)})` : "Data Quality Manager questions",
     meta: linked && !questions.length ? "None waiting" : null,
     level: 2,
     className: questions.length ? "cn-asks cn-asks-open" : "cn-asks",
     body,
-    actions: questions.length ? [el("a", { class: ["btn", primary ? "btn-primary" : "btn-secondary"], href: V1_APP }, "Answer in the Data Doctor")] : [],
+    actions: questions.length ? [el("a", { class: ["btn", primary ? "btn-primary" : "btn-secondary"], href: V1_APP }, "Answer in the Data Quality Manager")] : [],
   });
 }
 
@@ -767,7 +767,7 @@ function healthCard(health, limits, simulated) {
 // ---- the screen -----------------------------------------------------------------------------------------------
 // One question: what is Autonomy working from, and is anything waiting for me? "Bring your data in" answers it first,
 // across the page: each platform's connection in words, then files and databases, then what comes next. Under it, two
-// columns, 7 + 5: what the data holds, what the Data Doctor fixed and how the lists hold up on the left; what waits for
+// columns, 7 + 5: what the data holds, what the Data Quality Manager fixed and how the lists hold up on the left; what waits for
 // you and how messages go out on the right.
 const head = () => pageHead({ title: "Connect", sub: "What Autonomy is working from, and how to bring your data in." });
 
@@ -832,7 +832,7 @@ export async function render(root, ctx) {
   const hasData = Boolean(r && (Number(r.customers) || (Array.isArray(r.sources) && r.sources.length))) || (Array.isArray(datasets) && datasets.length > 0);
   env.state = { waiting, hasData };
   env.primary = choosePrimary(platforms.value && platforms.value.platforms, env.state);
-  // A reconnect outranks the Data Doctor's questions for the one primary button.
+  // A reconnect outranks the Data Quality Manager's questions for the one primary button.
   const reconnecting = Boolean(env.primary && env.primary.startsWith("reconnect:"));
   clear(tools, toolsCard(platforms.value, platforms.error, env));
   const connected = at(connectedCard(r, report.error, datasets, retry), 1);

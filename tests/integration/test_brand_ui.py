@@ -50,13 +50,13 @@ BEGIN: Final[str] = "// <M182>"
 END: Final[str] = "// </M182>"
 # What puts today's text back where the markup calls the brand: (the call, today's literal, how many times, in which file).
 LITERALS: Final[tuple[tuple[str, str, str, int], ...]] = (
-    ("chrome.js", "${brandNameHtml()}", "Marketing AI", 1),
+    ("chrome.js", "${brandNameHtml()}", "Campaign Manager.ai", 1),
     ("chrome.js", "${esc(brandLogoAlt())}", "Minfy", 1),
     ("chrome.js", "${brandLogoHtml(LOGO)}", "${LOGO}", 1),
-    ("shell.js", "${brandNameHtml()}", "Marketing AI", 2),
+    ("shell.js", "${brandNameHtml()}", "Campaign Manager.ai", 2),
     ("shell.js", "${esc(brandLogoAlt())}", "Minfy", 2),
     ("shell.js", "${brandLogoHtml(LOGO)}", "${LOGO}", 2),
-    ("app.js", "brandName()", '"Marketing AI"', 1),
+    ("app.js", "brandName()", '"Campaign Manager.ai"', 1),
 )
 # What may not survive the removal: any use of the file M182 adds.
 M182_NAMES: Final[tuple[str, ...]] = (
@@ -118,7 +118,7 @@ def test_the_fixtures_carry_the_brand(tmp_path: Path) -> None:
     for layout in ("classic", "campaigns"):
         default = json.loads((out / f"default_{layout}.json").read_text(encoding="utf-8"))
         assert default["brand"] == {
-            "name": "Marketing AI",
+            "name": "Campaign Manager.ai",
             "logo_url": "",
             "logo_alt": "Minfy",
             "color": "#1E57BD",

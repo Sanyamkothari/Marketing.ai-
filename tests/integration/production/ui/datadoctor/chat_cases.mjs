@@ -161,8 +161,8 @@ test("with no goal the goals are cards; a goal chosen first is a fit, not a list
 
 test("with no AI service the box says so in plain words and the buttons still work", async () => {
   const s = await show("question");
-  assert.match($("[data-ai-not-connected]").textContent, /^Chat needs the AI service\. Connect it in Settings\.$/, "one short line");
-  assert.ok($('[data-ai-settings-link][href="#/settings/ai"]'), "the way to Settings › AI service");
+  assert.match($("[data-ai-not-connected]").textContent, /^Chat needs the AI service\. Connect it in Configurations\.$/, "one short line");
+  assert.ok($('[data-ai-settings-link][href="#/settings/ai"]'), "the way to Configurations › AI service");
   assert.equal($("#dds-chat-input").disabled, true);
   assert.ok($$("[data-dds-prompt]").every((b) => b.disabled), "the prompts wait for the AI service");
   assert.ok($$("[data-dds-answer]").every((b) => !b.disabled), "questions still work");
@@ -888,7 +888,7 @@ test("the goal is named by its display name in the progress list, never by its i
   assert.equal(chat.checklistOf(s).find((r) => r.id === "goal").text, "Goal: Win back lapsed shoppers", "the server's own name when it gave one");
 });
 
-test("the goal button says 'Choose this goal', as every goal button of the Data Doctor does", async () => {
+test("the goal button says 'Choose this goal', as every goal button of the Data Quality Manager does", async () => {
   await show("question");
   assert.ok($$("[data-dds-goal]").length > 0);
   assert.ok($$("[data-dds-goal-row] [data-dds-goal]").every((b) => b.textContent.trim() === "Choose this goal"));

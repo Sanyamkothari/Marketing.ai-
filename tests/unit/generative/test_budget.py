@@ -355,7 +355,7 @@ DATA_AGENT_FAMILY = (
     GenerativePurpose.AGENT_PLANNER,
     GenerativePurpose.AGENT_NARRATIVE,
 )
-"""Guided setup's two purposes, the Data Doctor's two and the campaign planner's two - every purpose of the
+"""Guided setup's two purposes, the Data Quality Manager's two and the campaign planner's two - every purpose of the
 Product AI slot, whose connection test sends this allowance - written out so a change to the set is a visible one."""
 ALLOWANCES = LlmConfig(
     max_output_tokens=ORDINARY_ALLOWANCE, data_agent_max_output_tokens=DATA_AGENT_ALLOWANCE

@@ -1,4 +1,4 @@
-"""Time and peak memory of Data Doctor's whole-file check on a real file (docs/plans/DATA_DOCTOR_SCALE.md).
+"""Time and peak memory of Data Quality Manager's whole-file check on a real file (docs/plans/DATA_DOCTOR_SCALE.md).
 
 Usage: .venv/bin/python scripts/doctor_scale.py PATH_TO_CSV [--key COLUMN] [--date COLUMN]
 

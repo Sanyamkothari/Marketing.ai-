@@ -3,7 +3,7 @@
 **The rule.** A call to a language-model provider that carries a client's data (a case, an upload, a document,
 a run, a client id) is made only after someone with the right role has said once, for that client, that the
 AI may read it. The yes is kept at `cases/<client_id>/ai_consent.json` with who gave it and when
-(:class:`AiConsentStore`); the Data Doctor's "Let the Doctor's AI read masked summaries" button writes it, and
+(:class:`AiConsentStore`); the Data Quality Manager's "Let the Doctor's AI read masked summaries" button writes it, and
 it is the only place consent is recorded.
 
 **The gate.** :func:`engine.ai_service.resolve_client` is how the product gets a provider client, and it hands
@@ -65,7 +65,7 @@ __all__ = [
 AI_CONSENT_REQUIRED: Final[str] = "AI_CONSENT_REQUIRED"
 AI_CONSENT_REQUIRED_MESSAGE: Final[str] = (
     "The AI has not been allowed to read this client's data yet. Allow it once for this client "
-    '(Data Doctor, "Let the Doctor\'s AI read masked summaries") and ask again.'
+    '(Data Quality Manager, "Let the Doctor\'s AI read masked summaries") and ask again.'
 )
 CONSENT_FILENAME: Final[str] = "ai_consent.json"
 WORKSPACE_CLIENT: Final[str] = DEFAULT_CLIENT_ID

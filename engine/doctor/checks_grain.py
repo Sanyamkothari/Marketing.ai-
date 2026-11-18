@@ -1,4 +1,4 @@
-"""The Data Doctor asks what one row is, which rows are real money, whether anyone was held out and who can
+"""The Data Quality Manager asks what one row is, which rows are real money, whether anyone was held out and who can
 respond, with no AI.
 
 One detector (`engine.doctor.visit.DetectorPort`) counts, from the rows the visit read, five things a total or a

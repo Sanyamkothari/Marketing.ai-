@@ -2516,7 +2516,7 @@ def proof_document(
     `money` (Plan O M242, `engine.doctor.currency.report_money`): the currency lines of the campaign's run - each
     money column's unit and every rate used, with its date, source and approver - shown under "Currency". The pack's
     own amounts stay in rupees, the currency of the value inputs; a column in another currency is noted apart. None
-    (every campaign without a Data Doctor money basis) prints exactly as before.
+    (every campaign without a Data Quality Manager money basis) prints exactly as before.
     """
     blocks: list[AnyBlock] = [Callout(title=view.claim_label, text=view.headline, tone=_tone(view))]
     for section in view.sections:

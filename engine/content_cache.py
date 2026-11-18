@@ -1,6 +1,6 @@
 """Small bounded caches keyed by what a table or column holds, never by where it lives in memory.
 
-Data Doctor reads the same big columns again at every step of a visit (to find the dates, the number formats, the
+Data Quality Manager reads the same big columns again at every step of a visit (to find the dates, the number formats, the
 types). A step that changed one column should not pay again for the others. A cache here is keyed by
 `content_digest`: a hash of the cells (and their order, labels, dtype and which are blank), so the same cells found
 again - the same upload read twice, a column a plan step did not touch - give the same key, and a changed cell gives

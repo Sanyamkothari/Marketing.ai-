@@ -150,7 +150,7 @@ def test_a_single_use_case_request_is_narrower(config_root: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Send what you have (Plan L follow-up, DEC-1598): ask only for what Data Doctor cannot read past
+# Send what you have (Plan L follow-up, DEC-1598): ask only for what Data Quality Manager cannot read past
 # ---------------------------------------------------------------------------
 def test_the_request_says_plainly_what_no_longer_matters(
     request_, default_request, config_root: Path

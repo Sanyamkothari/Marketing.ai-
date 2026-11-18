@@ -116,8 +116,8 @@ COPY_TEMPLATE_APPROVED: Final[str] = "copy_template.approved"
 while `agentic.enabled` is on. Its body holds the template's id and the sha256 of its words, never the words."""
 
 DATA_PRESCRIPTION_APPROVED: Final[str] = "data.prescription.approved"
-"""Plan O M246 (DEC-1816): a person approved Data Doctor's prepared data (a case's approval, or Guided setup's
-Approve with Data Doctor on); written only while `agentic.enabled` is on. Ids and digests, never a value."""
+"""Plan O M246 (DEC-1816): a person approved Data Quality Manager's prepared data (a case's approval, or Guided setup's
+Approve with Data Quality Manager on); written only while `agentic.enabled` is on. Ids and digests, never a value."""
 DATA_DECISION: Final[str] = "data.decision"
 """Plan O M246 (DEC-1816): a person's own yes to one APPROVE-class item of a case (the design §6.6)."""
 
@@ -131,7 +131,7 @@ SIGNED_KINDS: Final[frozenset[str]] = frozenset(
         DATA_DECISION,
     }
 )
-"""Approvals (of proposals, since Plan M M184 of copy templates, and since Plan O M246 of Data Doctor's prepared
+"""Approvals (of proposals, since Plan M M184 of copy templates, and since Plan O M246 of Data Quality Manager's prepared
 data and its APPROVE-class items), test plans and evidence labels are signed (design §3.2)."""
 
 BODY_KEYS: Final[frozenset[str]] = frozenset(
@@ -177,7 +177,7 @@ BODY_KEYS: Final[frozenset[str]] = frozenset(
         "template_id",
         "template_sha256",
         "identity_verified",
-        # Plan O M246 (DEC-1816): Data Doctor's decisions - the case, the file, the prescription and recipe hashes
+        # Plan O M246 (DEC-1816): Data Quality Manager's decisions - the case, the file, the prescription and recipe hashes
         # (`payload_digest` above holds the digest of the items approved and the sentence read).
         "case_id",
         "upload_id",

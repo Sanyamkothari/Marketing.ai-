@@ -28,7 +28,7 @@ nobody measured, which is the one thing this package will not put in front of an
 
 **The output allowance belongs to the purpose of the call, not to the job.** Most purposes write a
 paragraph and get `max_output_tokens`. The data agent - Guided setup's helper and its second
-opinions, the Data Doctor's agent, chat and explain narrator, and the campaign planner - reasons before it
+opinions, the Data Quality Manager's agent, chat and explain narrator, and the campaign planner - reasons before it
 replies, and a model that reasons spends an allowance sized for a paragraph on thinking and returns no text
 at all, so those purposes get `data_agent_max_output_tokens` (`DATA_AGENT_PURPOSES`, `Meter.output_allowance`). The
 allowance is chosen in one place, from the purpose of the call being made, so nothing that has to
@@ -100,7 +100,7 @@ DATA_AGENT_PURPOSES: Final[frozenset[GenerativePurpose]] = frozenset(
 )
 """The purposes that run on the Product AI slot, and so are given `data_agent_max_output_tokens`.
 
-Guided setup calls with `DATA_AGENT` and `DATA_AGENT_ASSIST`; the Data Doctor's turn and
+Guided setup calls with `DATA_AGENT` and `DATA_AGENT_ASSIST`; the Data Quality Manager's turn and
 explain narrator call with `DOCTOR` and `DATA_EXPLAIN`; the campaign planner reads a
 goal with `AGENT_PLANNER` and writes its narrative with `AGENT_NARRATIVE`. The narrator and the planner
 write a short structured text, but they run on the same model as the rest of the slot: a model that reasons

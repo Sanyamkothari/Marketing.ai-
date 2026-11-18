@@ -207,14 +207,14 @@ export function goalHtml({ goals = [], more = [], canStart = true, selected = nu
 /** What the person is asked for: the first campaign of a goal learns from history; later ones reuse it. */
 export function customersLead(first) {
   return first
-    ? "This is the first campaign for this goal. Choose a file of your customers that says what each one did last time. Marketing AI learns from it, then picks who to contact from the same customers."
+    ? "This is the first campaign for this goal. Choose a file of your customers that says what each one did last time. Campaign Manager.ai learns from it, then picks who to contact from the same customers."
     : "Choose the file of customers for this campaign. It is checked and prepared the way you approved before.";
 }
 
 /**
- * Step 2 before anything has started: the lead, the two places the Data Doctor mounts
+ * Step 2 before anything has started: the lead, the two places the Data Quality Manager mounts
  * into, and the last refusal. The card is
- * a calm frame around the Data Doctor: the goal's icon and name, one sentence, then the Data Doctor as it is.
+ * a calm frame around the Data Quality Manager: the goal's icon and name, one sentence, then the Data Quality Manager as it is.
  */
 export function customersHtml({ uc, first, canStart = true, hasGuided = true, problem = null, busy = "" }) {
   const name = goalName(uc);
@@ -228,7 +228,7 @@ export function customersHtml({ uc, first, canStart = true, hasGuided = true, pr
   }
   if (!hasGuided) {
     return noticeHtml({
-      title: "The Data Doctor is not available here",
+      title: "The Data Quality Manager is not available here",
       text: [`Add the customers for "${name}" on the goal's own page.`],
       action: { label: "Open the goal's page", href: `#/uc/${encodeURIComponent(uc.id)}` },
       attrs: "data-cw-no-guided",
@@ -395,7 +395,7 @@ function decisionParts({ campaign, model, canApprove, busy }) {
     return {
       lead: problemBox(
         p(
-          "An Approver turned down the new model this list was built with, so this list cannot be sent. Start again: Marketing AI learns once more from the file you choose.",
+          "An Approver turned down the new model this list was built with, so this list cannot be sent. Start again: Campaign Manager.ai learns once more from the file you choose.",
         ),
         "data-cw-model-refused",
         "critical",
@@ -419,7 +419,7 @@ function decisionParts({ campaign, model, canApprove, busy }) {
     return {
       lead: problemBox(
         p(
-          "The list was built with what Marketing AI learned from your customers this time: a new model that still needs an Approver's approval. You have that role.",
+          "The list was built with what Campaign Manager.ai learned from your customers this time: a new model that still needs an Approver's approval. You have that role.",
         ),
         "data-cw-new-model",
         "info",
@@ -523,7 +523,7 @@ function complianceLine(checked) {
  *
  * The Review page is, top to bottom: a short strip (how many to contact, how good the model is: `resultsSummaryHtml`), the
  * check and approve card (the human gate), and the tabs Data | Model | Output (`resultsTabsHtml`; `summary` is
- * `{ top, caseId, story }`: the first customers the server gave, the Data Doctor case the file came from and the model's
+ * `{ top, caseId, story }`: the first customers the server gave, the Data Quality Manager case the file came from and the model's
  * lift and importance files). The campaign's own numbers (the tiles, the audience tables, the ids) are folded under the
  * Output tab.
  */

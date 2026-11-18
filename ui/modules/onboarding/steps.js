@@ -322,9 +322,9 @@ function uploadingLines(state) {
       }),
     )
     .join("");
-  // Plan L M150 (DEC-1505): what Data Doctor's intake did to each file, under its name.
+  // Plan L M150 (DEC-1505): what Data Quality Manager's intake did to each file, under its name.
   const read = (state.intakeNotes || [])
-    .map(({ name, intake }) => intakeNotesHtml(intake, { title: `How Data Doctor read ${name}` }))
+    .map(({ name, intake }) => intakeNotesHtml(intake, { title: `How Data Quality Manager read ${name}` }))
     .join("");
   return reading + refused + read;
 }

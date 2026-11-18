@@ -1,5 +1,5 @@
-/* The Review page's tabs: Data | Model | Output drawn by ui/pages.js inside the campaign's Review page, the Data Doctor's
-   "What the Data Doctor changed" card on the Data tab (from a recorded-shape case screen), and the tabs' wiring (one
+/* The Review page's tabs: Data | Model | Output drawn by ui/pages.js inside the campaign's Review page, the Data Quality Manager's
+   "What the Data Quality Manager changed" card on the Data tab (from a recorded-shape case screen), and the tabs' wiring (one
    panel at a time, the runs' own pages filled in once). No file is offered by the tabs: the download is Approve's.
    Run through tests/integration/test_campaign_run_results.py. */
 import { test } from "node:test";
@@ -34,7 +34,7 @@ const draw = (c = changes()) => {
 
 test("the card lists every kind of change the approved plan made, grouped", () => {
   draw();
-  assert.equal(text($("h3")), "What the Data Doctor changed");
+  assert.equal(text($("h3")), "What the Data Quality Manager changed");
   assert.match(text($("[data-dd-funnel]")), /^541,909 rows in, 1,402 rows out: 4,372 shoppers became 1,402, 39\.4% of them with the outcome\.$/);
   assert.deepEqual(
     $$("[data-dd-group]").map((g) => g.getAttribute("data-dd-group")),
@@ -82,7 +82,7 @@ test("only names, counts and the plan's own sentences: no cell value, no raw num
   const words = text($("[data-dd-changes]"));
   assert.doesNotMatch(words, /undefined|NaN|\[object Object\]/);
   assert.doesNotMatch(words, /WHITE HANGING|United Kingdom|17850/, "no cell value of the file");
-  // "Training table" is the Data Doctor's own sentence for the table it built, as its own screen words it
+  // "Training table" is the Data Quality Manager's own sentence for the table it built, as its own screen words it
   assert.deepEqual(Object.keys(findNeverShown(words)), ["training"]);
 });
 
@@ -296,7 +296,7 @@ test("a reader who gets no file preview still sees the columns the model learns 
   delete artefacts["r_train/prepare.json"];
 });
 
-test("a run with no Data Doctor case has no card, and an effect model's Model and Output point to the effect pages", async () => {
+test("a run with no Data Quality Manager case has no card, and an effect model's Model and Output point to the effect pages", async () => {
   app.innerHTML = RT.resultsTabsHtml({});
   RM.mountResultsTabs(app, { ...ctx, caseId: null, trainRunId: "r_up", scoreRunId: null });
   runs.r_up = { ...runs.r_train, run_id: "r_up", problem_type: "uplift" };

@@ -5,7 +5,7 @@
 //   #/reports/check           check a past campaign (today's audit form, in three steps)
 //   #/reports/models          model reports (technical: a closed section until M180's switch)
 //   #/reports/value-proof     the Value Proof Packs       frozen for v1 (plan stage 0): open by address, no tab,
-//   #/reports/programme       the value proven to date    listed only under Settings, Advanced
+//   #/reports/programme       the value proven to date    listed only under Configurations, Advanced
 
 import { pageHeader, tabs } from "../../components.js";
 import { esc } from "../../dom.js";

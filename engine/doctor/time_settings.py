@@ -1,4 +1,4 @@
-r"""Time settings, owned by Data Doctor (Plan O M244, DEC-1814; the design §3.5, [REQ] 10).
+r"""Time settings, owned by Data Quality Manager (Plan O M244, DEC-1814; the design §3.5, [REQ] 10).
 
 "We do not know what to expect." Nobody should have to guess how long training takes or which dates to use. This
 module is the one place that says, from the data and this deployment's own past runs:
@@ -1201,7 +1201,7 @@ class PromiseTracker(ProgressTracker):
 
 
 def promised_tracker(flow: Any, keys: Sequence[StageKey]) -> ProgressTracker | None:
-    """The tracker of a training run on data Data Doctor offered training-time choices for, or None (then M189's own
+    """The tracker of a training run on data Data Quality Manager offered training-time choices for, or None (then M189's own
     estimate stands: a run on data no offer was made for). Writes the promise into the run directory.
 
     The run's limit is looked up among every kept offer, newest first: a choice the person took is promised exactly

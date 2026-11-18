@@ -17,7 +17,7 @@ Nothing here knows a dataset. For one `BenchData` (a randomised campaign):
    intervals and the 2% non-inferiority tolerance of `common.NON_INFERIORITY_SHARE`.
 
 With `ai=` (see `ai_loop`) the same TEST also scores a second Scientist whose candidates were proposed by
-the AI roles (Data Doctor, Proposer) and whose pick was made by the Judge, from recorded Sonnet answers: the
+the AI roles (Data Quality Manager, Proposer) and whose pick was made by the Judge, from recorded Sonnet answers: the
 fixed list, the Sonnet-proposed list and the agent are compared on the same customers. The agent runs are
 shared (one inner-split run, one TEST run), so the AI loop adds little time.
 
@@ -144,7 +144,7 @@ def evaluate_scientist(
 ) -> dict[str, Any]:
     """The Scientist on one dataset (see the module docstring): selection on TRAIN, score on TEST.
 
-    With `ai`, the AI roles' loop also runs (profile of TRAIN, Data Doctor, Proposer, held-out evidence,
+    With `ai`, the AI roles' loop also runs (profile of TRAIN, Data Quality Manager, Proposer, held-out evidence,
     Judge) and its pick is scored on the same TEST under `block["ai"]`. A prompt with no recorded answer
     raises `AnswerPending` (nothing is guessed); the Doctor and Proposer prompts come before any
     expensive work."""
@@ -158,7 +158,7 @@ def evaluate_scientist(
         runner = ai_loop.cached_runner(runner)
     plan: ai_loop.AiPlan | None = None
     if ai is not None:
-        with timings.step("ai: profile of TRAIN, Data Doctor, Proposer (recorded answers)"):
+        with timings.step("ai: profile of TRAIN, Data Quality Manager, Proposer (recorded answers)"):
             plan = ai_loop.plan(data, train, ai)
     candidates = default_candidates(runner)
     with timings.step("scientist: select on TRAIN (inner split, fit, off-policy scores, rule)"):
@@ -433,7 +433,7 @@ def render_ai(rows: list[tuple[str, Mapping[str, Any]]]) -> list[str]:
             "",
             f"### {name}: the AI loop (recorded Sonnet answers; selection on TRAIN only)",
             "",
-            f"**Data Doctor** ({ai['diagnosis']['source']}): optimise `{dg['outcome_metric']}`; clicks: "
+            f"**Data Quality Manager** ({ai['diagnosis']['source']}): optimise `{dg['outcome_metric']}`; clicks: "
             f"`{dg['click_trust']}` ({dg['click_trust_reason']}); enough data: {dg['enough_data']}; "
             f"pitfalls: {', '.join(p['code'] for p in dg['pitfalls']) or 'none'}."
             + (

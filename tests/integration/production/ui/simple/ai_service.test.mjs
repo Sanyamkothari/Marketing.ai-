@@ -1,15 +1,15 @@
-/* Plan M M192 (DEC-1622): Settings › AI service (`#/settings/ai`) - the AI service in one click.
+/* Plan M M192 (DEC-1622): Configurations › AI service (`#/settings/ai`) - the AI service in one click.
 
    The whole page (app.js and every module of ui/index.html) against the simple module's fake API, with `GET /ai-service`
    answered here in the shape `api/routes/ai_service.py` gives (`{ slots: { product, deliverable }, providers }`):
-   - the page: breadcrumb Settings › AI service, two cards in plain words, each slot's state from the API and one
+   - the page: breadcrumb Configurations › AI service, two cards in plain words, each slot's state from the API and one
      direct button to its key form; "You can use the same key for both."; no engineering name outside technical details;
    - both connected, neither connected, the second using the first's service, a key the server can no longer read;
    - a person who may read but not save it ("Ask an admin to connect it"), and one who may not read it;
    - a failed load: the error with "Try again", which loads again;
-   - the route is the simple module's (`resolveRoute`) and Settings' row links here;
+   - the route is the simple module's (`resolveRoute`) and Configurations' row links here;
    - the key form a card opens: in the campaigns layout it is headed with the card's plain name and sentence, its
-     breadcrumb is always Settings › AI service (a reload or a bookmark too), and no engineering name ("Product AI",
+     breadcrumb is always Configurations › AI service (a reload or a bookmark too), and no engineering name ("Product AI",
      "Deliverable AI") is shown outside technical details; in the classic layout it keeps its names and Connections. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -76,8 +76,8 @@ test("the route is the simple module's: #/settings/ai is registered in the route
   assert.equal(owner.name, "simple");
 });
 
-test("Settings' AI service row opens Settings › AI service, in plain words", async () => {
-  await until(() => $("[data-settings-main]"), 3000, "the Settings page");
+test("Configurations' AI service row opens Configurations › AI service, in plain words", async () => {
+  await until(() => $("[data-settings-main]"), 3000, "the Configurations page");
   const row = $("[data-settings-main] a[data-settings-ai]");
   assert.ok(row, "the AI service row");
   assert.equal(row.getAttribute("href"), "#/settings/ai");
@@ -95,11 +95,11 @@ test("neither connected: two cards in plain words, 'Not connected', and a Connec
   await until(() => card("product") && card("deliverable"), 3000, "the two cards");
   assert.equal(text($("main h1")), "AI service");
   const trail = $$("main .crumbs a, main .crumbs .cur").map(text);
-  assert.deepEqual(trail, ["Settings", "AI service"], "Settings › AI service");
+  assert.deepEqual(trail, ["Configurations", "AI service"], "Configurations › AI service");
   assert.equal($("main .crumbs a").getAttribute("href"), "#/settings");
   assert.equal(text(card("product").querySelector("h2")), "AI that helps your team");
   assert.equal(text(card("deliverable").querySelector("h2")), "AI that writes for your customers");
-  assert.match(text(card("product")), /suggestions in Data Doctor/);
+  assert.match(text(card("product")), /suggestions in Data Quality Manager/);
   assert.match(text(card("deliverable")), /campaign messages/);
   for (const name of ["product", "deliverable"]) {
     const chip = card(name).querySelector("[data-ai-svc-status]");
@@ -113,7 +113,7 @@ test("neither connected: two cards in plain words, 'Not connected', and a Connec
   assert.equal($$("main .btn.primary").length, 1, "the page's one primary button: the first service to connect");
   assert.ok(card("product").querySelector(".btn.primary"));
   assert.equal(text($("[data-ai-svc-same]")), "You can use the same key for both.");
-  assert.equal(document.title, "AI service · Marketing AI");
+  assert.equal(document.title, "AI service · Campaign Manager.ai");
   assert.ok(asked >= 1, "drawn from GET /ai-service");
 });
 
@@ -168,7 +168,7 @@ test("a person who may read but not save it: the state, and 'Ask an admin to con
   assert.equal(text(html.querySelector('[data-ai-svc-card="product"] [data-ai-svc-ask]')), "Ask an admin to connect it.");
   assert.equal(text(html.querySelector('[data-ai-svc-card="deliverable"] [data-ai-svc-ask]')), "Ask an admin to change it.");
   assert.equal(text(html.querySelector('[data-ai-svc-card="deliverable"] [data-ai-svc-status]')), "Connected · OpenAI");
-  // Settings: the row is there for a reader (the page says who may connect), gone for one who may not read it.
+  // Configurations: the row is there for a reader (the page says who may connect), gone for one who may not read it.
   const reader = w.document.createElement("div");
   reader.innerHTML = settingsHtml({ can: viewer });
   assert.equal(reader.querySelector("a[data-settings-ai]").getAttribute("href"), "#/settings/ai");
@@ -207,7 +207,7 @@ const inCampaigns = (on) => {
 const trailNow = () => $$("main .crumbs a, main .crumbs .cur").map(text);
 const ENGINE_NAMES = /Product AI|Deliverable AI|deliverables?\b|\bslot\b/i;
 
-test("campaigns layout: the key form a card opens has the card's plain name, and Settings › AI service as its way back", async () => {
+test("campaigns layout: the key form a card opens has the card's plain name, and Configurations › AI service as its way back", async () => {
   setSlots(slot(), slot());
   inCampaigns(true);
   try {
@@ -220,7 +220,7 @@ test("campaigns layout: the key form a card opens has the card's plain name, and
       await until(() => $(`[data-ai-slot='${meta.slot}'] .crumbs`), 3000, `the ${meta.slot} key form`);
       assert.equal(text($("main h1")), meta.title, "headed as the card the person clicked");
       assert.equal(text($("main [data-ai-blurb]")), meta.text, "with the card's sentence");
-      assert.deepEqual(trailNow(), ["Settings", "AI service", meta.title]);
+      assert.deepEqual(trailNow(), ["Configurations", "AI service", meta.title]);
       assert.equal($("main .crumbs a[href='#/settings/ai']").textContent, "AI service");
       assert.equal($("main .crumbs a[href='#/connections']"), null, "not Connections, which redirects to the Data page here");
       const tech = $("main [data-ai-tech-name]");
@@ -229,7 +229,7 @@ test("campaigns layout: the key form a card opens has the card's plain name, and
       const words = visibleText($("main"));
       assert.ok(words.length > 100, "the form is drawn");
       assert.doesNotMatch(words, ENGINE_NAMES, `no engineering name outside technical details on the ${meta.slot} form`);
-      assert.equal(document.title, `${meta.title} · Marketing AI`);
+      assert.equal(document.title, `${meta.title} · Campaign Manager.ai`);
     }
     // The second service while it uses the first one's: the notice and the badge use the plain name too.
     setSlots(connected("OpenAI"), connected("OpenAI", { source: "inherited", inherits_product: true }));

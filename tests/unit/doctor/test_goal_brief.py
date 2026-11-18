@@ -169,7 +169,7 @@ def test_the_tool_matches_its_catalogue_row_and_a_viewer_may_call_it() -> None:
         registry.call(GOAL_BRIEF_TOOL, {"goal_id": "no-such-goal"}, ctx)
     assert caught.value.code == "USE_CASE_NOT_FOUND" and caught.value.status == 404
     assert GOAL_BRIEF_TOOL in visit_registry().names()
-    assert visit_registry().mcp_surface() == (), "Plan O lists no Data Doctor tool on MCP (O7)"
+    assert visit_registry().mcp_surface() == (), "Plan O lists no Data Quality Manager tool on MCP (O7)"
 
 
 @pytest.mark.parametrize("goal_id", _ids())

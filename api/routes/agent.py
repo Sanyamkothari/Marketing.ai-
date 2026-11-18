@@ -2,7 +2,7 @@
 
 `GET`/`DELETE /uploads/{upload_id}/ask` read and clear the chat; `POST .../ask/messages` asks a question. The
 helper looks things up in the file as it was sent and cannot change anything. The Guided-setup session routes
-that used to share this module were removed with Guided setup (the Data Doctor replaced it).
+that used to share this module were removed with Guided setup (the Data Quality Manager replaced it).
 """
 
 from __future__ import annotations

@@ -153,14 +153,14 @@ test("connecting one makes Home read again, and the tag goes", async () => {
   assert.equal($$("a.uc .uc-tags").length, 0);
 });
 
-// --- Plan M M192 (DEC-1622): in the campaigns layout, no AI service says so and links Settings › AI service ------
+// --- Plan M M192 (DEC-1622): in the campaigns layout, no AI service says so and links Configurations › AI service ------
 
 const inCampaigns = (on) => {
   if (on) document.documentElement.setAttribute("data-ui-layout", "campaigns");
   else document.documentElement.removeAttribute("data-ui-layout");
 };
 
-test("campaigns layout: the notice says 'No AI service is connected' and opens Settings › AI service", () => {
+test("campaigns layout: the notice says 'No AI service is connected' and opens Configurations › AI service", () => {
   inCampaigns(true);
   try {
     availability.registerAiServiceAccess(() => true);
@@ -168,13 +168,13 @@ test("campaigns layout: the notice says 'No AI service is connected' and opens S
     holder.innerHTML = availability.aiNoticeCard({ id: "asst", name: "Assistant" });
     const card = holder.querySelector("[data-ai-notice-card]");
     assert.equal(text(card.querySelector("h3")), "Needs AI service connection");
-    assert.equal(text(card.querySelector("p")), "No AI service is connected. Connect one in Settings › AI service.");
+    assert.equal(text(card.querySelector("p")), "No AI service is connected. Connect one in Configurations › AI service.");
     const link = card.querySelector("a.btn.primary");
     assert.equal(link.getAttribute("href"), "#/settings/ai");
     assert.doesNotMatch(text(card), /Deliverable|Product AI/, "plain words: no engineering name");
     availability.registerAiServiceAccess(() => false);
     holder.innerHTML = availability.aiNoticeCard({ id: "asst", name: "Assistant" });
-    assert.match(text(holder), /No AI service is connected\. Ask an admin to connect one in Settings › AI service\./);
+    assert.match(text(holder), /No AI service is connected\. Ask an admin to connect one in Configurations › AI service\./);
     assert.equal(holder.querySelector('a[href="#/settings/ai"]'), null, "no way to a form they could not save");
     assert.equal(holder.querySelector('a[href^="#/connections/ai/"]'), null);
   } finally {
@@ -190,12 +190,12 @@ test("campaigns layout: the notice says 'No AI service is connected' and opens S
 test("the one sentence: a link for whoever may connect one, 'Ask an admin' for anyone else", () => {
   const holder = document.createElement("div");
   holder.innerHTML = availability.aiNotConnectedHtml({ canConnect: true });
-  assert.equal(text(holder), "No AI service is connected. Connect one in Settings › AI service.");
+  assert.equal(text(holder), "No AI service is connected. Connect one in Configurations › AI service.");
   const link = holder.querySelector("[data-ai-not-connected] a");
   assert.equal(link.getAttribute("href"), "#/settings/ai");
-  assert.equal(text(link), "Settings › AI service");
+  assert.equal(text(link), "Configurations › AI service");
   holder.innerHTML = availability.aiNotConnectedHtml({ canConnect: false });
-  assert.equal(text(holder), "No AI service is connected. Ask an admin to connect one in Settings › AI service.");
+  assert.equal(text(holder), "No AI service is connected. Ask an admin to connect one in Configurations › AI service.");
   assert.equal(holder.querySelector("a"), null);
 });
 

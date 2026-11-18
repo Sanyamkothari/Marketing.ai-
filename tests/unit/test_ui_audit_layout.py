@@ -21,7 +21,7 @@ UI: Final[Path] = Path(__file__).resolve().parents[2] / "ui"
 def test_the_setup_grid_cannot_grow_wider_than_a_phone() -> None:
     """`1fr` keeps a column as wide as its widest content; `minmax(0, 1fr)` lets it shrink to the screen.
 
-    The wizard's "Customers" step drew the whole Data Doctor card 1,028 px wide on a 390 px phone, clipped on the right.
+    The wizard's "Customers" step drew the whole Data Quality Manager card 1,028 px wide on a 390 px phone, clipped on the right.
     """
     html = (UI / "index.html").read_text(encoding="utf-8")
     assert "@media (max-width:1100px){.setup-grid{grid-template-columns:minmax(0,1fr)}}" in html

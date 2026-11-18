@@ -1,4 +1,4 @@
-"""`POST /runs` replays a Data Doctor prescription (Plan O M243, DEC-1813).
+"""`POST /runs` replays a Data Quality Manager prescription (Plan O M243, DEC-1813).
 
 Three hooks `api.routes.runs.create_run_endpoint` calls, each a no-op - returning None before anything is read - while
 nothing is bound to a prescription (`engine.doctor.prescription_runs`), so every run is

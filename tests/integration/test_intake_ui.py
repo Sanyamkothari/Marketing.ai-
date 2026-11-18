@@ -1,4 +1,4 @@
-"""Data Doctor's intake notes (`ui/modules/intake/notes.js`, Plan L M150, DEC-1505) in jsdom, against REAL API responses.
+"""Data Quality Manager's intake notes (`ui/modules/intake/notes.js`, Plan L M150, DEC-1505) in jsdom, against REAL API responses.
 
 The node test (`production/ui/intake/notes.test.mjs`, sharing that directory's jsdom install) draws the notes
 box for a report-style workbook. Everything it draws from was answered by the app below:

@@ -1,4 +1,4 @@
-"""The Data Doctor's one prompt loads through the prompt loader, stays short, and keeps what it promises.
+"""The Data Quality Manager's one prompt loads through the prompt loader, stays short, and keeps what it promises.
 
 There is one turn and one prompt for every event (`data_doctor`): the chat's friendly tone and the review's way of
 working, one action set, the data rules R1 to R29 in the guide `rules`, read on demand.

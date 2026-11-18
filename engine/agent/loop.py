@@ -51,7 +51,7 @@ An *Ask your data* session (`AgentSession.explore`, Plan I DEC-1250/1251) runs t
 no setting is listed, the state block is one fixed sentence, and `propose_setting` is refused with
 `AGENT_EXPLORE_READ_ONLY` like any other refused action.
 
-Plan O M232 (DEC-1802): the turn calls every tool through Data Doctor's registry
+Plan O M232 (DEC-1802): the turn calls every tool through Data Quality Manager's registry
 (`engine.doctor.registry`): the tools listed to the model are the registry's READ tools for the AI in this
 session, a read is `session_call` and a suggestion is `call`, with the turn's own handlers bound to it
 (`_RegistryTurn`). The registry checks the person's role on every call (`TOOL_ROLE_REQUIRED`) when the route
@@ -152,7 +152,7 @@ CHAT_STEP_KINDS: Final[frozenset[RecipeStepKind]] = frozenset(
 """What Guided setup's chat may suggest. Combining rows and formulas stay the rules'; correcting a cell and
 leaving rows out stay the person's own (DEC-1520)."""
 DOCTOR_STEP_KINDS: Final[frozenset[RecipeStepKind]] = CHAT_STEP_KINDS | {RecipeStepKind.REMOVE_ROWS}
-"""What the Data Doctor's chat may suggest: the same, and leaving out the rows a rule names ("drop the test
+"""What the Data Quality Manager's chat may suggest: the same, and leaving out the rows a rule names ("drop the test
 accounts"). Leaving rows out is an APPROVE-class change, so the person's own yes at the approval stands."""
 STEP_SAMPLE_ROWS: Final[int] = 1_000
 """Rows a chat suggestion is tried on before it is shown, so its effect is measured, not claimed."""
@@ -739,7 +739,7 @@ def chat_turn(
 
 @dataclass
 class _RegistryTurn:
-    """One chat turn's binding to Data Doctor's registry (Plan O M232).
+    """One chat turn's binding to Data Quality Manager's registry (Plan O M232).
 
     The registry decides which tools the model may use here and whether `principal` may call them; Plan G's
     look tools run exactly as `call_tool` runs them, and the two suggestions run this turn's own handlers
@@ -846,7 +846,7 @@ def _registry_turn(
     config_root: Path | None,
     clock: Callable[[], datetime],
 ) -> _RegistryTurn:
-    """The turn's binding to Data Doctor's registry."""
+    """The turn's binding to Data Quality Manager's registry."""
     from engine.doctor import registry as doctor_registry
 
     context = doctor_registry.DataToolContext(
@@ -1081,7 +1081,7 @@ def _propose_step(
     params: dict[str, Any] = dict(raw_params) if isinstance(raw_params, dict) else {}
     gated = sorted(EXCEL_SERIAL_PARAMS & params.keys())
     if gated:
-        # Plan O M240: Excel day numbers are the Data Doctor's own fix (found by `find_excel_serial_dates`);
+        # Plan O M240: Excel day numbers are the Data Quality Manager's own fix (found by `find_excel_serial_dates`);
         # the chat has no such parameter: M233's `data.recipe_step` rule set does not allow it either (DEC-1803).
         raise AgentToolError("RECIPE_STEP_INVALID", f"Step 1 ({kind.value}): unknown parameter {gated[0]!r}")
     new_column = args.get("new_column")

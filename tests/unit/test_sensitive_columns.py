@@ -1,6 +1,6 @@
 """Sensitive columns (G15) and long free text (G16): found by our code, kept out of the features and away from the AI.
 
-The question the Data Doctor asks about them (Q15) and what each answer does are tested here too.
+The question the Data Quality Manager asks about them (Q15) and what each answer does are tested here too.
 """
 
 from __future__ import annotations

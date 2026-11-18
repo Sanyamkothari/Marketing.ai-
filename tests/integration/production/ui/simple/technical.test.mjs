@@ -1,5 +1,5 @@
 /* Plan M M180 (DEC-1610): "Show technical details" with sign-in off (the app's real `GET /auth/me`, $SP_FIXTURES):
-   the switch on the Settings page, the class on <html> and the one CSS rule that hides every technical mark, the
+   the switch on the Configurations page, the class on <html> and the one CSS rule that hides every technical mark, the
    choice kept in this browser (localStorage, or memory when storage is refused), the change event, the layout's
    default (on in the classic layout, off in the campaigns layout until a person chooses), and the marks that
    ui/dom.js techDetails() and ui/technical.js put on "Technical details" sections. */
@@ -38,8 +38,8 @@ test("the real `GET /auth/me` with sign-in off carries no stored choice", () => 
   assert.equal(me.preferences, null, "nobody to remember it for: the browser keeps it");
 });
 
-test("Settings has one labelled checkbox, keyboard reachable, on by default in the classic layout", async () => {
-  await until(() => $("[data-settings-view] input[data-tech-switch]"), 3000, "the switch on Settings");
+test("Configurations has one labelled checkbox, keyboard reachable, on by default in the classic layout", async () => {
+  await until(() => $("[data-settings-view] input[data-tech-switch]"), 3000, "the switch on Configurations");
   const input = $("[data-settings-view] input[data-tech-switch]");
   assert.equal(input.type, "checkbox");
   assert.equal(input.getAttribute("role"), "switch");
@@ -83,13 +83,13 @@ test("turning it off hides every technical mark through one CSS rule; on shows t
   }
 });
 
-test("every switch on the page follows the value, and a redrawn Settings page shows it", async () => {
+test("every switch on the page follows the value, and a redrawn Configurations page shows it", async () => {
   await technical.setShowTechnical(false);
   assert.equal($("[data-settings-view] input[data-tech-switch]").checked, false);
   w.location.hash = "#/results";
   await settle(4);
   w.location.hash = "#/settings";
-  await until(() => $("[data-settings-view] input[data-tech-switch]"), 3000, "Settings again");
+  await until(() => $("[data-settings-view] input[data-tech-switch]"), 3000, "Configurations again");
   assert.equal($("[data-settings-view] input[data-tech-switch]").checked, false);
   await technical.setShowTechnical(true);
   assert.equal($("[data-settings-view] input[data-tech-switch]").checked, true);

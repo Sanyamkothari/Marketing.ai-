@@ -1805,7 +1805,7 @@ def _plan_j_check_codes() -> frozenset[str]:
 # ---- END PLAN-K ----
 # ---- PLAN-M (simple UI) — append only below this line ----
 # ---- END PLAN-M ----
-# ---- PLAN-O (Data Doctor) — append only below this line ----
+# ---- PLAN-O (Data Quality Manager) — append only below this line ----
 # Plan O M242 (DEC-1812 (c)): `CURRENCY_MIXED` is one line inside `AGENT_VALIDATION_CODES` above, beside Plan G's
 # recipe codes, and deliberately: `CHECK_CODES` is the union of the tables built at import time, and
 # `api.routes.agent_recipes.recipe_failure_report` must return the code as a check of its own (a 409 that asks

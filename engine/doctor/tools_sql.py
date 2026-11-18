@@ -1,4 +1,4 @@
-"""`propose_sql_step`: a query Data Doctor wrote, tried before it is shown (the owner's "own SQL step").
+"""`propose_sql_step`: a query Data Quality Manager wrote, tried before it is shown (the owner's "own SQL step").
 
 When no fixed step does the job (join two files, add up bills per customer), the rules or the AI may write one
 read-only DuckDB query over the case's files. This tool dry-runs it in the sandbox of `engine.agent.sql_step` -
@@ -687,7 +687,7 @@ def register_sql_tools(registry: DataToolRegistry) -> tuple[str, ...]:
             route_policy=RoutePolicy(
                 role=Role.ANALYST,
                 action="doctor.propose_sql_step",
-                purpose="ask Data Doctor for a suggestion",
+                purpose="ask Data Quality Manager for a suggestion",
             ),
             exposure=Exposure.SESSION_ONLY,
             run=_propose,

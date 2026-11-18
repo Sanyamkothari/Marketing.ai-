@@ -209,7 +209,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--ai-answers",
         type=Path,
         help="scientist runs only: JSON {prompt id: answer} of recorded Sonnet answers; adds the AI loop "
-        "(Data Doctor, Proposer, Judge) to the Scientist and scores its pick on the same TEST",
+        "(Data Quality Manager, Proposer, Judge) to the Scientist and scores its pick on the same TEST",
     )
     ap.add_argument(
         "--ai-record",

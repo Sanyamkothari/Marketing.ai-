@@ -1,5 +1,5 @@
-// `#/doctor`, Data Doctor's old address (Plan L M151, DEC-1513). The one Data Doctor screen (Plan O M247, DEC-1817) is
-// Data › Data Doctor (`#/data/check`), so this route only forwards there. Home links there through its "For you" line
+// `#/doctor`, Data Quality Manager's old address (Plan L M151, DEC-1513). The one Data Quality Manager screen (Plan O M247, DEC-1817) is
+// Data › Data Quality Manager (`#/data/check`), so this route only forwards there. Home links there through its "For you" line
 // (`registerForYou`), so no shared screen is edited.
 
 import { registerForYou } from "../../overview.js";
@@ -16,6 +16,6 @@ registerModule({
 });
 
 registerForYou(() => ({
-  text: "Not sure where to start? Bring your data to Data Doctor",
+  text: "Not sure where to start? Bring your data to Data Quality Manager",
   href: DOCTOR_HREF,
 }));

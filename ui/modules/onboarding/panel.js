@@ -94,7 +94,7 @@ function initialState(clientId, useCaseId, replay, entity) {
     sourcesError: null,
     uploading: [],
     uploadErrors: [], // [{name, error}] - files the last upload could not add
-    intakeNotes: [], // [{name, intake}] - how Data Doctor read each file of the last upload (Plan L M150)
+    intakeNotes: [], // [{name, intake}] - how Data Quality Manager read each file of the last upload (Plan L M150)
 
     mappingSuggested: {}, // sourceId -> the untouched MappingSpec `suggestMapping` returned
     mappings: {}, // sourceId -> the working copy the mapping table edits

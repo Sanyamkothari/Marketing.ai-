@@ -1,6 +1,6 @@
-"""The prescription: the one saved unit Data Doctor writes, hashed and replayed as a unit (Plan O M243, DEC-1813).
+"""The prescription: the one saved unit Data Quality Manager writes, hashed and replayed as a unit (Plan O M243, DEC-1813).
 
-The design §9.1. Everything Data Doctor decided with the person about a case's files is kept together, under one hash,
+The design §9.1. Everything Data Quality Manager decided with the person about a case's files is kept together, under one hash,
 and replayed together - at **training and at scoring**, for single files and for built datasets
 (`engine.doctor.prescription_replay`):
 

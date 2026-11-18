@@ -1,4 +1,4 @@
-// Plan J M92 (DEC-1302 (d)): the run's "Settings used for this run" card reads the effective holdout
+// Plan J M92 (DEC-1302 (d)): the run's "Configurations used for this run" card reads the effective holdout
 // share through `holdoutFraction` (ui/modules/measure/rule.js), the browser's copy of
 // `engine.holdout.spec.effective_holdout_fraction`, and words it by scope.
 import { test } from "node:test";

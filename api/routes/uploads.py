@@ -5,7 +5,7 @@ megabyte at a time, counting as it goes, so the configured size limit is enforce
 land and an aborted upload leaves nothing behind. Everything after the write is intake's and ingest's
 job; this module only maps an `IngestError` onto the M1 error envelope.
 
-Plan L M150 (DEC-1501): between the write and ingest, Data Doctor's intake rules read the file the way
+Plan L M150 (DEC-1501): between the write and ingest, Data Quality Manager's intake rules read the file the way
 a person would - an Excel workbook's table, the column names under a title, no "Grand Total" row, "-"
 read as empty in a column of numbers - and rewrite it only when one of them applies, keeping the file
 as received beside it. The form's `intake=false` reads the file exactly as before.
@@ -99,7 +99,7 @@ IntakeField = Annotated[
     bool,
     Form(
         description=(
-            "False reads the file exactly as it arrived, without Data Doctor's intake rules (no header "
+            "False reads the file exactly as it arrived, without Data Quality Manager's intake rules (no header "
             "search, no total rows left out, no missing words read as empty). A workbook is still converted."
         )
     ),

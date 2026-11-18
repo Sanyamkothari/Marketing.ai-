@@ -561,7 +561,7 @@ def _make_tracker(flow: Any) -> ProgressTracker | None:
     keys = tuple(row.key for row in flow._status.status.stages)
     train = mode is RunMode.TRAIN
     if train:
-        # Plan O M244 (DEC-1814): a budget chosen from Data Doctor's three choices brings the expectation it was
+        # Plan O M244 (DEC-1814): a budget chosen from Data Quality Manager's three choices brings the expectation it was
         # shown with, so the first ETA is the promise; when the run ends, actual against expected is recorded.
         # Any failure here keeps the estimate below.
         try:

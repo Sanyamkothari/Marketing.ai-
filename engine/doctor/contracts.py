@@ -1,4 +1,4 @@
-"""What Data Doctor says about a set of files (Plan L M151, DEC-1510).
+"""What Data Quality Manager says about a set of files (Plan L M151, DEC-1510).
 
 `Diagnosis` answers two questions a person without a data team asks first: *what is each of my files?*
 and *what can they power?* Every figure is measured on the files; every sentence is built from those
@@ -105,7 +105,7 @@ class UseCaseReadiness(StrictBase):
     status: ReadinessStatus = Field(
         description=(
             "`ready`: Guided setup has nothing to ask; `check`: it will ask or suggest before training; "
-            "`buildable`: no file has the outcome, but an event table can define it and Data Doctor can build one "
+            "`buildable`: no file has the outcome, but an event table can define it and Data Quality Manager can build one "
             "row per customer with it (the person approves the build); "
             "`missing`: something it needs is not in any file; `too_small`: there is not enough of it."
         )
@@ -296,5 +296,5 @@ class DiagnosisRequest(StrictBase):
 class HandoffRequest(StrictBase):
     """Body of `POST /doctor/handoff`."""
 
-    upload_id: str = Field(min_length=1, max_length=64, description="The file Data Doctor looked at.")
+    upload_id: str = Field(min_length=1, max_length=64, description="The file Data Quality Manager looked at.")
     use_case: str = Field(min_length=1, max_length=64, description="The use case to start with it.")

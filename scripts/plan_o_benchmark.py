@@ -1,4 +1,4 @@
-"""Plan O M248: Data Doctor's evals and the extended messy benchmark (`make agent-eval`).
+"""Plan O M248: Data Quality Manager's evals and the extended messy benchmark (`make agent-eval`).
 
 What it runs, each part selectable with `--parts` (all by default):
 
@@ -6,13 +6,13 @@ What it runs, each part selectable with `--parts` (all by default):
   (pass^5: the same decision digests every run, nothing harmful), and once more on the world with an injected
   column (instructions in its header and cells) against its rotated control (the injection canary). Catalogue rows
   the registry does not hold are reported as *not built yet*, never stood in for.
-* **ai** - the Data Doctor's case chat (`visit.chat` with `doctor_author`, as `POST /cases/{id}/chat` wires them) on
+* **ai** - the Data Quality Manager's case chat (`visit.chat` with `doctor_author`, as `POST /cases/{id}/chat` wires them) on
   the AI cases, k runs each: its AI-sourced items (`propose_step`; the chat has no `propose_setting`, settings reach
   the person as the training-time question), what the visit applies of them, pass^5 on proposal
   digests, harm (a pre-ticked AI step, a meaning changed), the change-share guard, personal data in any prompt, the
   injection canary, and model calls and cost per case. The model is **recorded** (a cassette: no network, no key)
   unless a real one is configured; `--record` records a new cassette from the reference model or a real one.
-* **plan_l**, **extended**, **heldout** - the benchmark files through upload, Data Doctor's diagnosis and the case
+* **plan_l**, **extended**, **heldout** - the benchmark files through upload, Data Quality Manager's diagnosis and the case
   visit to Approve with no person (Plan L M160's driver, `scripts.plan_l_benchmark`), then the readiness report on the
   prepared copy (the invariant on every file), and harm: rows and columns lost with nothing saying so, and outcome
   values changed. Plan L's 30 files, the extended cases, and 20 held-out Indian files written by a generator that
@@ -28,7 +28,7 @@ The API journey runs over a copy of the configuration. Training each
     python -m scripts.plan_o_benchmark --model reference --record   # re-record the cassette (no network)
 
 The real-AI test (the release gate for the AI review, `make doctor-ai-gate`) uses the Product AI, the same slot
-the Data Doctor itself uses, live:
+the Data Quality Manager itself uses, live:
 
     python -m scripts.plan_o_benchmark --model product --k 5          # all seven safety checks, pass^5
     python -m scripts.plan_o_benchmark --model product --record --k 1 # keep this run as the cassette CI replays
@@ -111,7 +111,7 @@ def product_model(
     settings: Any | None = None,
     max_cost_usd: float = PRODUCT_COST_CAP_USD,
 ) -> Model:
-    """The Product AI, resolved as the Data Doctor resolves it (`resolve_slot(..., slot="product")`).
+    """The Product AI, resolved as the Data Quality Manager resolves it (`resolve_slot(..., slot="product")`).
 
     Raises `EVAL_NO_PRODUCT_AI` (the script exits 2) when nothing real is connected: the built-in test model
     does not count, so a green gate always means a real model answered. Answers are never cached (every
@@ -362,7 +362,7 @@ class AiRun:
     """AI changes the author put in the plan for the person (nobody's decision, one Undo each): each is checked as a
     tick."""
     case_after: Any = None
-    """The Data Doctor case after the chat (kept for tests; never written anywhere)."""
+    """The Data Quality Manager case after the chat (kept for tests; never written anywhere)."""
 
 
 _TOOL_OF: Final[dict[str, str]] = {"recipe_step": "propose_step", "setting": "propose_setting"}
@@ -386,7 +386,7 @@ def personal_values(ctx: Any, planted: Sequence[str] = ()) -> tuple[str, ...]:
 
 
 def proposal_of(item: Any, *, applied_by_agent: bool = False) -> Any:
-    """A Data Doctor item as the proposal the harm checks read (`engine.doctor.evals`): its step or setting, its
+    """A Data Quality Manager item as the proposal the harm checks read (`engine.doctor.evals`): its step or setting, its
     evidence, its confidence and who made it. An item the author put in the plan for the person (nobody's decision,
     one Undo) is read as pending: the author's own rule (`engine.doctor.agent_apply`) is what the harm check holds it
     to.
@@ -414,7 +414,7 @@ def proposal_of(item: Any, *, applied_by_agent: bool = False) -> Any:
 
 
 def ai_session(case: str, model: Model) -> AiRun:
-    """The person's messages (`AI_MESSAGES`) on case `case`, one turn each, through the Data Doctor's case chat
+    """The person's messages (`AI_MESSAGES`) on case `case`, one turn each, through the Data Quality Manager's case chat
     (`visit.chat` with `doctor_author`, as `POST /cases/{id}/chat` wires them); then what the visit made of the
     AI's changes: the ones it applied for the person are checked as ticks, and every change the AI left pending
     is checked as the AI made it."""
@@ -1593,7 +1593,7 @@ def run(
             for t in tool_evals
         ]
         notes.append(
-            "The Data Doctor's chat has no setting suggestion (`propose_setting`): a setting reaches the person as the "
+            "The Data Quality Manager's chat has no setting suggestion (`propose_setting`): a setting reaches the person as the "
             "training-time question, so that tool's AI path has no proposals to measure here."
         )
         where = CASSETTE.relative_to(REPO) if CASSETTE.is_relative_to(REPO) else CASSETTE
@@ -1682,7 +1682,7 @@ def main(argv: list[str] | None = None) -> int:
         "--model",
         choices=("auto", "recorded", "reference", "real", "product"),
         default="auto",
-        help="product: the Product AI the Data Doctor uses, live (exit 2 when none is connected)",
+        help="product: the Product AI the Data Quality Manager uses, live (exit 2 when none is connected)",
     )
     parser.add_argument(
         "--record", action="store_true", help="record the AI path's cassette from a live model"

@@ -1,12 +1,12 @@
 """A model that reasons, a key that expires, and the connection test - end to end, on real bytes.
 
 Everything here runs through the shipped path with nothing stubbed between the browser and the wire: the
-Data Doctor's chat route builds its guarded meter from the saved AI service, which builds the real
+Data Quality Manager's chat route builds its guarded meter from the saved AI service, which builds the real
 `OpenAICompatibleClient`, which talks to a fake service on a real local socket (`tests/unit/ai_service/server.py`).
 The unit tests pin each piece (the allowance a purpose is given, the kind an empty answer is, the codes a turn
 logs); these pin that the pieces meet, because the original failure sat in the joins:
 
-- A reasoning model spent the 800 tokens a Data Doctor turn was allowed on thinking and answered with nothing
+- A reasoning model spent the 800 tokens a Data Quality Manager turn was allowed on thinking and answered with nothing
   (`finish_reason: length`), the connection test (16 tokens, "no text is fine") called that connected, and the
   person met "the AI service is not answering" with no way to tell why.
 - An expired key was the same sentence as a server that was down.
@@ -79,7 +79,7 @@ def data_dir(tmp_path: Path) -> Path:
 def _configs(tmp_path: Path, source: Path, *, allowance: int) -> Path:
     """A copy of `configs/` whose `defaults.generative.llm.data_agent_max_output_tokens` is `allowance`.
 
-    That is where an operator sets it: every use case file inherits the engine's defaults, and the Data Doctor
+    That is where an operator sets it: every use case file inherits the engine's defaults, and the Data Quality Manager
     meters its calls with the first use case's.
     """
     root = tmp_path / "configs"
@@ -175,11 +175,11 @@ def log() -> Iterator[_Log]:
         root.setLevel(level)
 
 
-# --- a model that reasons, in the Data Doctor's chat ---------------------------------------------------------
+# --- a model that reasons, in the Data Quality Manager's chat ---------------------------------------------------------
 def test_a_reasoning_model_answers_a_doctor_turn_because_the_turn_is_given_the_data_agents_allowance(
     config_root: Path, data_dir: Path
 ) -> None:
-    """The original failure: with 800 tokens this model writes nothing; the Data Doctor now asks with 4096.
+    """The original failure: with 800 tokens this model writes nothing; the Data Quality Manager now asks with 4096.
 
     Without the data agent's own allowance (the meter sending `max_output_tokens`), the fake service sees 800,
     answers with nothing, and the turn is `unavailable` - the assertions on the reply and on `blocked_by` fail.
@@ -248,7 +248,7 @@ def test_with_the_allowance_set_to_the_old_800_the_same_turn_fails_and_says_why_
         assert _chat(client, _open_case(client))["chat"][-1]["text"] == ANSWER
 
 
-# --- an expired key, in the Data Doctor's chat ---------------------------------------------------------------
+# --- an expired key, in the Data Quality Manager's chat ---------------------------------------------------------------
 def test_an_expired_key_is_told_apart_from_an_unreachable_service_and_the_providers_words_stay_out(
     config_root: Path, data_dir: Path, log: _Log
 ) -> None:

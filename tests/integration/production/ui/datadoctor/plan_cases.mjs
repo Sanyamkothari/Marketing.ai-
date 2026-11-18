@@ -359,7 +359,7 @@ test("I don't know on a question asks who would know and gives a message ready t
   const message = $("[data-dds-who-message]").value;
   assert.match(message, /^Hello \(Finance\),/);
   assert.match(message, /The point: /);
-  assert.match(message, /Until I hear back: Data Doctor takes the safe choice/);
+  assert.match(message, /Until I hear back: Data Quality Manager takes the safe choice/);
   assert.equal(document.activeElement.dataset.ddsWhoPick, "finance", "the focus stays where it was");
   assert.equal(posts("answers").length, 0, "nothing answered by guessing");
   $("[data-dds-copy]").click();

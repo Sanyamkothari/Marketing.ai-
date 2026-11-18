@@ -265,7 +265,7 @@ def _audience_question(goal: GoalSettings, facts: BuildableOutcome) -> Ask | Non
     fallback = goal.dont_know(_AUDIENCE, facts)
     chosen = next((o for o in audience.options if o.id == fallback), None)
     safe_why = (
-        f"Not sure? Data Doctor takes the {chosen.phrase(_plural(goal.entity))}"
+        f"Not sure? Data Quality Manager takes the {chosen.phrase(_plural(goal.entity))}"
         + ("." if fallback == recommended else ": it is the widest reading that is large enough.")
         if chosen is not None
         else ""

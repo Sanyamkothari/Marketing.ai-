@@ -190,7 +190,7 @@ registerModule({
       if (kind === "connection") {
         loading(app, "form", "Amazon Bedrock sign-in");
         await renderConnection(app);
-        document.title = "Amazon Bedrock sign-in · Marketing AI";
+        document.title = "Amazon Bedrock sign-in · Campaign Manager.ai";
         return;
       }
       const known = (kind === "assistant" && useCaseId) || ((kind === "rca" || kind === "copy") && useCaseId && thirdSegment);
@@ -201,7 +201,7 @@ registerModule({
       // (DEC-954). The connection screen stays, since it is how one connects.
       if (await needsAiNotice(uc)) {
         paint(app, aiNoticeHtml(uc, backLink(uc)));
-        document.title = `${uc.name} · Marketing AI`;
+        document.title = `${uc.name} · Campaign Manager.ai`;
         return;
       }
       if (kind === "assistant") {
@@ -211,7 +211,7 @@ registerModule({
       } else {
         await renderCopy(app, uc, thirdSegment);
       }
-      document.title = `${TITLES[kind]} · ${uc.name} · Marketing AI`;
+      document.title = `${TITLES[kind]} · ${uc.name} · Campaign Manager.ai`;
     } catch (error) {
       failure(app, error, uc);
     }

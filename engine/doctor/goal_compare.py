@@ -43,7 +43,7 @@ __all__ = [
 ]
 
 FITTING: Final[frozenset[str]] = frozenset({"ready", "check", "buildable"})
-"""Verdicts that fit a goal (`buildable` fits once Data Doctor builds the outcome and the person approves it)."""
+"""Verdicts that fit a goal (`buildable` fits once Data Quality Manager builds the outcome and the person approves it)."""
 BETTER_SHOWN: Final[int] = 3
 """Better goals offered; with "Keep" the question has at most four answers."""
 COMPARE_CODE: Final[str] = "GOAL_FIT_COMPARE"

@@ -3,7 +3,7 @@
 Four settings - `brand_name`, `brand_logo_url`, `brand_logo_alt`, `brand_color` - let a deployment draw
 its own name, logo and colour. Presentation only, like `ui_layout` (M174): they reach the browser on the
 call the UI already makes at start-up, `GET /auth/me`, in a `brand` object, with sign-in on or off. With
-nothing set the answer is today's product (name "Marketing AI", the built-in Minfy logo, `#1E57BD`).
+nothing set the answer is today's product (name "Campaign Manager.ai", the built-in Minfy logo, `#1E57BD`).
 
 A colour that cannot be read is refused at settings load, naming the variable; and so is one that fails
 WCAG AA (4.5:1) for white text on it or for it as text on the pages' light backgrounds, naming the ratio.
@@ -40,13 +40,13 @@ FIELDS: Final[tuple[str, ...]] = ("brand_name", "brand_logo_url", "brand_logo_al
 def test_the_defaults_are_todays_product() -> None:
     settings = Settings()
     assert (settings.brand_name, settings.brand_logo_url, settings.brand_logo_alt, settings.brand_color) == (
-        "Marketing AI",
+        "Campaign Manager.ai",
         "",
         "Minfy",
         "#1E57BD",
     )
     assert Settings.from_env({}).brand_color == DEFAULT_BRAND_COLOR
-    assert (DEFAULT_BRAND_NAME, DEFAULT_BRAND_LOGO_ALT) == ("Marketing AI", "Minfy")
+    assert (DEFAULT_BRAND_NAME, DEFAULT_BRAND_LOGO_ALT) == ("Campaign Manager.ai", "Minfy")
 
 
 def test_the_default_colour_is_the_one_the_page_draws_today() -> None:
@@ -80,7 +80,7 @@ def test_the_environment_sets_the_brand() -> None:
 
 def test_an_empty_value_is_the_default() -> None:
     built = Settings.from_env({"MARKETING_AI_BRAND_NAME": "  ", "MARKETING_AI_BRAND_COLOR": ""})
-    assert built.brand_name == "Marketing AI"
+    assert built.brand_name == "Campaign Manager.ai"
     assert built.brand_color == "#1E57BD"
 
 
@@ -173,7 +173,7 @@ def test_auth_me_carries_the_default_brand_with_sign_in_off(tmp_path: Path) -> N
     app = local_app(tmp_path, auth_mode="off")
     with TestClient(app) as client:
         body = client.get("/auth/me").json()
-    assert body["brand"] == {"name": "Marketing AI", "logo_url": "", "logo_alt": "Minfy", "color": "#1E57BD"}
+    assert body["brand"] == {"name": "Campaign Manager.ai", "logo_url": "", "logo_alt": "Minfy", "color": "#1E57BD"}
 
 
 def test_auth_me_carries_a_custom_brand_with_sign_in_off(tmp_path: Path) -> None:

@@ -23,7 +23,7 @@ the request cannot ask for less than a build needs, or for a column no feature r
   request for each way a file can be unusable (IDs rounded by Excel, a summary instead of rows, a PDF, no
   history, no consent source, ...). The Doctor attaches one by its selector (`IDS_ROUNDED`, `PDF`, ...)
   to a question or a stop; `render_request_message` fills its blanks.
-* **Send what you have** (DEC-1598). `formats` keeps only what still matters once Data Doctor reads the
+* **Send what you have** (DEC-1598). `formats` keeps only what still matters once Data Quality Manager reads the
   file (the same column names every month, one ID across files, a date on every event, what cannot be
   read at all); `not_needed` says plainly what no longer does (Excel, titles, totals, `-` for empty).
 
@@ -199,7 +199,7 @@ class DataRequest(_Strict):
     pseudonymisation: tuple[str, ...]
     preflight: tuple[str, ...]
     not_needed: tuple[str, ...] = ()
-    """What the client need not fix before sending (Data Doctor reads it, DEC-1598); `formats` is what still matters."""
+    """What the client need not fix before sending (Data Quality Manager reads it, DEC-1598); `formats` is what still matters."""
     messages: tuple[RequestMessage, ...] = ()
     """Short requests the Doctor attached by selector (see `load_request_messages`); empty unless asked for."""
 

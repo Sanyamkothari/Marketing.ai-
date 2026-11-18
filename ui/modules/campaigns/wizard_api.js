@@ -94,7 +94,7 @@ export const restartCampaignRun = (id, { confirmCost = false } = {}) =>
   request(`${runsPath(id)}/restart`, post({ confirm_cost: confirmCost }));
 
 /**
- * What the Review page's plain summary needs besides the list's own numbers: the Data Doctor case the file came
+ * What the Review page's plain summary needs besides the list's own numbers: the Data Quality Manager case the file came
  * from (read off the campaign run that made this contact list) and the first customers of the list, best first.
  * Never rejects: a part that cannot be read is `{ error }` (or `{ denied: true }` for the names without the Analyst
  * role) and the summary says so in words. A list made without a campaign run has no case, and its first customers

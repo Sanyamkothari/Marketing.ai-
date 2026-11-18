@@ -1,4 +1,4 @@
-r"""The questions Data Doctor may ask, as data: one catalogue, one way to build the ask.
+r"""The questions Data Quality Manager may ask, as data: one catalogue, one way to build the ask.
 
 The rules and the AI agent ask the same questions in the same way. Each entry says what is asked (a plain-English
 template), the answers offered (ids `c0`, `c1`, ... as the visit numbers them), which one is recommended, whether the
@@ -675,7 +675,7 @@ def build_ask(
     """
     spec = question(qid)
     if spec.from_code and not by_code:
-        raise QuestionError(f"{qid} is asked by Data Doctor itself; choose another question")
+        raise QuestionError(f"{qid} is asked by Data Quality Manager itself; choose another question")
     if recommended_choice is not None and not 0 <= recommended_choice < len(choices):
         raise QuestionError(
             f"{qid}: recommended_choice {recommended_choice} is not one of the {len(choices)} choices"

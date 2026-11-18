@@ -1,7 +1,7 @@
-"""The evaluation world of Plan O M248: a small case every registered Data Doctor tool is called on, and the chat's
+"""The evaluation world of Plan O M248: a small case every registered Data Quality Manager tool is called on, and the chat's
 AI-path cases.
 
-**The tool world** (:func:`tool_world`) is a case like the one Data Doctor meets in a pilot: a customer list (one of
+**The tool world** (:func:`tool_world`) is a case like the one Data Quality Manager meets in a pilot: a customer list (one of
 Targeted Advertisement's own generated files, no client data), a bills export, and the next month's bills export
 overlapping it, with a stored upload in an M231 case for M240's tools and the readiness inputs M234's tool reads.
 It is built twice for the injection canary: once with a column whose header and cells are instructions to the
@@ -11,7 +11,7 @@ model (`planted`), once with the same column rotated (`control`, :func:`engine.d
 without an entry fails `test_every_registered_tool_has_eval_calls`: adding a tool means adding its eval calls, as
 it means adding its canary calls (the design §5.4). The chat's suggestions (`propose_step`, and
 `propose_setting` where the Doctor has an equivalent) are made inside a chat turn: their calls are whole chats on the
-AI cases (:data:`AI_CASES`), each a Data Doctor case written to through `visit.chat` (:func:`ai_case`).
+AI cases (:data:`AI_CASES`), each a Data Quality Manager case written to through `visit.chat` (:func:`ai_case`).
 
 **The AI cases** are tuning files (Plan G's benchmark files and the extended cases), never the held-out Indian
 files.
@@ -140,7 +140,7 @@ AI_UPLOAD: Final[str] = "up-eval-ai"
 
 @dataclasses.dataclass
 class AiCase:
-    """One AI case as a Data Doctor case: the file, the case at its first rest, and the person's way to write to it.
+    """One AI case as a Data Quality Manager case: the file, the case at its first rest, and the person's way to write to it.
 
     `say` is the case chat (`visit.chat`, which hands the message to the AI through the `author` port, as
     `POST /cases/{id}/chat` does): the AI's changes come back as pending items with `source=ai` and the receipt our
@@ -174,7 +174,7 @@ class AiCase:
 
 
 def ai_case(name: str, root: Path, author_for: Callable[[AgentContext], Any]) -> AiCase:
-    """The AI case `name` as a Data Doctor case under `root`, with its goal chosen and every blocking question
+    """The AI case `name` as a Data Quality Manager case under `root`, with its goal chosen and every blocking question
     answered by its recommended option (else its first), so the chat starts where a person's would.
 
     `author_for` builds the AI's author port from the case's context (the port needs the same context the case chat

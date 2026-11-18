@@ -224,7 +224,7 @@ def capture(base: str, out: Path, *, train: bool, messy: Path) -> None:
 
         go(page, base, f"#/uc/{USE_CASE}")
         shoot(page, out, "05_data_doctor_start")
-        # The goal's Setup tab is the Data Doctor's screen (Guided setup is gone): its file input and its cards.
+        # The goal's Setup tab is the Data Quality Manager's screen (Guided setup is gone): its file input and its cards.
         tab = page.locator('[data-setup-tab="datadoctor"]')
         if tab.count():
             tab.first.click()

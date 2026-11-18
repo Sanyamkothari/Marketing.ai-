@@ -1,4 +1,4 @@
-"""The one place the Data Doctor's limits are read (`data_doctor.limits` in `configs/engine.yaml`).
+"""The one place the Data Quality Manager's limits are read (`data_doctor.limits` in `configs/engine.yaml`).
 
 Every number the Doctor's AI or a gate obeys, and that a prompt may state, lives in
 :class:`engine.doctor.config.DataDoctorLimits`. A module asks :func:`limits` at the point of use instead of keeping

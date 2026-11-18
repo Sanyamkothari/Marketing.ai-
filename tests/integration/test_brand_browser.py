@@ -201,7 +201,7 @@ def test_the_default_server_is_todays_product(browser: Any, default_server: str,
     page = context.new_page()
     _open(page, default_server, "#/settings")
     page.wait_for_selector("#pb-bar .wordmark")
-    assert page.locator("#pb-bar .wordmark").inner_html() == "Marketing AI"
+    assert page.locator("#pb-bar .wordmark").inner_html() == "Campaign Manager.ai"
     assert page.locator("#pb-bar a.tb-logo").get_attribute("aria-label") == "Minfy, home"
     assert page.locator("#pb-bar a.tb-logo svg.logo").count() == 1
     assert page.evaluate("document.documentElement.hasAttribute('style')") is False
@@ -209,7 +209,7 @@ def test_the_default_server_is_todays_product(browser: Any, default_server: str,
         page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--brand-blue').trim()")
         == "#1E57BD"
     )
-    assert page.title().endswith(" · Marketing AI"), page.title()
+    assert page.title().endswith(" · Campaign Manager.ai"), page.title()
     assert page.evaluate("localStorage.getItem('marketing-ai.brand')") is None
     page.screenshot(path=str(shots / "default_1440_settings.png"))
     assert problems == []
@@ -363,7 +363,7 @@ def test_the_built_in_logo_keeps_minfys_blue_when_only_the_colour_changes(
             page.evaluate("getComputedStyle(document.querySelector('#pb-bar svg.logo .b')).fill")
             == MINFY_BLUE
         )
-        assert page.locator("#pb-bar .wordmark").inner_html() == "Marketing AI"
+        assert page.locator("#pb-bar .wordmark").inner_html() == "Campaign Manager.ai"
         assert problems == []
         context.close()
     finally:

@@ -1,6 +1,6 @@
 """The outcome is defined, not edited (Plan O M239, DEC-1809; the design §5.5 D #45-#47, §6.6, §9.2).
 
-The outcome decides what the model learns, so Data Doctor never picks it on its own and never changes it with a recipe
+The outcome decides what the model learns, so Data Quality Manager never picks it on its own and never changes it with a recipe
 step (Plan L promise 6). It is written down instead, as an **outcome definition** (`OutcomeDefinition`, the plan's §5
 contract), which a person approves word for word and an outcome builder applies:
 
@@ -29,7 +29,7 @@ nothing is recorded and `APPROVAL_SENTENCE_CHANGED` is raised (:func:`check_outc
 (next month's file) needs only the approved definition's hash: its counts may change, its meaning may not, and a
 value the approved map does not place stops the builder (`OUTCOME_VALUE_NOT_MAPPED`) rather than being guessed.
 
-Nothing here reaches the AI service, and nothing here runs unless a caller of the Data Doctor registry or a test calls it.
+Nothing here reaches the AI service, and nothing here runs unless a caller of the Data Quality Manager registry or a test calls it.
 """
 
 from __future__ import annotations

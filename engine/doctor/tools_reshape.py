@@ -3,7 +3,7 @@
 Guided setup's advisor asked this question already (`engine.agent.advisor._ask_to_combine`): when an ID repeats, the
 model needs one row per ID, and `engine.agent.reshape` can build it - a count, totals, averages and the latest value of
 each column, using only the rows dated on or before the ID's snapshot, with the outcome read from the latest row.
-This tool puts that plan in the Data Doctor's registry. The rules that were the advisor's are now the tool's:
+This tool puts that plan in the Data Quality Manager's registry. The rules that were the advisor's are now the tool's:
 
 * the dates come from the file (`choose_dates`) unless the caller names them; a file with no date column is refused,
   because rows cannot be combined without saying when each one happened;
@@ -468,7 +468,7 @@ def register_reshape_tools(registry: DataToolRegistry) -> tuple[str, ...]:
             route_policy=RoutePolicy(
                 role=Role.ANALYST,
                 action="doctor.propose_combine_rows",
-                purpose="ask Data Doctor for a suggestion",
+                purpose="ask Data Quality Manager for a suggestion",
             ),
             exposure=Exposure.SESSION_ONLY,
             run=propose_combine_rows,

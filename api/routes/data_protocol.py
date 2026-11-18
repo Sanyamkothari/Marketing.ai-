@@ -1,4 +1,4 @@
-"""Data Doctor's protocol outside a case (Plan O M246, DEC-1816): standing answers, client facts, patterns.
+"""Data Quality Manager's protocol outside a case (Plan O M246, DEC-1816): standing answers, client facts, patterns.
 
 Mounted by the `PLAN-O (M246)` hook in `api/main.py`.
 
@@ -6,7 +6,7 @@ Mounted by the `PLAN-O (M246)` hook in `api/main.py`.
 |---|---|---|
 | `GET /clients/{client_id}/standing-answers` | Analyst | The client's remembered answers (Settings), revoked ones too. |
 | `POST /clients/{client_id}/standing-answers/{answer_id}/revoke` | Analyst | Revoke one: it is asked again next time. |
-| `GET /clients/{client_id}/facts` | Viewer | What the client told Data Doctor about their business (customers, outcome rate, ID length, financial year, time zone, currency). |
+| `GET /clients/{client_id}/facts` | Viewer | What the client told Data Quality Manager about their business (customers, outcome rate, ID length, financial year, time zone, currency). |
 | `PUT /clients/{client_id}/facts` | Analyst | State or take back facts; each records who and when, and a changed fact keeps the old one in its history. |
 | `GET /data-doctor/candidate-rules` | Admin | AI-proposed patterns people approved often enough to become a rule (for the product team). |
 
@@ -41,16 +41,16 @@ router: APIRouter = APIRouter(tags=["data-doctor"])
 
 POLICIES: Final[dict[tuple[str, str], RoutePolicy]] = {
     ("GET", "/clients/{client_id}/standing-answers"): RoutePolicy(
-        role=Role.ANALYST, action="doctor.standing_read", purpose="see the answers Data Doctor remembers"
+        role=Role.ANALYST, action="doctor.standing_read", purpose="see the answers Data Quality Manager remembers"
     ),
     ("POST", "/clients/{client_id}/standing-answers/{answer_id}/revoke"): RoutePolicy(
         role=Role.ANALYST, action="doctor.standing_revoke", purpose="revoke a remembered answer"
     ),
     ("GET", "/clients/{client_id}/facts"): RoutePolicy(
-        role=Role.VIEWER, action="doctor.facts_read", purpose="see what Data Doctor was told about a client"
+        role=Role.VIEWER, action="doctor.facts_read", purpose="see what Data Quality Manager was told about a client"
     ),
     ("PUT", "/clients/{client_id}/facts"): RoutePolicy(
-        role=Role.ANALYST, action="doctor.facts_write", purpose="tell Data Doctor facts about a client"
+        role=Role.ANALYST, action="doctor.facts_write", purpose="tell Data Quality Manager facts about a client"
     ),
     ("GET", "/data-doctor/candidate-rules"): RoutePolicy(
         role=Role.ADMIN, action="doctor.candidate_rules_read", purpose="see patterns to promote into rules"
@@ -65,7 +65,7 @@ AnswerId = Annotated[str, Path_(pattern=r"^sa_[a-f0-9]{24}$")]
 @router.get(
     "/clients/{client_id}/standing-answers",
     response_model=tuple[StandingAnswer, ...],
-    summary="The answers Data Doctor remembers for a client",
+    summary="The answers Data Quality Manager remembers for a client",
 )
 def list_standing_answers(client_id: ClientId, storage: StorageDep) -> tuple[StandingAnswer, ...]:
     return StandingAnswerStore(storage).list(client_id)
@@ -99,7 +99,7 @@ class FactsRequest(StrictBase):
 @router.get(
     "/clients/{client_id}/facts",
     response_model=tuple[ClientFact, ...],
-    summary="What Data Doctor was told about a client's business",
+    summary="What Data Quality Manager was told about a client's business",
 )
 def read_facts(
     client_id: ClientId, storage: StorageDep, include_revoked: bool = False
@@ -111,7 +111,7 @@ def read_facts(
     "/clients/{client_id}/facts",
     response_model=tuple[ClientFact, ...],
     responses={422: {"model": ErrorResponse}},
-    summary="Tell Data Doctor facts about a client's business, or take them back",
+    summary="Tell Data Quality Manager facts about a client's business, or take them back",
 )
 def put_facts(
     client_id: ClientId, body: FactsRequest, storage: StorageDep, principal: PrincipalDep, request: Request

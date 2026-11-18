@@ -1,4 +1,4 @@
-/* Plan H M82: the Settings page (`#/settings`) in the whole page with sign-in off - the AI service,
+/* Plan H M82: the Configurations page (`#/settings`) in the whole page with sign-in off - the AI service,
    Privacy and Schedules; the advanced tools folded away; no Admin while sign-in is off; About says
    the version and that sign-in is off - and, from its pure builder, the Admin group an Admin gets
    once sign-in is on. */
@@ -14,17 +14,17 @@ const { settingsHtml } = await import("../../../../../ui/modules/simple/pages.js
 
 const hrefs = (sel) => $$(`${sel} a`).map((a) => a.getAttribute("href"));
 
-test("Settings groups what a new user does not need, each a link to a screen that already exists", async () => {
-  await until(() => $("[data-settings-main]") && $("[data-signin-off]"), 3000, "the Settings page");
-  assert.equal($("main h1").textContent, "Settings");
+test("Configurations groups what a new user does not need, each a link to a screen that already exists", async () => {
+  await until(() => $("[data-settings-main]") && $("[data-signin-off]"), 3000, "the Configurations page");
+  assert.equal($("main h1").textContent, "Configurations");
   // Plan M M173: Costs (`#/cost`) had no way in; it is the fourth entry.
-  // Plan M M192 (DEC-1622): the AI service has its own page, Settings › AI service, instead of the Connections page.
+  // Plan M M192 (DEC-1622): the AI service has its own page, Configurations › AI service, instead of the Connections page.
   assert.deepEqual(hrefs("[data-settings-main]"), ["#/settings/ai", "#/privacy/consent", "#/monitoring/schedules", "#/cost"]);
   assert.deepEqual(
     $$("[data-settings-main] a").map((a) => a.textContent),
     ["AI service", "Privacy", "Schedules", "Costs"],
   );
-  assert.equal($("#pb-bar .tn-item.on").textContent.trim(), "Settings");
+  assert.equal($("#pb-bar .tn-item.on").textContent.trim(), "Configurations");
 });
 
 test("the advanced tools are folded away: uplift, the data kit, raw tables, Model health, the assistant", () => {
@@ -42,7 +42,7 @@ test("the advanced tools are folded away: uplift, the data kit, raw tables, Mode
       // Plan M M173: `#/approvals` had a notice that exists only while a model waits; and a second way in to
       // three screens that had one each
       "Waiting for approval",
-      "Data Doctor",
+      "Data Quality Manager",
       "Check a past campaign",
       // Plan M M178: Reports' way in while the classic layout has no sidebar
       "Reports",
@@ -125,10 +125,10 @@ test("with sign-in on, an Admin gets Users and Audit log, and a role that may no
   // Plan M M192: a role that may only read the AI service still finds its page, which says who may connect one; the
   // page's Connect buttons are the PUT (simple/ai_service.test.mjs).
   assert.equal(viewer.querySelector('a[href="#/settings/ai"]').textContent, "AI service");
-  assert.equal(viewer.querySelector('a[href^="#/connections/ai/"]'), null, "no key form from Settings itself");
+  assert.equal(viewer.querySelector('a[href^="#/connections/ai/"]'), null, "no key form from Configurations itself");
 });
 
-test("v1 (the campaigns layout): Settings shows AI service and Privacy, the rest is under More tools; classic is unchanged", () => {
+test("v1 (the campaigns layout): Configurations shows AI service and Privacy, the rest is under More tools; classic is unchanged", () => {
   const draw = (v1) => {
     const holder = w.document.createElement("div");
     holder.innerHTML = settingsHtml({ can: () => true, status: "off", version: null, v1 });

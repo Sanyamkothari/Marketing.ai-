@@ -1,8 +1,8 @@
-"""How many calls to a client's systems run at once (Plan H M80; shared with Data Doctor by Plan O M236).
+"""How many calls to a client's systems run at once (Plan H M80; shared with Data Quality Manager by Plan O M236).
 
 A test, a listing, a preview or an import talks to someone else's server with timeouts of up to a minute. At most
 `MAX_CONCURRENT_CALLS` of them run at once (imports: `MAX_CONCURRENT_IMPORTS`), whoever asks: the connection
-routes (`api/routes/connections.py`) and Data Doctor's `preview_connection` and `propose_import`
+routes (`api/routes/connections.py`) and Data Quality Manager's `preview_connection` and `propose_import`
 (`engine/doctor/tools_wrappers.py`) take a slot from the same gate, so the registry cannot run more live queries
 against a client's database than the routes can. A call that finds no free slot is refused straight away, never
 queued: the caller turns `ConnectionBusyError` into its own `429 CONNECTION_BUSY`.

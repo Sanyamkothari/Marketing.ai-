@@ -110,7 +110,7 @@ class Store(StrEnum):
     DOCTOR_MEMORY = "doctor_memory"
     """Plan L M159: which treatment a file of each shape had. Column names and ids, never a row."""
     CASES = "cases"
-    """Plan O M231: Data Doctor's cases. Uploads by id, decisions with user ids, the processing log; a person
+    """Plan O M231: Data Quality Manager's cases. Uploads by id, decisions with user ids, the processing log; a person
     correction (`correct_cells`) or a standing answer may hold a customer's id."""
     OTHER = "other"
 
