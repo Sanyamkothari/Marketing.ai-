@@ -227,3 +227,15 @@ def test_goal_with_no_recognisable_action_says_so() -> None:
 
     assert any("could not tell what customers should do" in n for n in draft_goal("asdf qwerty").notes)
     assert not any("could not tell" in n for n in draft_goal("Customers who will buy in 30 days").notes)
+
+
+def test_a_custom_goal_is_gated_by_marketing_consent() -> None:
+    """Custom goals build contact lists, so the DPDP consent ledger applies to them as to ready-made goals."""
+    from engine.privacy.config import CUSTOM_GOAL_PURPOSE, load_privacy_config
+
+    privacy = load_privacy_config()
+    assert privacy.purpose_for("custom-customers-who-won-t-buy-in-60-days-0a95") == CUSTOM_GOAL_PURPOSE
+    assert (
+        privacy.purpose_for("telco-churn") == "marketing_communication"
+    ), "listed goals keep their own purpose"
+    assert privacy.purpose_for("not-a-goal") is None

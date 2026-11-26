@@ -11,7 +11,7 @@ from __future__ import annotations
 import io
 import json
 from collections.abc import Mapping
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, Final
 
 import pandas as pd
 
@@ -47,6 +47,9 @@ from engine.connections.base import (
 from engine.utils.time import utc_now
 
 __all__ = ["BigQueryConnector"]
+
+
+GOOGLE_TOKEN_URI: Final[str] = "https://oauth2.googleapis.com/token"
 
 
 class BigQueryConnector:
@@ -98,6 +101,9 @@ class BigQueryConnector:
                 "The service account key is not a valid key file.",
                 "Paste the whole JSON file you downloaded from Google Cloud, from { to }.",
             ) from None
+        # The key file names the address its token is fetched from, and the server would send a signed request
+        # there: it is always Google's own token endpoint, whatever the pasted file says.
+        info = {**info, "token_uri": GOOGLE_TOKEN_URI}
         try:
             credentials = service_account.Credentials.from_service_account_info(info)
             return bigquery.Client(project=text_value(config, "project"), credentials=credentials)

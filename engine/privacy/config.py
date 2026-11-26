@@ -38,11 +38,21 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
-from engine.config import ConfigError, config_root, list_use_case_ids, load_use_case_document, load_yaml
+from engine.config import (
+    CUSTOM_GOAL_PREFIX,
+    ConfigError,
+    config_root,
+    list_use_case_ids,
+    load_use_case_document,
+    load_yaml,
+)
 from engine.platform_db import PLATFORM_SETTING_TABLE, PlatformSettingRow, create_tables
 from engine.settings import ENV_VARS, Settings, SettingsError
 from engine.utils.logging import get_logger
 from engine.utils.time import utc_now
+
+#: The consent purpose every custom goal is gated under (see `PrivacyConfig.purpose_for`).
+CUSTOM_GOAL_PURPOSE: Final[str] = "marketing_communication"
 
 __all__ = [
     "MIN_SALT_LENGTH",
@@ -181,8 +191,20 @@ class PrivacyConfig(_Model):
         return self
 
     def purpose_for(self, use_case_id: str) -> str | None:
-        """The purpose `use_case_id` processes personal data for, or None when it has none."""
-        return self.use_case_purposes.get(use_case_id)
+        """The purpose `use_case_id` processes personal data for, or None when it has none.
+
+        A customer's own goal (`custom-…`, engine/custom_goals) is never listed in this file, and it builds a
+        contact list for an offer or a retention message: it is gated as marketing communication, like the
+        ready-made campaign goals, so the consent ledger applies to it too.
+        """
+        listed = self.use_case_purposes.get(use_case_id)
+        if (
+            listed is None
+            and use_case_id.startswith(CUSTOM_GOAL_PREFIX)
+            and CUSTOM_GOAL_PURPOSE in self.purposes
+        ):
+            return CUSTOM_GOAL_PURPOSE
+        return listed
 
     def is_purpose(self, purpose: str) -> bool:
         """Whether `purpose` is one this file declares."""

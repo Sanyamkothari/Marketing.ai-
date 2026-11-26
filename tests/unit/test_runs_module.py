@@ -509,3 +509,41 @@ def test_fail_run_stamps_the_moment_it_was_given(storage: LocalStorage, record: 
 
     assert failed is not None
     assert failed.finished_at == moment
+
+
+# ---------------------------------------------------------------------------
+# A run lost in a restart (assessment fix): ended as RUN_INTERRUPTED when read, not "running" for ever
+# ---------------------------------------------------------------------------
+def test_a_run_this_process_never_heard_of_ends_as_interrupted(
+    storage: LocalStorage, record: RunRecord
+) -> None:
+    from engine.jobs import ThreadJobRunner
+
+    later = utc_now() + timedelta(hours=1)  # its progress has not moved for an hour
+    ended = runs_route.end_orphaned_run(ThreadJobRunner(), storage, record, now=later)
+    assert ended.state is RunState.FAILED
+    assert ended.error is not None and ended.error.code == "RUN_INTERRUPTED"
+    assert status_of(storage, record.run_id).state is RunState.FAILED
+
+
+def test_a_run_this_process_is_running_is_left_alone(storage: LocalStorage, record: RunRecord) -> None:
+    import threading
+
+    from engine.jobs import ThreadJobRunner
+
+    jobs = ThreadJobRunner()
+    release = threading.Event()
+    jobs.submit(record.run_id, lambda token: release.wait(5))  # type: ignore[arg-type,return-value]
+    try:
+        assert runs_route.end_orphaned_run(jobs, storage, record) == record
+        assert status_of(storage, record.run_id).state is RunState.PENDING
+    finally:
+        release.set()
+
+
+def test_a_fresh_run_someone_else_is_running_is_left_alone(storage: LocalStorage, record: RunRecord) -> None:
+    """Unknown to this process but still moving (another worker, the scheduler, a script): not ended."""
+    from engine.jobs import ThreadJobRunner
+
+    assert runs_route.end_orphaned_run(ThreadJobRunner(), storage, record) == record
+    assert status_of(storage, record.run_id).state is RunState.PENDING

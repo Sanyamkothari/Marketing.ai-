@@ -32,7 +32,9 @@ def _blocked(address: str) -> bool:
 
 def check_host(host: str) -> None:
     """Refuse an empty host, or one that is (or resolves to) a link-local, multicast or unspecified address."""
-    if not host or any(ch.isspace() for ch in host) or "/" in host:
+    # a comma is a list of hosts to the database driver (libpq tries each in turn): only one host is checked, so
+    # only one host is accepted
+    if not host or any(ch.isspace() for ch in host) or "/" in host or "," in host:
         raise ConnectorError("CONNECTION_HOST_INVALID", "The server name is not valid.", _HOST_FIX)
     if _blocked(host):
         raise _not_allowed()

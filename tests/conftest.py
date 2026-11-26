@@ -6,7 +6,11 @@ module that needs it, so owners never contend over this file.
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
+import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -15,6 +19,46 @@ import pytest
 # refused with 409 AI_NOT_CONNECTED (DEC-1140), and the suite opts in here. Tests of that refusal
 # switch it off for themselves. `setdefault`, so a run that exports the variable itself still wins.
 os.environ.setdefault("MARKETING_AI_ALLOW_FAKE_AI", "1")
+
+# Every test writes to a throwaway data folder, never the developer's `data/`: an app built on the real folder
+# can read a live campaign run, see that this process is not running it, and mark it "stopped because the server
+# restarted" (engine/campaign_run.py), and it adds uploads, runs and users to real data. A test that wants its own
+# folder still sets MARKETING_AI_DATA_DIR (monkeypatch) or passes a data_dir; a run that exports the variable wins.
+_SESSION_DATA_DIR = tempfile.mkdtemp(prefix="marketing-ai-tests-")
+os.environ.setdefault("MARKETING_AI_DATA_DIR", _SESSION_DATA_DIR)
+atexit.register(shutil.rmtree, _SESSION_DATA_DIR, True)
+
+_REAL_DATA = Path(__file__).resolve().parent.parent / "data"
+
+
+def _real_data_stamp() -> tuple[tuple[str, int], ...]:
+    """The names and change times of the real `data/` folder's top two levels: what a stray write would move."""
+    if not _REAL_DATA.is_dir():
+        return ()
+    stamp = []
+    for top in _REAL_DATA.iterdir():
+        try:
+            stamp.append((top.name, top.stat().st_mtime_ns))
+            if top.is_dir():
+                stamp.extend((f"{top.name}/{c.name}", c.stat().st_mtime_ns) for c in top.iterdir())
+        except OSError:
+            continue
+    return tuple(sorted(stamp))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _real_data_untouched() -> Iterator[None]:
+    """Fail the run if any test changed the real `data/` folder (a test that escaped the throwaway folder)."""
+    before = _real_data_stamp()
+    yield
+    after = _real_data_stamp()
+    if after != before:
+        changed = sorted(set(after) ^ set(before))[:10]
+        pytest.fail(
+            "the real data/ folder changed during the tests: a test escaped the throwaway folder, or the app was "
+            f"running and wrote to it at the same time (stop it and run again). First changes: {changed}",
+            pytrace=False,
+        )
 
 
 # Tests of FROZEN features (v1 plan, decision 5): the code stays and still has tests, but a push no

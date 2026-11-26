@@ -35,6 +35,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Final, Literal
 
@@ -117,6 +118,7 @@ from engine.contracts import (
     FeatureSchema,
     ModelStatus,
     ModelVersion,
+    RunError,
     RunRecord,
     RunState,
     RunStatus,
@@ -175,6 +177,7 @@ from engine.runs import (
     build_train_job,
     cancel_run,
     create_run,
+    fail_run,
     job_spec_for,
     update_run,
     update_stage,
@@ -193,6 +196,7 @@ from engine.storage import Storage, StorageError, run_key, upload_key
 from engine.uplift.contracts import UPLIFT_ARTEFACTS
 from engine.utils.csv_safe import formula_safe_csv
 from engine.utils.logging import get_logger, log_failure
+from engine.utils.time import utc_now
 
 router: APIRouter = APIRouter(tags=["runs"])
 
@@ -699,6 +703,7 @@ def read_run(
     """
     record = load_run(storage, run_id)
     reconcile_run(jobs, run_id)
+    record = end_orphaned_run(jobs, storage, record)
     if settings.job_backend == "sagemaker" and record.state in (RunState.PENDING, RunState.RUNNING):
         # Plan J M108 (DEC-1318): the cost cap is enforced on this poll too, whichever sees it first.
         stopped = enforce_cost_cap(storage, jobs, run_id, settings=settings, table=cached_price_table(root))
@@ -1171,6 +1176,47 @@ def _watch_cost(
         start_cost_watch(storage, jobs, run_id, settings=settings, table_for=lambda: cached_price_table(root))
     )
     state.cost_watches = watches
+
+
+#: How long a run's progress may stand still before a run unknown to this process counts as lost. A live run's
+#: progress heartbeat rewrites `status.json` every `run_progress.HEARTBEAT_SECONDS` (5 s), so 15 minutes is far past
+#: any pause: a run that a second worker, the scheduler or a script is running is never ended by this.
+ORPHAN_AFTER: Final[timedelta] = timedelta(minutes=15)
+
+
+def end_orphaned_run(
+    jobs: JobRunner, storage: Storage, record: RunRecord, *, now: datetime | None = None
+) -> RunRecord:
+    """A run still "running" that nothing is running any more: it was lost in a restart.
+
+    `ThreadJobRunner` keeps its jobs in memory, so after a restart a run that was in flight says "running" for
+    ever and nothing would end it (a `ReconcilingJobRunner` such as SageMaker reconciles instead, above). Two
+    things together say it is lost: this process's runner never heard of it, and its progress has not moved for
+    `ORPHAN_AFTER`. It is then ended as failed with `RUN_INTERRUPTED`, the way a campaign run already ends its lost
+    child (engine/campaign_run.py `_child_ended`), so the person sees why and can start it again.
+    """
+    if isinstance(jobs, ReconcilingJobRunner) or record.state not in _UNFINISHED:
+        return record
+    try:
+        jobs.status(record.run_id)
+        return record
+    except KeyError:
+        pass
+    try:
+        status = storage.read_model(run_key(record.run_id, STATUS_FILENAME), RunStatus)
+    except StorageError:
+        return record
+    if (now or utc_now()) - status.updated_at < ORPHAN_AFTER:
+        return record  # still moving: someone else is running it
+    ended = fail_run(
+        storage,
+        record.run_id,
+        RunError(
+            code="RUN_INTERRUPTED", message="The server restarted while this ran. Start it again.", stage=None
+        ),
+        now=now,
+    )
+    return ended if ended is not None else load_run(storage, record.run_id)
 
 
 def reconcile_run(jobs: JobRunner, run_id: str) -> None:

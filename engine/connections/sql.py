@@ -61,7 +61,7 @@ from engine.connections.base import (
     step,
     text_value,
 )
-from engine.connections.net import reach
+from engine.connections.net import check_host, reach
 from engine.utils.time import utc_now
 
 __all__ = ["SqlConnector", "database_fields", "date_literal"]
@@ -151,6 +151,17 @@ class SqlConnector(ABC):
         """The host and port to try before signing in; None for a service reached through its SDK."""
         return text_value(config, "host"), int_value(config, "port", self.default_port)
 
+    def open_checked(self, config: Mapping[str, ConfigValue], secrets: Mapping[str, str]) -> Any:
+        """`connect`, after the address rule (`net.check_host`) - every way in, not only Test.
+
+        Browse, preview, import and fetch used to connect straight away, so a saved connection that was never
+        tested could still reach a refused address (cloud metadata). Each of them opens through here now.
+        """
+        target = self.needs_reach(config)
+        if target is not None:
+            check_host(target[0])
+        return self.connect(config, secrets)
+
     def open_cursor(self, connection: Any) -> Any:
         """The cursor a whole-table fetch streams through (a server-side one where the driver has it)."""
         return connection.cursor()
@@ -191,7 +202,7 @@ class SqlConnector(ABC):
             steps.append(step(StepName.REACH, StepStatus.FAILED, exc.message, exc.fix))
             return report([*steps, *skipped_after(remaining(StepName.REACH))], utc_now())
         try:
-            connection = self.connect(config, secrets)
+            connection = self.open_checked(config, secrets)
         except ConnectorError as exc:
             if target is None and exc.code == "CONNECTION_UNREACHABLE":
                 steps.append(step(StepName.REACH, StepStatus.FAILED, exc.message, exc.fix))
@@ -293,7 +304,7 @@ class SqlConnector(ABC):
     def browse(
         self, config: Mapping[str, ConfigValue], secrets: Mapping[str, str], path: str
     ) -> BrowseResult:
-        connection = self.connect(config, secrets)
+        connection = self.open_checked(config, secrets)
         try:
             schemas = self._schemas(connection, config)
             if not path:
@@ -332,7 +343,7 @@ class SqlConnector(ABC):
     def preview(
         self, config: Mapping[str, ConfigValue], secrets: Mapping[str, str], selection: Selection
     ) -> Preview:
-        connection = self.connect(config, secrets)
+        connection = self.open_checked(config, secrets)
         try:
             schema, table = self._checked(connection, config, selection)
             columns, rows = self._rows(connection, schema, table, PREVIEW_ROWS)
@@ -354,7 +365,7 @@ class SqlConnector(ABC):
         limit_bytes: int,
         max_rows: int,
     ) -> FetchResult:
-        connection = self.connect(config, secrets)
+        connection = self.open_checked(config, secrets)
         name = ""
         try:
             schema, table = self._checked(connection, config, selection)
@@ -389,7 +400,7 @@ class SqlConnector(ABC):
         """
         for day in (start, end):
             date_literal(day)  # a TypeError before anything is opened
-        connection = self.connect(config, secrets)
+        connection = self.open_checked(config, secrets)
         name = ""
         try:
             schema, table = self._checked(connection, config, selection)
