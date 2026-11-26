@@ -89,7 +89,7 @@ function draftHtml() {
       (u) =>
         `<option value="${esc(u.upload_id)}"${u.upload_id === state.uploadId ? " selected" : ""}>${esc(u.file_name)} · ${fmt(
           u.row_count,
-        )} rows</option>`,
+        )} rows${u.created_at ? ` · added ${esc(String(u.created_at).slice(0, 10))}` : ""}</option>`,
     )
     .join("");
   return `<section class="card cg-card" data-cg-draft>

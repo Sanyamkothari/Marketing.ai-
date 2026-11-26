@@ -99,7 +99,7 @@ export function sidebarHtml(here, help = "", admin = "") {
   const items = MENU_PLACES.filter((place) => !TOP_PLACES.some((top) => top.id === place.id))
     .map((place) => {
       const on = place.id === here;
-      return `<li><a class="sh-item${on ? " on" : ""}" href="${esc(place.href)}" data-place="${esc(place.id)}"${
+      return `<li><a class="sh-item${on ? " on" : ""}" href="${esc(place.href)}" data-place="${esc(place.id)}" title="${esc(place.label)}"${
         on ? ` aria-current="page"` : ""
       }>${ICONS[place.id] || ""}<span>${esc(place.label)}</span></a></li>`;
     })

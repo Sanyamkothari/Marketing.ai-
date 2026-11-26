@@ -143,6 +143,12 @@ function draw() {
   if (!screen || !ui.app || !onRoute()) return;
   ui.app.innerHTML = pageHtml(screen.step, screen.body());
   if (screen.after) screen.after(ui.app);
+  // A new step or screen starts at the top (a finished run lands on Review, not halfway down it); a redraw of
+  // the same route (a poll, an answer arriving) keeps the person where they are.
+  if (ui.scrolledFor !== window.location.hash) {
+    ui.scrolledFor = window.location.hash;
+    window.scrollTo(0, 0);
+  }
 }
 
 function show(token, step, body, after = null) {

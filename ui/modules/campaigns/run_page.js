@@ -31,6 +31,10 @@ function draw() {
     error: ui.error,
     headline: ui.headlineOf === ui.id ? ui.headline : "",
   });
+  if (ui.scrolledFor !== window.location.hash) {
+    ui.scrolledFor = window.location.hash;
+    window.scrollTo(0, 0); // opened from the bottom of a long page: start at the top; polling redraws stay put
+  }
 }
 
 /** "403 customers to contact of the 4,000 checked", once per finished run; a list that cannot be read adds nothing. */

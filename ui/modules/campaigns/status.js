@@ -95,6 +95,16 @@ export function goalName(useCaseId, fallback = null) {
   return (useCaseId && GOAL_NAMES[useCaseId]) || fallback || "Campaign";
 }
 
+/**
+ * The goal's name for a goal of the person's own (`custom-…`), which no list of ours names: the campaign's
+ * recorded name without its trailing date ("Customers who will buy in 30 days, 24 Nov 2026" -> "Customers who
+ * will buy in 30 days"). Null for any other goal.
+ */
+export function customGoalName(campaign) {
+  if (!campaign || !String(campaign.use_case_id || "").startsWith("custom-") || !campaign.name) return null;
+  return String(campaign.name).replace(/,\s*\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s*$/, "").trim() || null;
+}
+
 /** "Oct 2026": the month a campaign went out, in UTC; "" when unknown (`ui/format.js` monthYear). */
 export const monthOf = (iso) => monthYear(iso);
 

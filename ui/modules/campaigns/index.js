@@ -53,7 +53,7 @@ import { resetRunResultsLines } from "./links.js";
 import { renderRun } from "./run_page.js";
 import { listHeld, listModelState } from "./wizard_rules.js";
 import { outcomesPayload, refreshRequest } from "./requests.js";
-import { campaignStatus, goalName, GOAL_NAMES, shortName } from "./status.js";
+import { campaignStatus, customGoalName, goalName, GOAL_NAMES, shortName } from "./status.js";
 import {
   TABS,
   audienceTableHtml,
@@ -168,7 +168,7 @@ export async function loadListEntries() {
       view,
       proof: proofs[i] || null,
       summary: lists[i] || null,
-      goal: goalName(campaign.use_case_id, names[campaign.use_case_id]),
+      goal: goalName(campaign.use_case_id, names[campaign.use_case_id] || customGoalName(campaign)),
       status: campaignStatus({ campaign, plan: view && view.plan, report: view && view.report }),
     };
   });
@@ -287,7 +287,7 @@ function model(tab) {
     plan,
     report: view.report || null,
     status: campaignStatus({ campaign, plan, report: view.report }),
-    goal: goalName(campaign.use_case_id, run && run.use_case_name),
+    goal: goalName(campaign.use_case_id, (run && run.use_case_name) || customGoalName(campaign)),
     tab,
     run,
     summary,

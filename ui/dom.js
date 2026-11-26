@@ -107,7 +107,7 @@ export function bandPill(v) {
 }
 
 export const table = (cols, rows, cls = "", band = -1) =>
-  `<div class="tbl-wrap"><table class="${cls}"><thead><tr>${cols
+  `<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table class="${cls}"><thead><tr>${cols
     .map((c) => `<th>${esc(c)}</th>`)
     .join("")}</tr></thead><tbody>${rows
     .map((r) => `<tr>${r.map((v, j) => `<td>${j === band ? bandPill(v) : esc(v)}</td>`).join("")}</tr>`)
@@ -126,7 +126,7 @@ export function dataTable(cols, rows, { cls = "", moreLabel = "Show more columns
   const toggle = hidden
     ? `<details class="tbl-more"><summary>${esc(moreLabel)} (${hidden})</summary></details>`
     : "";
-  return `${toggle}<div class="tbl-wrap"><table class="tbl tbl-stack${cls ? ` ${esc(cls)}` : ""}"><thead><tr>${cols
+  return `${toggle}<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table (scrolls sideways)"><table class="tbl tbl-stack${cls ? ` ${esc(cls)}` : ""}"><thead><tr>${cols
     .map((c) => `<th${attr(c)} scope="col">${esc(c.label)}</th>`)
     .join("")}</tr></thead><tbody>${rows
     .map(
