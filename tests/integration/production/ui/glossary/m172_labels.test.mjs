@@ -33,7 +33,9 @@ test("goal names follow Plan M section 4.2, by id; a goal not listed keeps its c
   }
   assert.equal(goalName("order-fulfillment", "Order Fulfillment"), "Order Fulfillment", "the operational goals are unchanged");
   assert.equal(goalName("fault-prediction", "Fault Prediction"), "Fault Prediction");
-  assert.equal(goalName("bank-term-deposit", "Term Deposit Conversion"), "Term Deposit Conversion");
+  // The goals the Acquisition, Growth and Retain pages open (ui/journeys.js) have plain names too.
+  assert.equal(goalName("bank-term-deposit", "Term Deposit Conversion"), "Find clients likely to take a term deposit");
+  assert.equal(goalName("next-best-time", "Next Best Time"), "Send when each customer is most likely to read");
   assert.equal(goalName("no-such-goal"), "no-such-goal", "with no name at all, the id");
   assert.deepEqual([...MORE_GOALS], ["order-fulfillment", "fault-prediction"]);
 });

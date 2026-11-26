@@ -91,8 +91,11 @@ def list_approvals(
         use_case_id=use_case,
         may_approve=may_approve,
         role_reason=None if may_approve or approve is None else refusal_message(approve),
+        allow_self=settings.allow_self_approval,
     )
-    return ApprovalListResponse(items=items, separation_enforced=settings.auth_mode != "off")
+    return ApprovalListResponse(
+        items=items, separation_enforced=settings.auth_mode != "off" and not settings.allow_self_approval
+    )
 
 
 @router.post(

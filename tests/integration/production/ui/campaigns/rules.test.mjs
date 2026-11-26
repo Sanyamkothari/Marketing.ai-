@@ -127,10 +127,12 @@ test("a short name is the goal and the month, at most 40 characters; the long na
     const name = shortName(hill);
     assert.ok(name.length <= 40, name);
     assert.equal(name, "Best e-mail for each customer — Oct 2026", "the goal's short form keeps it whole");
-    assert.equal(shortName({ ...base, use_case_id: "retail-win-back" }, "Retail Win-back"), "Retail Win-back — Oct 2026");
+    // retail-win-back has a plain short name since the Retain page opens it (ui/labels.js GOAL_SHORT_NAMES)
+    assert.equal(shortName({ ...base, use_case_id: "retail-win-back" }, "Retail Win-back"), "Shoppers who stopped buying — Oct 2026");
     assert.equal(GOAL_NAMES, LABEL_GOAL_NAMES, "one table of goal names: ui/labels.js");
     assert.equal(monthOf("2026-01-31T23:30:00Z"), "Jan 2026");
-    assert.equal(goalName("retail-win-back", "Retail Win-back"), "Retail Win-back");
+    assert.equal(goalName("retail-win-back", "Retail Win-back"), "Bring back shoppers who stopped buying");
+    assert.equal(goalName("order-fulfillment", "Order Fulfillment"), "Order Fulfillment", "a goal with no plain name keeps its own");
     assert.equal(goalName(null), "Campaign");
     // A campaign another tool sent keeps its own name, shortened, and is marked.
     const external = {

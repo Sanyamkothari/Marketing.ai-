@@ -223,6 +223,7 @@ ENV_VARS: Final[Mapping[str, str]] = {
     "brand_logo_alt": f"{ENV_PREFIX}BRAND_LOGO_ALT",
     "brand_color": f"{ENV_PREFIX}BRAND_COLOR",
     # --- v1 (the test installation). One more extension; nothing above changes meaning.
+    "allow_self_approval": f"{ENV_PREFIX}ALLOW_SELF_APPROVAL",
 }
 """Field name to environment variable. One mapping, so docs, tests and readers agree."""
 
@@ -500,6 +501,16 @@ class Settings(BaseModel):
         description="The accent colour as #RRGGBB; refused when it fails WCAG AA contrast on the page.",
     )
 
+    # --- v1 (the test installation): one person may approve their own work ---------------------------
+    # Added field only, defaulted to today's rule (DEC-862: whoever started a model's training, or asked for
+    # a message's words, may not approve it). On, a signed-in person holding Approver may approve their own
+    # model or message after reviewing it; the decision's audit event then says `self_approval: true`, so the
+    # trail shows it was not a second pair of eyes. Refused on `env=prod` (see `_check_phase_4a_coherence`).
+    allow_self_approval: bool = Field(
+        default=False,
+        description="Let an Approver approve a model they trained, or messages they asked for, after reviewing it. Audited; refused on env=prod.",
+    )
+
     @field_validator("brand_name", "brand_logo_alt")
     @classmethod
     def _brand_text(cls, value: str, info: ValidationInfo) -> str:
@@ -613,6 +624,13 @@ class Settings(BaseModel):
                 f"{ENV_VARS['job_backend']}=sagemaker needs {ENV_VARS['storage_backend']}=s3: "
                 "a remote job cannot read a local disk.",
                 env_var=ENV_VARS["storage_backend"],
+            )
+        if self.env == "prod" and self.allow_self_approval:
+            raise SettingsError(
+                "SETTING_INVALID",
+                f"{ENV_VARS['allow_self_approval']}=true is for a single-person pilot, not a production deployment: "
+                "there, another Approver decides.",
+                env_var=ENV_VARS["allow_self_approval"],
             )
         if self.env == "prod" and "*" in self.cors_origins:
             raise SettingsError(

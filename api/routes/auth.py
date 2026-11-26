@@ -25,9 +25,12 @@ event with `set_audit_context`.
 
 from __future__ import annotations
 
+import ipaddress
+import json
 from typing import Final
 
 from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel
 
 from api.access import (
     PrincipalDep,
@@ -71,6 +74,10 @@ router: APIRouter = APIRouter(tags=["auth"])
 POLICIES: Final[dict[tuple[str, str], RoutePolicy]] = {
     ("POST", "/auth/login"): RoutePolicy(
         role=None, action="auth.login", object_type="user", purpose="sign in"
+    ),
+    # Local demo only: fills the sign-in form when `data/demo-login.json` exists (see `demo_login` below).
+    ("GET", "/auth/demo-login"): RoutePolicy(
+        role=None, action="auth.demo_login", object_type="user", purpose="fill the local demo sign-in"
     ),
     ("POST", "/auth/logout"): RoutePolicy(
         role=Role.VIEWER, action="auth.logout", object_type="user", purpose="sign out"
@@ -482,3 +489,51 @@ def change_password(
         # user to ask for exactly this, and every guess made so far was at the old password.
         get_login_throttle(request).clear(account_key(target.username))
     return Response(status_code=204)
+
+
+# ---------------------------------------------------------------------------
+# /auth/demo-login: the local demo's sign-in, filled in for you
+# ---------------------------------------------------------------------------
+DEMO_LOGIN_FILE: Final[str] = "demo-login.json"
+"""`{"username": ..., "password": ...}` in the data folder (git-ignored). Its presence turns the route on."""
+
+
+class DemoLoginView(BaseModel):
+    """The demo account the sign-in screen fills in."""
+
+    username: str
+    password: str
+
+
+def _from_this_machine(request: Request) -> bool:
+    """The direct peer is a loopback address. `X-Forwarded-For` is never read: a proxy in front means not local."""
+    host = request.client.host if request.client is not None else ""
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+@router.get(
+    "/auth/demo-login",
+    response_model=DemoLoginView,
+    responses={404: {"model": ErrorResponse}},
+    summary="The local demo's sign-in (local demo only)",
+)
+def demo_login(request: Request, settings: SettingsDep) -> DemoLoginView:
+    """The demo username and password the sign-in screen fills in, on a local demo only.
+
+    Answers **404 `DEMO_LOGIN_OFF`** unless every one of these holds: sign-in is on (`auth_mode=local`), the
+    deployment is not `prod`, the request comes straight from this machine (a loopback peer), and the data
+    folder holds `demo-login.json`. The password is never written to the audit log or the page's code; it
+    lives in that one git-ignored file, and it is a demo password - not one to use anywhere else.
+    """
+    off = http_error(404, "DEMO_LOGIN_OFF", "There is no demo sign-in here.")
+    if settings.auth_mode != "local" or settings.env == "prod" or not _from_this_machine(request):
+        raise off
+    path = settings.data_dir / DEMO_LOGIN_FILE
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return DemoLoginView(username=str(raw["username"]), password=str(raw["password"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        raise off from None

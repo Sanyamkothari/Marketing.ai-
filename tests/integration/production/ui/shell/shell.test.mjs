@@ -19,7 +19,9 @@ const layout = await import("../../../../../ui/layout.js");
 await until(() => $("#pb-bar .sh-side"), 5000, "the sidebar");
 await untilStable(state);
 
-const PLACES = ["Overview", "Campaigns", "Data", "Configurations"];
+const PLACES = ["Campaigns", "Data", "Configurations"];
+const TOP = ["Overview", "Acquisition", "Growth", "Retain"];
+const topItems = () => $$("#pb-bar nav.sh-top .sh-top-item").map((el) => el.textContent.trim());
 const places = () => $$("#pb-bar nav.sh-side[aria-label='Main'] a.sh-item").map((a) => a.textContent.trim());
 const marked = () => $$("#pb-bar .sh-side a[aria-current='page']").map((a) => a.textContent.trim());
 
@@ -44,24 +46,49 @@ test("GET /auth/me's ui_layout turns the shell on: the page says so, and the cla
   assert.equal($$("#pb-bar nav[aria-label='Main']").length, 1, "one main navigation");
 });
 
-test("the sidebar is the four v1 places, in order, each a link to its page", () => {
+test("the sidebar is Campaigns, Data and Configurations, in order, each a link to its page, then Help", () => {
   assert.deepEqual(places(), PLACES);
   assert.deepEqual(
     $$("#pb-bar .sh-side a.sh-item").map((a) => a.getAttribute("href")),
-    ["#/overview", "#/campaigns", "#/data", "#/settings"],
+    ["#/campaigns", "#/data", "#/settings"],
   );
+  assert.ok($('#pb-bar .sh-side button.sh-item[data-menu="sh-help"]'), "Help is the sidebar's last item");
   assert.equal($('#pb-bar .sh-side a[href="#/reports"]'), null, "Reports is out of the menu");
   assert.ok($('#pb-bar a.wordmark[href="#/overview"]'), "the wordmark stays, and opens the Overview itself");
   assert.equal($("#pb-bar a.tb-logo").getAttribute("href"), "#/overview", "so does the logo (not '#/', which redirects)");
   assert.equal($("#pb-bar .tb-logo svg.logo").getAttribute("aria-label"), "Minfy", "the Minfy logo stays");
 });
 
-test("every role sees the same four places (sign-in on), and so does sign-in off", async () => {
+test("the top menu: the Overview, then the life-cycle pages Acquisition, Growth and Retain, each a link", () => {
+  assert.deepEqual(topItems(), TOP);
+  assert.deepEqual(
+    $$("#pb-bar nav.sh-top a.sh-top-item").map((a) => a.getAttribute("href")),
+    ["#/overview", "#/acquisition", "#/growth", "#/retain"],
+  );
+  assert.equal($("#pb-bar nav.sh-top [aria-disabled]"), null, "no place is a placeholder any more");
+});
+
+test("every role sees the same places (sign-in on), and so does sign-in off", async () => {
   for (const name of ["me_viewer", "me_analyst", "me_approver", "me_admin", "me_off_campaigns"]) {
     await signInAs(name);
     assert.equal(session.sessionStatus(), name === "me_off_campaigns" ? "off" : "signed-in", name);
     assert.deepEqual(places(), PLACES, name);
   }
+});
+
+test("the Admin section is in the sidebar for an Admin only, under its own heading", async () => {
+  await signInAs("me_admin");
+  const admin = $("#pb-bar .sh-side [data-sh-admin]");
+  assert.ok(admin, "an Admin sees it");
+  assert.equal(admin.querySelector(".sh-group-h").textContent.trim(), "Admin");
+  const links = [...admin.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+  assert.ok(links.includes("#/admin/users"), "Users");
+  assert.ok(links.includes("#/admin/audit"), "Audit log");
+  for (const name of ["me_viewer", "me_analyst", "me_approver"]) {
+    await signInAs(name);
+    assert.equal($("#pb-bar .sh-side [data-sh-admin]"), null, `${name} does not see it`);
+  }
+  await signInAs("me_off_campaigns");
 });
 
 test("no approvals bell for anyone: v1 approves inside the campaign, and Configurations, More tools lists the page", async () => {
@@ -117,6 +144,7 @@ test("the keyboard path: wordmark, Menu, the four places, Help, the logo; nothin
   assert.deepEqual(names, [
     "Campaign Manager.ai",
     "Menu",
+    ...TOP,
     ...PLACES,
     "Help",
     "Minfy, home",

@@ -461,6 +461,17 @@ def _install_case_screen(app: FastAPI) -> None:
 
 
 PHASE_APP_HOOKS.append(_install_case_screen)
+
+
+# Custom goals (v1 prototype): /goal-drafts, /goal-drafts/ground and /custom-goals (engine/custom_goals).
+def _install_custom_goals(app: FastAPI) -> None:
+    from api.routes.custom_goals import router as custom_goals_router
+
+    app.include_router(custom_goals_router)
+
+
+PHASE_APP_HOOKS.append(_install_custom_goals)
+
 # ---- END PLAN-O ----
 
 # ---- AUTONOMY v2 (connected shops) — append only below this line ----

@@ -221,14 +221,26 @@ def identity_part(principal: Principal) -> dict[str, bool]:
     return {} if principal.kind == "user" else {"identity_verified": False}
 
 
-def separation_refusal(principal: Principal, trainer: str | None) -> str | None:
+def separation_refusal(principal: Principal, trainer: str | None, *, allow_self: bool = False) -> str | None:
     """The sentence refusing `principal` a decision on a model `trainer` trained, or None (DEC-862).
 
-    Enforced only between signed-in people: the local operator (sign-in off) is everyone at once.
+    Enforced only between signed-in people: the local operator (sign-in off) is everyone at once. With
+    `allow_self` (the `allow_self_approval` setting of a single-person pilot) a person may decide on their own
+    model; the route then audits the decision as `self_approval` (see `is_self_decision`).
     """
-    if principal.kind != "user" or trainer is None:
+    if principal.kind != "user" or trainer is None or allow_self:
         return None
     return SEPARATION_MESSAGE if trainer == principal.user_id else None
+
+
+def is_self_decision(principal: Principal | None, trainer: str | None) -> bool:
+    """Whether a signed-in person is deciding on a model (or messages) they started themselves."""
+    return (
+        principal is not None
+        and principal.kind == "user"
+        and trainer is not None
+        and trainer == principal.user_id
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -317,6 +329,7 @@ def pending_approvals(
     use_case_id: str | None = None,
     may_approve: bool,
     role_reason: str | None,
+    allow_self: bool = False,
 ) -> tuple[ApprovalItem, ...]:
     """Every `pending_approval` version (of one use case, or all), newest first, with what the caller may do."""
     pending = [v for v in registry.list_versions(use_case_id) if v.status is ModelStatus.PENDING_APPROVAL]
@@ -324,7 +337,7 @@ def pending_approvals(
     items: list[ApprovalItem] = []
     for version in sorted(pending, key=lambda v: aware_utc(v.created_at), reverse=True):
         trainer = trainer_of(storage, version)
-        separation = separation_refusal(principal, trainer)
+        separation = separation_refusal(principal, trainer, allow_self=allow_self)
         blocked = role_reason if not may_approve else separation
         items.append(
             ApprovalItem(

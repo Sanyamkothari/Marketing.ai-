@@ -74,8 +74,9 @@ check-generated: ## fail if templates/, docs/API.md or infra/observability/ are 
 	$(BIN)/python -m scripts.gen_api_docs --check
 	$(BIN)/python -m scripts.gen_dashboard --check
 
-run: ## serve the API on :8000 (with the new look)
-	MARKETING_AI_UI_LAYOUT=campaigns $(BIN)/uvicorn api.main:app --reload --port 8000
+run: ## serve the API on :8000 (the new look, sign-in on; a Campaign Manager may approve their own work)
+	@echo "  Sign-in is on. No account yet? $(BIN)/python -m scripts.create_user --username YOU --role analyst --role approver"
+	MARKETING_AI_UI_LAYOUT=campaigns MARKETING_AI_AUTH_MODE=local MARKETING_AI_ALLOW_SELF_APPROVAL=true $(BIN)/uvicorn api.main:app --reload --port 8000
 
 clean:
 	rm -rf $(VENV) .pytest_cache .mypy_cache .ruff_cache

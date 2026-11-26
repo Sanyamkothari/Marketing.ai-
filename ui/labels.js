@@ -206,6 +206,13 @@ export const GOAL_NAMES = Object.freeze({
   "card-default-propensity": "Find card accounts likely to miss a payment",
   "first-purchase-propensity": "Find browsers likely to buy for the first time",
   "criteo-uplift": "Show ads where they change what people do",
+  // The goals the Acquisition, Growth and Retain pages (ui/journeys.js) open, named in plain words.
+  "next-best-time": "Send when each customer is most likely to read",
+  "next-best-channel": "Reach each customer on the channel they answer",
+  "insurance-cross-sell": "Offer an extra policy to customers likely to take it",
+  "bank-term-deposit": "Find clients likely to take a term deposit",
+  "customer-spend": "See how much each customer is likely to spend",
+  "retail-win-back": "Bring back shoppers who stopped buying",
 });
 
 /* What happens to a customer who "has the result" this goal looks for, as a phrase that follows "went on" or
@@ -242,6 +249,12 @@ export const GOAL_SHORT_NAMES = Object.freeze({
   "card-default-propensity": "Card accounts at risk",
   "first-purchase-propensity": "First-time buyers",
   "criteo-uplift": "Ads that change behaviour",
+  "next-best-time": "Best time to send",
+  "next-best-channel": "Best channel per customer",
+  "insurance-cross-sell": "Extra policy offer",
+  "bank-term-deposit": "Term deposit takers",
+  "customer-spend": "Likely spend per customer",
+  "retail-win-back": "Shoppers who stopped buying",
 });
 
 /** The short name of a goal: its short form when it has one, else its display name (`goalName`). */

@@ -7,6 +7,7 @@
 
 import { count, day as formatDay, decimal, money, percent, rupees } from "../../format.js";
 import { goalName as labelGoalName, MORE_GOALS } from "../../labels.js";
+import { JOURNEYS, journeyOfGoal } from "../../journeys.js";
 
 /** The five steps, in order. The URL carries the step: `#/campaigns/new/<step>/...`. */
 export const STEPS = [
@@ -86,7 +87,7 @@ export function goalCards(industries) {
   const seen = new Map();
   const add = (industry, stage, uc) => {
     if (!uc || uc.status !== "available" || seen.has(uc.id)) return;
-    if (industry !== home && !named.has(uc.id)) return;
+    if (industry !== home && !named.has(uc.id) && !journeyOfGoal(uc.id)) return;
     const entry = named.get(uc.id);
     seen.set(uc.id, {
       id: uc.id,
@@ -101,8 +102,20 @@ export function goalCards(industries) {
     if (industry === home) continue;
     for (const stage of industry.stages || []) for (const uc of stage.use_cases || []) add(industry, stage, uc);
   }
+  // The goals the Acquisition, Growth and Retain pages open (`ui/journeys.js`) are offered even when no industry lists
+  // them (Next best time and Next best channel are configured goals outside every industry's journey).
+  for (const journey of JOURNEYS) {
+    for (const model of journey.models) {
+      if (!model.goal || seen.has(model.goal)) continue;
+      seen.set(model.goal, { id: model.goal, name: labelGoalName(model.goal, model.goal), stage: "", more: false, order: GOAL_NAMES.length + seen.size });
+    }
+  }
   const all = [...seen.values()].sort((a, b) => a.order - b.order);
-  const strip = ({ id, name, stage }) => ({ id, name, stage });
+  // A goal a stage lists is grouped under that stage, in the stage's own order, without the engine's stage label.
+  const strip = ({ id, name, stage }) => {
+    const journey = journeyOfGoal(id);
+    return journey ? { id, name, stage: "", journey: journey.id } : { id, name, stage };
+  };
   return { goals: all.filter((g) => !g.more).map(strip), more: all.filter((g) => g.more).map(strip) };
 }
 

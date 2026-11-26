@@ -41,7 +41,11 @@ import {
 } from "./session.js";
 
 const ROLE_ORDER = ["viewer", "analyst", "approver", "admin"];
-export const ROLE_LABEL = { viewer: "Campaign Manager", analyst: "Campaign Manager", approver: "Campaign Manager", admin: "Admin" };
+/** A role's own name: what the Users screen ticks and lists, so an Admin can tell the four apart. */
+export const ROLE_LABEL = { viewer: "Viewer", analyst: "Analyst", approver: "Approver", admin: "Admin" };
+
+/** The job title the top bar shows under a person's name: campaign work (Analyst or Approver) is a Campaign Manager. */
+export const CAMPAIGN_MANAGER = "Campaign Manager";
 
 export const OFF_NOTE = "Access control is off: everyone has every role. An administrator turns sign-in on.";
 
@@ -53,12 +57,17 @@ export function roleChips(roles) {
     .join(" ");
 }
 
-/** The one role label a person is shown under: the highest they hold (Viewer only when that is all). */
+/**
+ * The one title a person is shown under, worked out from their roles (the roles themselves stay the Users screen's):
+ * Analyst or Approver is a Campaign Manager; Admin alone is Admin; both is "Admin · Campaign Manager"; Viewer alone
+ * is Viewer. A role this list does not know is shown as itself.
+ */
 export function mainRole(roles) {
-  const held = [...(roles || [])].filter((role) => ROLE_ORDER.includes(role));
-  if (!held.length) return (roles || [])[0] ? String(roles[0]) : "";
-  const top = held.sort((a, b) => ROLE_ORDER.indexOf(b) - ROLE_ORDER.indexOf(a))[0];
-  return ROLE_LABEL[top];
+  const held = new Set((roles || []).filter((role) => ROLE_ORDER.includes(role)));
+  if (!held.size) return (roles || [])[0] ? String(roles[0]) : "";
+  const campaigns = held.has("analyst") || held.has("approver");
+  if (held.has("admin")) return campaigns ? `${ROLE_LABEL.admin} · ${CAMPAIGN_MANAGER}` : ROLE_LABEL.admin;
+  return campaigns ? CAMPAIGN_MANAGER : ROLE_LABEL.viewer;
 }
 
 const chev = `<span class="chev" aria-hidden="true"></span>`;

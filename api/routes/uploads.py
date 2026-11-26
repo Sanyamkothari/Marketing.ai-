@@ -38,6 +38,7 @@ from engine.config import (
     RunMode,
     UseCaseConfig,
     UseCaseStatus,
+    is_custom_goal,
     list_industries,
     list_use_case_ids,
     load_industry,
@@ -434,7 +435,8 @@ def use_case_config(use_case_id: str, root: Path) -> UseCaseConfig:
     A planned id is `USE_CASE_PLANNED` and an id nobody declares is `USE_CASE_NOT_FOUND`, exactly as
     `GET /use-cases/{id}` distinguishes them (DEC-003).
     """
-    if use_case_id in list_use_case_ids(root):
+    # a customer's approved custom goal (engine/custom_goals) loads like any other
+    if use_case_id in list_use_case_ids(root) or is_custom_goal(use_case_id):
         return load_use_case(use_case_id, root)
     for industry_id in list_industries(root):
         for _stage, ref in load_industry(industry_id, root).all_refs():

@@ -223,6 +223,32 @@ def test_the_trainer_sees_why_they_cannot_decide_and_is_refused_by_the_server(wo
     )
 
 
+def test_with_self_approval_allowed_the_trainer_reviews_and_approves_and_the_trail_says_so(
+    tmp_path: Path,
+) -> None:
+    """`allow_self_approval` (a single-person pilot): the trainer sees the head-to-head, may decide, and the
+    audit event of the decision says `self_approval`, so the trail shows no second person reviewed it."""
+    world = World(tmp_path, allow_self_approval=True)
+    body = world.approvals(world.trainer)
+    assert body["separation_enforced"] is False
+    (item,) = body["items"]
+    assert (item["can_decide"], item["blocked_reason"]) == (True, None)
+    assert item["head_to_head"]["metrics"], "the review screen still shows both models side by side"
+    response = world.client.post(
+        f"/models/{CHALLENGER}/approve",
+        json={"approved_by": "trainer", "reason": "reviewed the head-to-head"},
+        headers=world.trainer,
+    )
+    assert response.status_code == 200, response.text
+    assert world.registry.get(CHALLENGER).status is ModelStatus.CHAMPION
+    (event,) = world.events("models.approve")
+    assert (event.outcome, event.actor_id, event.details.get("self_approval")) == (
+        "success",
+        world.trainer_id,
+        True,
+    )
+
+
 def test_another_approver_approves_with_a_reason_and_the_record_names_them(world: World) -> None:
     response = world.client.post(
         f"/models/{CHALLENGER}/approve",

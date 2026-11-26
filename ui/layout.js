@@ -94,6 +94,12 @@ export const ROUTES = Object.freeze([
   { from: "uplift/*", to: null, home: "settings", why: "the uplift workbench, under Configurations, Advanced" },
   { from: "privacy/*", to: null, home: "settings", why: "Privacy and consent, under Configurations" },
   { from: "admin/*", to: null, home: "settings", why: "Users and the audit log, under Configurations, Admin" },
+  // The life-cycle pages (modules/lifecycle), the top menu's places beside the Overview
+  { from: "acquisition/*", to: null, home: "acquisition", why: "the Acquisition page" },
+  { from: "growth/*", to: null, home: "growth", why: "the Growth page" },
+  { from: "retain/*", to: null, home: "retain", why: "the Retain page" },
+  // Custom goals (v1 prototype): a goal typed on New campaign, drafted and approved on its own page
+  { from: "goals/*", to: null, home: "campaigns", why: "the custom goal page, opened from New campaign" },
   // No place: signing in, one's own account, and the Help menu's pages
   { from: "signin/*", to: null, home: null, why: "the sign-in screen has no sidebar place" },
   { from: "help/*", to: null, home: null, why: "the glossary and what's new (M173), opened from Help (?) top right" },

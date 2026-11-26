@@ -1,0 +1,575 @@
+<title>Upload to Recommendation Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one vertical spine. Each step is a numbered node; LLM, tool and human branches hang to the right of the node they belong to. Reference tables follow the spine. */
+:root{
+  --bg:#F5F5F5; --surface:#FFFFFF; --fg:#333333; --muted:#5E6B7A; --line:#D5DCE4;
+  --navy:#0A2540; --navy2:#1A3A5C; --yellow:#F9C642; --ydeep:#9A6B00;
+  --blue-tint:#E8EEF5; --yellow-tint:#FDF4DA; --green-tint:#E6F2EC; --green:#1E6B43; --red:#B03A2E;
+  --on-navy:#FFFFFF; --code-bg:#F0F3F7;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#071A2E; --surface:#0E2741; --fg:#E4EAF1; --muted:#9FB0C3; --line:#2A4766;
+  --blue-tint:#15324F; --yellow-tint:#3A3113; --green-tint:#123828; --green:#8FD3AE; --red:#F08B7F; --ydeep:#F9C642; --code-bg:#0A2036; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#071A2E; --surface:#0E2741; --fg:#E4EAF1; --muted:#9FB0C3; --line:#2A4766;
+  --blue-tint:#15324F; --yellow-tint:#3A3113; --green-tint:#123828; --green:#8FD3AE; --red:#F08B7F; --ydeep:#F9C642; --code-bg:#0A2036; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14.5px/1.55 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{background:var(--navy);color:var(--on-navy);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.25rem);padding-bottom:1.6rem;border-bottom:4px solid var(--yellow)}
+.hero h1{font:600 clamp(1.6rem,3.2vw,2.25rem)/1.15 var(--display);margin:0 0 .5rem;text-wrap:balance}
+.hero p{margin:0;max-width:82ch;color:#C9D6E3}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:1rem;font:12px var(--mono);color:#C9D6E3}
+.meta b{color:var(--yellow);font-weight:500}
+.keyline{display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem}
+main{padding-block:1.5rem 4rem;display:flex;flex-direction:column;gap:2.5rem}
+h2{font:600 1.3rem/1.25 var(--display);margin:0 0 .4rem}
+p.lead{margin:0 0 1rem;max-width:85ch;color:var(--muted)}
+code,.m{font-family:var(--mono);font-size:.84em;background:var(--code-bg);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;border:1px solid transparent;white-space:nowrap}
+.c-rules{background:var(--blue-tint);color:var(--fg);border-color:var(--navy2)}
+.c-ml{background:var(--navy2);color:#fff}
+.c-llm{background:var(--yellow);color:#3A2A00}
+.c-human{background:var(--green-tint);color:var(--green);border-color:var(--green)}
+.c-job{background:var(--surface);color:var(--fg);border-color:var(--line)}
+.c-off{background:var(--surface);color:var(--muted);border:1px dashed var(--muted)}
+.hero .c-rules,.hero .c-job,.hero .c-off{background:transparent;color:#fff;border-color:#5C7A9B}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.summary > div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.summary h3{margin:0 0 4px;font:600 14px var(--display)}
+.summary p{margin:0;font-size:13.5px;color:var(--muted)}
+.summary .big{font:600 1.9rem/1 var(--display);color:var(--fg);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.summary .warn{border-color:var(--ydeep);background:var(--yellow-tint)}
+/* phase bands */
+.phase{font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:1.6rem 0 .6rem 58px;display:flex;align-items:center;gap:10px}
+.phase::after{content:"";flex:1;height:1px;background:var(--line)}
+/* spine */
+.spine{position:relative}
+.step{display:grid;grid-template-columns:44px minmax(0,1.15fr) minmax(0,1fr);gap:0 14px;position:relative;padding-bottom:14px}
+.step::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{bottom:auto;height:22px}
+.dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:flex;align-items:center;justify-content:center;font:600 14px var(--display);border:3px solid var(--bg)}
+.step.llm .dot{background:var(--yellow);color:#3A2A00}
+.step.human .dot{background:var(--green);color:#fff}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.step.llm .node{border-color:var(--ydeep)}
+.node header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px}
+.node h3{margin:0;font:600 15px var(--display);flex:1 1 auto}
+.node p.what{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+dl.kv{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 10px;margin:0;font-size:13px}
+dl.kv dt{font:600 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+dl.kv dd{margin:0;min-width:0}
+dl.kv dd ul,ol.sub{margin:0;padding-left:1.1em}
+dl.kv dd li{margin:1px 0}
+.side{display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.branch{position:relative;border-radius:10px;padding:11px 13px;border:1px solid var(--line);background:var(--surface);font-size:13px;min-width:0}
+.branch::before{content:"";position:absolute;left:-15px;top:20px;width:14px;border-top:2px dashed var(--line)}
+.branch h4{margin:0 0 5px;font:600 13.5px var(--display);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.branch p{margin:0 0 6px}
+.branch ul,.branch ol{margin:0;padding-left:1.15em}
+.branch li{margin:1px 0}
+.b-llm{background:var(--yellow-tint);border-color:var(--ydeep)}
+.b-llm::before{border-top-color:var(--ydeep)}
+.b-human{background:var(--green-tint);border-color:var(--green)}
+.b-human::before{border-top-color:var(--green)}
+.b-tool{background:var(--blue-tint);border-color:var(--navy2)}
+.b-fail{border-left:3px solid var(--red);border-radius:0 10px 10px 0}
+.b-fail::before{display:none}
+.b-off{border-style:dashed}
+.none{font:500 12px var(--mono);color:var(--muted);padding:8px 0 0}
+.gates{counter-reset:g;list-style:none;padding:0 !important;margin:4px 0 8px !important}
+.gates li{counter-increment:g;display:grid;grid-template-columns:22px 1fr;gap:6px;margin:3px 0}
+.gates li::before{content:counter(g);width:20px;height:20px;border-radius:50%;background:var(--ydeep);color:var(--bg);font:600 11px var(--mono);display:flex;align-items:center;justify-content:center}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 2px}
+.stages div{background:var(--blue-tint);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px}
+.stages b{display:block;font:600 11.5px var(--mono)}
+/* tables */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:860px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface);position:sticky;top:0}
+td.k{font:500 12px var(--mono);white-space:nowrap}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.tools > div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.tools h3{margin:0 0 2px;font:600 13.5px var(--display)}
+.tools .src{font:11px var(--mono);color:var(--muted);margin-bottom:6px}
+.tools p{margin:0;font:12px/1.7 var(--mono);color:var(--fg)}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:1rem}
+@media (max-width:860px){
+  .step{grid-template-columns:44px minmax(0,1fr)}
+  .side{grid-column:2;margin-top:10px}
+  .branch::before{display:none}
+  .phase{margin-left:0}
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Upload to recommendation: backend flow</h1>
+    <p>One request path from a file upload to the per-customer recommendation list, at function level. Use it to diagnose where data changes, where an LLM is called and under what conditions, which tools it can call, and what each step writes. LLM branches are yellow; everything else is rules, ML or a person.</p>
+    <div class="meta"><span><b>Branch</b> version-2</span><span><b>Read from</b> api/, engine/, configs/ at this checkout</span><span><b>Drawn</b> 24 Nov 2026</span><span><b>Audience</b> core backend engineers</span></div>
+    <div class="keyline">
+      <span class="chip c-rules">rules</span><span class="chip c-ml">ML</span><span class="chip c-llm">LLM call</span><span class="chip c-human">person decides</span><span class="chip c-job">background job</span><span class="chip c-off">off by default</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2>At a glance</h2>
+  <div class="summary">
+    <div class="warn"><div class="big">1</div><h3>LLM call site on the direct path</h3><p>The Data Doctor's TREAT turn (step 6). It runs only when AI is connected, the client gave consent and something is owed. Everything else on the path is rules or ML.</p></div>
+    <div><div class="big">0</div><h3>LLM calls in train, score, list</h3><p>Reasons are SHAP plus a phrase dictionary. Next step is the band's configured action. Contact list rules are deterministic.</p></div>
+    <div><div class="big">86</div><h3>Doctor tools in the live registry</h3><p>The AI can call the 18 look tools and a few extras as reads. Plan changes go through 21 named actions and the guard layer.</p></div>
+    <div><div class="big">4</div><h3>Optional LLM features after a run</h3><p>Root-cause summary, campaign copy, document Q&amp;A (RAG) and the agentic planner. All read a finished run and sit off the direct path.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>The flow</h2>
+  <p class="lead">Steps 1 to 10 run inside API requests (the Doctor's visit loop is synchronous). Steps 11 to 16 run in the background: a daemon tick drives the campaign run, and train and score run on the job runner.</p>
+
+<div class="spine">
+
+<div class="phase">Phase A · bring the data in</div>
+
+<!-- 1 -->
+<div class="step">
+  <div class="dot">1</div>
+  <div class="node">
+    <header><h3>Upload the file</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">Bytes are streamed to storage, the sheet or header is found, and the file is profiled with PII detection.</p>
+    <dl class="kv">
+      <dt>Route</dt><dd><code>POST /uploads</code> · <code>api/routes/uploads.py:125 create_upload</code> · analyst</dd>
+      <dt>Calls</dt><dd><ol class="sub">
+        <li><code>use_case_config</code> :432 loads the use case first; its <code>max_file_size_mb</code> is the limit</li>
+        <li><code>received_format_for</code> (intake/run.py:89) → xlsx | csv | parquet</li>
+        <li>stream in 1 MB chunks via <code>storage.open_write</code></li>
+        <li><code>finish_upload</code> :184 (threadpool) → <code>intake_file</code> (intake/run.py:162): <code>_intake_workbook</code> / <code>_intake_csv</code>, grid rules <code>find_header</code>, <code>name_columns</code>, <code>find_footer</code></li>
+        <li><code>ingest.read_upload</code> (stages/ingest.py:451, cap 2,000,000 rows) → <code>profile_dataset</code> :1411 → <code>engine/pii.py:265 detect_pii</code></li>
+      </ol></dd>
+      <dt>Writes</dt><dd><code>uploads/&lt;id&gt;/</code> source.csv|parquet, original.*, upload.json, profile.json, fingerprint.json, intake.json</dd>
+      <dt>Fails</dt><dd>413 <code>UPLOAD_TOO_LARGE</code> · 415 <code>UPLOAD_UNSUPPORTED_FORMAT</code> (.xls, .xlsb) · 422 <code>IngestError</code>; the upload dir is removed</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-tool"><h4>Alternate entry: connection pull</h4>
+      <p><code>POST /connections/{id}/import</code> (connections.py:425). Secrets are Fernet-sealed in <code>connections/&lt;id&gt;.json</code>. <code>conn.fetch()</code> streams into <code>uploads/&lt;id&gt;/</code>, max 50,000,000 rows, then the same <code>finish_upload</code>. Connectors: s3, azure_blob, bigquery, snowflake, postgres, mysql.</p></div>
+    <div class="branch"><h4>Recall a past fix</h4><p><code>memory.offer_for</code> offers a previously approved treatment for this file shape. It is offered, not applied.</p></div>
+    <div class="none">LLM: none</div>
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="step">
+  <div class="dot">2</div>
+  <div class="node">
+    <header><h3>Open a Data Doctor case and start the visit</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">A case points at the upload by reference. The visit is a state machine advanced one atomic write at a time.</p>
+    <dl class="kv">
+      <dt>Routes</dt><dd><code>POST /cases</code> → <code>POST /cases/{id}/visit</code> → (optional) <code>POST /cases/{id}/goal</code>; UI polls <code>GET /cases/{id}/screen</code></dd>
+      <dt>Calls</dt><dd><code>CaseStore.create</code> (doctor/case.py:1012) · <code>doctor_visit.resume</code> (visit.py:2283) → <code>_settle</code> → <code>_advance</code> :790 loops <code>_HANDLERS</code>, max 40 steps, each one <code>CaseStore.update</code> under <code>case.lock</code></dd>
+      <dt>States</dt><dd><code>INTAKE → UNDERSTAND → RECALL → GOAL_BRIEF → TREAT ⇄ ASK/CONVERSE → PREVIEW → APPROVE → PRESCRIBE → VERIFY → HAND_OFF</code></dd>
+      <dt>Writes</dt><dd><code>cases/&lt;client&gt;/&lt;case&gt;/</code> case.json, timeline.jsonl, evidence/&lt;ev&gt;.json · SQL <code>audit_events</code></dd>
+      <dt>Fails</dt><dd>409 <code>CASE_VERSION_CONFLICT</code> (stale version) · <code>CASE_UNREADABLE</code> · a handler error becomes a <code>VisitStop</code> via <code>_stop</code> :764</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-tool"><h4>Rows the Doctor reads</h4><p><code>doctor_rows</code> (sample_rows.py:70): the whole file if it fits, else a seeded random sample cached as <code>doctor_sample_&lt;cap&gt;.parquet</code>. Cap = min(profile cap, max(200,000, 4,000,000 / files)).</p></div>
+    <div class="none">LLM: none</div>
+  </div>
+</div>
+
+<!-- 3 -->
+<div class="step">
+  <div class="dot">3</div>
+  <div class="node">
+    <header><h3>Understand the files and run the detectors</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">Every finding here comes from our code. These facts are what the AI is later shown, masked.</p>
+    <dl class="kv">
+      <dt>Handlers</dt><dd><code>_understand</code> :869 → tool <code>diagnose_files</code> → <code>diagnose.py:122 diagnose_file</code> (roles, keys, format issues, PII) · <code>how_files_fit</code> when 2+ files · <code>_recall</code> :916 → <code>recall_treatment</code></dd>
+      <dt>Detectors</dt><dd><ul>
+        <li><code>cleaning_detector</code>: <code>agent.advisor.advise</code>, Indian values (haan/nahi, lakh/crore), mixed currency stop</li>
+        <li><code>combining_detector</code>: joins, join_files, stack_files</li>
+        <li><code>time_keys_detector</code>: rounded IDs, placeholder dates, date order, thin tail</li>
+        <li><code>grain_detector</code>: one row per customer, holdout grain</li>
+        <li><code>sensitive_detector</code>: religion, health, caste (Q15)</li>
+        <li><code>time_settings_detector</code>, <code>fingerprint_detector</code></li>
+      </ul></dd>
+      <dt>Writes</dt><dd><code>case.diagnosis</code>, file roles and keys, evidence files</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch"><h4>Indian identifiers</h4><p><code>india_ids.py</code> counts GSTIN, EPIC, PIN and mobile numbers. Counts only; values are masked by the egress gate if the AI runs.</p></div>
+    <div class="none">LLM: none</div>
+  </div>
+</div>
+
+<div class="phase">Phase B · what this data can run</div>
+
+<!-- 4 -->
+<div class="step">
+  <div class="dot">4</div>
+  <div class="node">
+    <header><h3>Score every goal against the data</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">Produces the goal cards ("What this data can be used for"). No LLM ranks or writes this list.</p>
+    <dl class="kv">
+      <dt>Path</dt><dd><code>visit._author</code> → <code>author.gather_facts</code> :856 → <code>facts_goal.goal_fit_facts</code> :85 → tool <code>what_can_this_power</code> (tools.py:641) → <code>diagnose.readiness</code> :244</dd>
+      <dt>Candidates</dt><dd><code>doctor.py:125 offers()</code>: the industry's available use cases, then every use case with <code>trainable_in_phase_1</code> and a target column</dd>
+      <dt>Verdict</dt><dd><code>_one_use_case</code> :379 → ready | check | buildable | too_small | missing. Outcome column found → <code>advisor.advise</code> on 200,000 rows. No column → <code>buildable_outcome</code>. Uplift needs a treatment column.</dd>
+      <dt>Rank</dt><dd>sort by (<code>fit_level</code> = 2 × status rank, +1 if questions remain, −yes count, offer order)</dd>
+      <dt>Shown</dt><dd><code>conversation.py:584 _goals</code>: top 3 fitting cards (<code>GOALS_SHOWN</code>), "more" count</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-human"><h4>Person picks a goal <span class="chip c-human">person</span></h4><p><code>POST /cases/{id}/goal</code> → <code>visit.set_goal</code> :2333 → tool <code>load_goal_brief</code>, frozen with a <code>brief_hash</code> from the use-case YAML and <code>configs/outcomes.yaml</code>. Written to <code>briefs/&lt;goal&gt;_&lt;hash16&gt;.json</code>.</p></div>
+    <div class="branch"><h4>Custom goal</h4><p><code>POST /goal-drafts</code> → <code>draft_goal</code>. Rules, not an AI. Approved through <code>POST /custom-goals</code> with the exact sentence.</p></div>
+    <div class="none">LLM: none. The AI may only <code>propose_goal</code> in step 6, kept only while it still fits.</div>
+  </div>
+</div>
+
+<div class="phase">Phase C · treat the data (the only LLM on the path)</div>
+
+<!-- 5 -->
+<div class="step">
+  <div class="dot">5</div>
+  <div class="node">
+    <header><h3>TREAT round: rules author first</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">Every round starts with the rules plan. The AI is asked afterwards, and only if something is owed.</p>
+    <dl class="kv">
+      <dt>Order</dt><dd><ol class="sub">
+        <li>if inputs changed: <code>gather_facts</code> → <code>default_actions</code> / <code>apply_round</code></li>
+        <li><code>owed()</code> (author.py:929) lists reasons: <code>message</code>, <code>new_file</code>, <code>goal_chosen</code>, <code>unblocked</code>, <code>build_missing</code>, <code>build_stale</code></li>
+        <li>AI is asked only if something is owed AND (a chat message exists OR the plan is settled)</li>
+        <li>after a good turn <code>visit.done["treat"]</code> records it so it is not owed twice</li>
+      </ol></dd>
+      <dt>Typical</dt><dd>first visit after upload with AI connected → one review turn (<code>new_file</code>, plus <code>goal_chosen</code>). Ticks never owe a turn.</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-fail"><h4>Rules-only path</h4><p>If any gate in step 6 refuses, the visit carries on with this rules plan. A chat message gets a fixed reply: <code>AI_NEEDED_REPLY</code>, <code>AI_NO_CONSENT_REPLY</code> or <code>AI_LIMIT_REPLY</code>.</p></div>
+  </div>
+</div>
+
+<!-- 6 -->
+<div class="step llm">
+  <div class="dot">6</div>
+  <div class="node">
+    <header><h3>Doctor AI turn</h3><span class="chip c-llm">LLM · product slot</span></header>
+    <p class="what">Synchronous inside <code>POST /visit</code>, <code>/answers</code>, <code>/decisions</code>, <code>/chat</code> or <code>/goal</code>. One JSON action per model reply, in a bounded loop.</p>
+    <dl class="kv">
+      <dt>Chain</dt><dd><code>visit._author</code> :999 → <code>_ai_turn</code> :1175 → <code>case_visit.py:375 _author</code> → <code>_ai_parts</code> :319 → <code>agent_turn.py:3078 doctor_author</code> → <code>DoctorTurn.run</code> :1529</dd>
+      <dt>Per call</dt><dd><code>DoctorTurn._complete</code> :1442 → <code>_rendered</code> :1410 (render prompt, <code>assert_clean</code>, refuse over 200,000 chars) → <code>AiGuard.complete</code> → <code>Meter._call</code> (budget.py:316) → <code>ConsentGatedClient.complete</code> (ai_consent.py:187) → provider</dd>
+      <dt>Provider</dt><dd><code>llm_http.py</code>: <code>OpenAICompatibleClient.complete</code> :636 (chat/completions) · <code>AnthropicClient.complete</code> :770 (messages) · <code>BedrockLLMClient.complete</code> (llm.py:1128, Converse)</dd>
+      <dt>Prompt</dt><dd><code>configs/prompts/data_doctor.v3.md</code>, <code>answer: json_object</code>; OpenAI-compatible sends <code>response_format=json_object</code>. Parsed by <code>agent.loop.first_action</code>.</dd>
+      <dt>Settings</dt><dd>temperature 0.20 · timeout 180 s · max_retries 2 · max output 16,384 tokens · purpose <code>DOCTOR</code> · no cache</dd>
+      <dt>Loop</dt><dd>up to 12 steps (≤30) · 2 consecutive refusals end the turn · ends on <code>reply</code> · a chat turn with no reply gets one <code>_last_word</code> call</dd>
+      <dt>Retries</dt><dd>HTTP retry on rate limit, 5xx, timeout (Retry-After ≤10 s) · <code>_adapt</code> resends without temperature / response_format if rejected · double max_tokens once on <code>out_of_room</code> (cap 32,768) · stub old look results once if the prompt is too big</dd>
+      <dt>Writes</dt><dd><code>CaseChatEntry</code> (reply, tools used, refusals, <code>blocked_by</code>, error codes) · <code>case.counters</code> tokens and calls · CHAT timeline event · <code>SentItem</code> record of what was sent</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-llm"><h4>Gates before any byte leaves</h4>
+      <ol class="gates">
+        <li>a signed-in principal exists, else no author</li>
+        <li><code>resolve_slot(slot="product")</code> (ai_service.py:323) finds a service, else 409 <code>AI_NOT_CONNECTED</code></li>
+        <li><code>AiGuard.ask</code> (ai_guard.py:106): consent file <code>cases/&lt;client&gt;/ai_consent.json</code> exists, and the case is under 2,000,000 tokens and 200 calls</li>
+        <li>the case has at least one file</li>
+        <li><code>ConsentGatedClient</code> re-checks consent on every call (<code>AiConsentRequiredError</code>)</li>
+        <li>egress mask and <code>assert_clean</code> on the final prompt (<code>EGRESS_LATE_MASK</code>)</li>
+      </ol></div>
+    <div class="branch b-llm"><h4>What the model sees</h4><ul>
+      <li><code>agent/egress.py</code> default-deny: only strings under <code>SAFE_KEYS</code> pass; cell values go through <code>mask_value</code></li>
+      <li>PII and <code>always_hide_columns</code> show no values; odd names become <code>column_&lt;n&gt;</code></li>
+      <li>the person's message is <code>scrub</code>bed and <code>redact_text</code>ed</li>
+      <li><code>file_overviews</code>: profile-level only, ≤20,000 chars</li>
+    </ul></div>
+    <div class="branch b-tool"><h4>Tools the AI can call (reads)</h4><p>The 18 look tools: <code>get_profile</code>, <code>inspect_column</code>, <code>value_counts</code>, <code>sample_rows</code>, <code>rate_by</code>, <code>describe_*</code>… plus <code>load_goal_brief</code>, <code>preview_working_copy</code>, <code>check_history</code>, <code>describe_order_file</code>, <code>find_test_columns</code>. Run via <code>registry.session_call</code>; role and output-size checked.</p></div>
+    <div class="branch b-tool"><h4>Actions the AI can return</h4><p><b>Plan:</b> <code>propose_step</code>, <code>propose_sql</code>, <code>propose_features</code>, <code>propose_combine_rows</code>, <code>propose_unpivot</code>, <code>propose_amount_outcome</code>, <code>propose_test_column</code>, <code>join_files</code>, <code>stack_files</code>, <code>propose_setting</code>, <code>adopt_suggestion</code>, <code>withdraw</code>, <code>keep_as_is</code>. <b>Ask:</b> <code>ask</code>, <code>express_doubt</code>, <code>request_data</code>, <code>suggest_answer</code>, <code>propose_goal</code>, <code>propose_lesson</code>. <b>Other:</b> <code>read_guide</code>, <code>reply</code>.</p></div>
+    <div class="branch"><h4>Checks on what comes back</h4><ul>
+      <li><code>guards_layer.check_action</code> refuses: <code>APPROVAL_IS_PERSONS</code>, <code>OUTCOME_IS_PERSONS</code>, <code>FEATURE_IS_ID</code>, <code>STEP_ON_ROLE_COLUMN</code>, <code>SETTING_VALUE_NOT_ALLOWED</code>, <code>LEFT_OUT_BY_PERSON</code>, <code>ITEM_NOT_FOUND</code>; the refusal goes back to the model in the same turn</li>
+      <li><code>loop._Checker</code>: every number must be grounded in a tool result, the state or the person's words</li>
+      <li><code>agent_apply.waits_because</code>: outcome, ID, date, consent changes and value remaps wait for a person's tick</li>
+    </ul></div>
+    <div class="branch b-fail"><h4>When it fails</h4><p>Service down, key expired, timeout or budget → <code>blocked_by="unavailable"</code>, fixed reply, rules plan stays, turn owed again. Other errors → <code>blocked_by="failed"</code>. Bad JSON or unknown action → a strike. The service's own text is never shown.</p></div>
+  </div>
+</div>
+
+<!-- 7 -->
+<div class="step">
+  <div class="dot">7</div>
+  <div class="node">
+    <header><h3>Preview and whole-file count</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">The plan (rules plus approved AI suggestions) is run and counted before anyone approves it.</p>
+    <dl class="kv">
+      <dt>Calls</dt><dd><code>_preview</code> :1377 → <code>_counted</code> :1412 → <code>plan_check.check_plan</code> → <code>materialize.materialize</code> · data-changing steps pass <code>guards.py</code> (receipts, expectations, run-twice) · <code>FullCountRunner</code> on every row</dd>
+      <dt>Writes</dt><dd><code>cases/&lt;c&gt;/&lt;case&gt;/full_count/&lt;basis&gt;.json</code> · findings in <code>ledger.py</code></dd>
+    </dl>
+  </div>
+  <div class="side"><div class="none">LLM: none</div></div>
+</div>
+
+<!-- 8 -->
+<div class="step human">
+  <div class="dot">8</div>
+  <div class="node">
+    <header><h3>Person approves the plan</h3><span class="chip c-human">person decides</span></header>
+    <p class="what">The AI never records a decision. Every route carries <code>version</code> and an optional idempotent <code>op_id</code>.</p>
+    <dl class="kv">
+      <dt>Routes</dt><dd><code>/decisions</code> (tick, untick, park for a role) · <code>/answers</code> · <code>/confirmations</code> (own yes with the exact sentence) · <code>/acknowledgements</code> (a yes to one stop) · <code>/approval</code> → <code>visit.approve</code> :2608 → <code>_approval</code> :2692</dd>
+      <dt>Checks</dt><dd>whole-file count exists · no open stop (<code>APPROVAL_STOP_OPEN</code>) · sentence unchanged (<code>APPROVAL_SENTENCE_CHANGED</code>) · every approve-class item confirmed (<code>APPROVAL_CONFIRMATION_MISSING</code>) · role rules (<code>POLICY_ROLE_SEPARATION</code>)</dd>
+      <dt>Writes</dt><dd><code>CaseApproval</code> (approver id, sentence, <code>payload_digest</code>) in case.json · approval timeline event · <code>agentic_decision_log</code> only when agentic is on</dd>
+    </dl>
+  </div>
+  <div class="side"><div class="branch"><h4>Carry-over</h4><p><code>carry.py</code> can auto-approve a returning plan only when everything new is a sure fix with no stop.</p></div></div>
+</div>
+
+<!-- 9 -->
+<div class="step">
+  <div class="dot">9</div>
+  <div class="node">
+    <header><h3>Prescribe: apply the approved plan</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">Our code, not the model, changes the data. The plan becomes a content-addressed prescription that is replayed at train and score time.</p>
+    <dl class="kv">
+      <dt>Calls</dt><dd><code>_prescribe</code> :1600 → <code>_combine</code> (approved join/stack → <code>combine_run.py</code> → new upload via <code>finish_upload</code>) → <code>CasePrescriber</code> (prescription.py:1061) → <code>prescription_from_case</code> :907 → <code>save_prescription</code> :482</dd>
+      <dt>Writes</dt><dd><code>prescriptions/&lt;hash&gt;.json</code> · <code>uploads/&lt;id&gt;/prescription_ref.json</code> · key vault and <code>key_salt.json</code> when the key is personal data</dd>
+    </dl>
+  </div>
+  <div class="side"><div class="branch"><h4>Replay later</h4><p><code>prescription_replay.py</code> re-applies it at training and scoring and stops on drift (<code>PRESCRIPTION_DRIFT</code>). Recipe engine: <code>agent/recipe.py run_recipe</code> :1024.</p></div></div>
+</div>
+
+<!-- 10 -->
+<div class="step">
+  <div class="dot">10</div>
+  <div class="node">
+    <header><h3>Verify readiness and hand off</h3><span class="chip c-rules">rules</span></header>
+    <p class="what">The prepared table is built on every row, then dry-run through the same checks training uses.</p>
+    <dl class="kv">
+      <dt>Calls</dt><dd><code>_verify</code> :1676 → <code>materialize(Full())</code> → <code>write_prepared_frame</code> (new parquet upload) → <code>readiness.check_readiness</code> (validate_frame, check_plan, 15 probes in <code>readiness_probes.py</code>) → <code>store_readiness</code> :1270</dd>
+      <dt>Verdict</dt><dd><code>not_ready</code> | <code>needs_answers</code> | <code>needs_approval</code> | <code>ready_with_warnings</code> | <code>ready</code> · not ready → back to TREAT with named stops</dd>
+      <dt>Hand off</dt><dd><code>_hand_off</code> :1779 writes <code>HandOffRecord</code> (target runs | uplift_runs) · <code>record_fingerprint</code> · <code>remember_approved_case</code>. It does not start a run.</dd>
+      <dt>Writes</dt><dd><code>uploads/&lt;derived&gt;/source.parquet</code> (the prepared upload id used next) · <code>readiness/&lt;goal&gt;_&lt;hash&gt;.json</code> · <code>doctor_memory/&lt;use case&gt;/&lt;hex&gt;.json</code></dd>
+    </dl>
+  </div>
+  <div class="side"><div class="none">LLM: none</div></div>
+</div>
+
+<div class="phase">Phase D · learn and score (background)</div>
+
+<!-- 11 -->
+<div class="step human">
+  <div class="dot">11</div>
+  <div class="node">
+    <header><h3>Start the campaign run</h3><span class="chip c-human">person presses Start</span><span class="chip c-job">job</span></header>
+    <p class="what">Body: use_case, prepared upload_id, primary_key, speed (quick | balanced | thorough), overrides, case_id, and model_version_id if last month's champion is reused.</p>
+    <dl class="kv">
+      <dt>Route</dt><dd><code>POST /campaign-runs</code> · <code>campaign_runs.py:406 create_campaign_run</code> · 202 · analyst</dd>
+      <dt>Checks</dt><dd><code>use_case_config</code> · <code>_require_approved_case</code> (<code>CASE_NOT_APPROVED</code>) · <code>resolve_config</code> · role check on overrides · <code>_refuse_uplift_training</code> (<code>UPLIFT_REQUIRES_UPLIFT_ROUTE</code>) · <code>load_upload</code> · <code>_require_readable</code> · one active run (<code>CAMPAIGN_RUN_ACTIVE</code>)</dd>
+      <dt>Runner</dt><dd><code>CampaignRunRunner</code> (campaign_run.py:262). <code>ensure_running</code> starts a daemon <code>_drive</code> that ticks every 3 s; <code>advance</code> → <code>_step</code> :357 dispatches the first unfinished step. It never waits on a child.</dd>
+      <dt>Steps</dt><dd><code>train</code> 70% · <code>score</code> 20% · <code>list</code> 5% · <code>campaign</code> 5%</dd>
+      <dt>Writes</dt><dd><code>campaign_runs/cr_&lt;YYYYMMDD&gt;_&lt;hex8&gt;/campaign_run.json</code> (no customer data)</dd>
+      <dt>Fails</dt><dd>step error → FAILED with a code · unknown error → <code>CAMPAIGN_RUN_STEP_FAILED</code> · app restart → STOPPED <code>RUN_INTERRUPTED</code></dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-tool"><h4>How each child run is made</h4><p><code>runs.py:429 start_run</code>:</p><ol>
+      <li><code>resolve_config</code> (speed sets time limit 5 / 15 / 40 min)</li>
+      <li>train: <code>prescribed_training</code>, <code>validate_for_training</code> · score: <code>replay_for_scoring</code> of the model's recipe, <code>validate_against_schema</code></li>
+      <li>cost cap check (<code>RUN_COST_NEEDS_CONFIRMATION</code>)</li>
+      <li><code>engine.runs.create_run</code> :207 writes run_config, profile, validation, status, run.json</li>
+      <li><code>write_job_spec</code> → <code>runs/&lt;id&gt;/job_spec.json</code> before submit</li>
+      <li><code>jobs.submit</code>: <code>ThreadJobRunner</code> (2 workers) or <code>SageMakerJobRunner</code> (training job for train, processing job for score; <code>scripts.run_job_entrypoint</code>)</li>
+    </ol></div>
+    <div class="none">LLM: none</div>
+  </div>
+</div>
+
+<!-- 12 -->
+<div class="step">
+  <div class="dot">12</div>
+  <div class="node">
+    <header><h3>Train pipeline</h3><span class="chip c-ml">ML</span><span class="chip c-job">job</span></header>
+    <p class="what"><code>Pipeline.run_train</code> :1786 → <code>_TrainFlow.execute</code>. Cancel is checked before and after each stage; <code>status.json</code> is rewritten per stage; <code>run_manifest.json</code> is flushed in <code>finally</code>.</p>
+    <div class="stages">
+      <div><b>ingest</b>read every row, types, PII, fingerprint, safe column names</div>
+      <div><b>validate</b>PK, target, ≥1,000 rows, ≥200 positives, leakage (single-feature AUC &gt;0.98 = error), PII</div>
+      <div><b>prepare</b>drop sensitive / ID-like / constant / &gt;60% null; PII redact; consent filter; dedupe</div>
+      <div><b>split</b>stratified random (default), time-based or grouped; 70/15/15; stats fitted on train only</div>
+      <div><b>train</b>AutoGluon <code>TabularPredictor</code>; XGB, GBM, RF, LR; 50 trials; 5 bag folds</div>
+      <div><b>evaluate</b>once on test; decile lift, confusion, fairness, vs logistic baseline</div>
+      <div><b>explain</b>permutation importance; SHAP reasons (Tree → Kernel → permutation → general)</div>
+      <div><b>register</b>schema, drift baseline, re-score champion on this test split, <code>should_promote</code></div>
+    </div>
+    <dl class="kv" style="margin-top:8px">
+      <dt>Model</dt><dd>presets fast=medium, balanced=good (default), exhaustive=best · eval metric from use case (default roc_auc; win-back pr_auc) · class weights when positive rate &lt;10% · engine owns calibration (isotonic) and threshold (chosen on validation, ≤30% flagged)</dd>
+      <dt>Champion</dt><dd>promote if improvement ≥1.0% · approval required by default → <code>PENDING_APPROVAL</code> · SQL <code>model_version</code></dd>
+      <dt>Writes</dt><dd><code>runs/&lt;id&gt;/</code> validation, prepare, split, leaderboard, best_model, <code>model/</code> + scorer.json, evaluation, decile_lift, fairness, baseline, feature_importance, row_explanations.parquet, schema, drift_baseline, run_manifest</dd>
+      <dt>Fails</dt><dd><code>RUN_BLOCKED_BY_VALIDATION</code> · <code>TRAIN_NO_MODEL_FITTED</code> · <code>METRIC_MISMATCH</code> (stays candidate)</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch"><h4>Which model scores</h4><p><code>usable_model</code> (campaign_runs.py:304): the new model if champion or pending approval; else the current champion; else <code>_model_for_file</code>; nothing usable → STOPPED <code>NO_USABLE_MODEL</code>. Scoring may use a pending model; download is blocked until approval (step 16).</p></div>
+    <div class="branch b-off"><h4>Uplift variant <span class="chip c-off">separate route</span></h4><p>A campaign run never trains uplift. <code>POST /uplift/runs</code> trains X/T/S-learners; the model can then score here by <code>model_version_id</code>.</p></div>
+    <div class="none">LLM: none</div>
+  </div>
+</div>
+
+<!-- 13 -->
+<div class="step">
+  <div class="dot">13</div>
+  <div class="node">
+    <header><h3>Score pipeline</h3><span class="chip c-ml">ML</span><span class="chip c-job">job</span></header>
+    <p class="what"><code>Pipeline.run_score</code> :1799 → <code>_ScoreFlow</code>. Training's transforms are replayed; nothing is re-fitted.</p>
+    <div class="stages">
+      <div><b>ingest</b>every row, profile</div>
+      <div><b>validate_against_schema</b>resolve model, check <code>schema.json</code></div>
+      <div><b>prepare</b>report only</div>
+      <div><b>predict</b><code>prepare.replay</code>, calibrated scores, PSI drift vs baseline (0.20)</div>
+      <div><b>explain_rows</b>reasons for every row, same SHAP tiers</div>
+      <div><b>actions</b>consent gate, bands, suppression, 10% control group</div>
+      <div><b>export</b>scores.csv / .parquet, scoring_summary.json</div>
+    </div>
+    <dl class="kv" style="margin-top:8px">
+      <dt>Next step</dt><dd>band's configured <code>action</code> (default High ≥0.80 "Act now", Medium ≥0.50 "Monitor", Low "No action"; each use case overrides)</dd>
+      <dt>Suppress</dt><dd>consent false → opted out → contacted in last 14 days → action "Suppressed"</dd>
+      <dt>Control</dt><dd>lowest <code>sha256(seed:key)</code> draws, 10% of eligible rows → "Control (hold out)"; persistent holdout uses the salted scheme</dd>
+      <dt>Writes</dt><dd>scores.csv, scores.parquet, row_explanations.parquet, drift.json, scoring_summary.json, consent_report.json (if gate on)</dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-tool"><h4>Seams installed at import</h4><p><code>install_holdout_service</code>, <code>install_contactability</code>, <code>install_offer_choice</code>, <code>install_gross_value</code>, <code>install_channel_column_guard</code>, <code>_consent_gated_actions</code>. Each is a no-op unless its config is set.</p></div>
+    <div class="branch"><h4>Consent gate</h4><p><code>consent_gate_for_run</code> (privacy/consent.py:748) reads SQL <code>consent_record</code> via <code>ConsentLedger</code>. Fails closed: a ledger exists for the purpose but not this client → nobody is contactable.</p></div>
+    <div class="none">LLM: none. Reasons are SHAP sentences from fixed templates.</div>
+  </div>
+</div>
+
+<div class="phase">Phase E · decide and hand over</div>
+
+<!-- 14 -->
+<div class="step">
+  <div class="dot">14</div>
+  <div class="node">
+    <header><h3>Build the contact list</h3><span class="chip c-rules">rules</span></header>
+    <p class="what"><code>_list</code> → <code>ensure_treat_list</code> (decide/treat_list.py:463) → <code>build_treat_list</code> :663.</p>
+    <dl class="kv">
+      <dt>Sequence</dt><dd><ol class="sub">
+        <li>holdout / explore flags joined on all key columns</li>
+        <li>contact gate <code>contact_gate.py:491</code>: blocked status, test accounts, minors, do-not-disturb, consent, suppression list, same household. Unknown is not a yes.</li>
+        <li>treat = chosen &amp; not suppressed &amp; not holdout/control &amp; not sleeping dog</li>
+        <li>offer = band action (or offer choice by highest net value)</li>
+        <li>value: uplift net value or expected gross value (p × value × margin × horizon − cost)</li>
+        <li>channel: first open planned channel per contactability</li>
+        <li>compliance gate <span class="chip c-off">off</span> → <code>compliance/gate.py:218 decide</code></li>
+        <li>campaign scope (from approved agentic plan only)</li>
+        <li>message variant arms (opt-in)</li>
+        <li>reasons in business words: <code>decide/reasons.py:301</code> + <code>configs/decide/reasons.yaml</code>, fallback <code>_plain_fallback</code></li>
+        <li>sort by score desc, suppressed last</li>
+      </ol></dd>
+      <dt>Writes</dt><dd><code>runs/&lt;score&gt;/treat_list.parquet</code>, <code>treat_list.csv</code> (real keys restored from the key vault), <code>treat_list_summary.json</code></dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-tool"><h4>Recommendation row</h4><p>key columns · use_case · model_version · band or segment · <b>treat</b> · holdout · explore · suppression_reason · <b>offer</b> · <b>channel</b> · contactable_channels · runner_up_offer · runner_up_net_value · offer_reason · control_group · variant_arm · score · net_value · expected_gross_value · <b>reason_1..3</b></p></div>
+    <div class="none">LLM: none</div>
+  </div>
+</div>
+
+<!-- 15 -->
+<div class="step">
+  <div class="dot">15</div>
+  <div class="node">
+    <header><h3>Open the campaign record</h3><span class="chip c-rules">rules</span></header>
+    <p class="what"><code>do_open_campaign</code> (campaign_runs.py:339) → <code>measurement/cycle.py:349 open_campaign</code>. Idempotent per run.</p>
+    <dl class="kv">
+      <dt>Writes</dt><dd><code>campaigns/&lt;id&gt;/assignment.parquet</code>, <code>campaign.json</code> (status LIVE, causal when holdout &gt; 0) · SQL <code>campaign</code></dd>
+      <dt>Skips</dt><dd><code>MEASURE_NOT_OFFERED</code>: a goal that holds nobody back gets a list but no campaign. Then the run is DONE.</dd>
+    </dl>
+  </div>
+  <div class="side"><div class="none">LLM: none</div></div>
+</div>
+
+<!-- 16 -->
+<div class="step human">
+  <div class="dot">16</div>
+  <div class="node">
+    <header><h3>Results, approve and download</h3><span class="chip c-human">person decides</span></header>
+    <p class="what">The results screen reads stored artefacts. Registering the test plan and downloading stay a person's decision.</p>
+    <dl class="kv">
+      <dt>Reads</dt><dd><code>GET /runs/{id}</code> · artefacts scoring_summary, treat_list_summary, decile_lift, feature_importance · <code>GET /campaign-runs/{id}/top-customers</code> → <code>campaign_results.py:49 top_customers</code> (treat = 1 rows, best first)</dd>
+      <dt>Order</dt><dd><ol class="sub">
+        <li><code>POST /models/{id}/approve</code> (approver; trainer cannot approve their own model)</li>
+        <li><code>POST /campaigns/{id}/plan</code> → <code>freeze_plan</code>, <code>plan_hash</code> fixed before outcomes</li>
+        <li><code>GET /runs/{id}/treat_list.csv</code> (formula-safe CSV)</li>
+      </ol></dd>
+      <dt>Fails</dt><dd>409 <code>MODEL_NOT_APPROVED</code> on contact-list files while the model is pending · <code>CHAMPION_CHANGED</code> · <code>TEST_PLAN_EXISTS</code></dd>
+    </dl>
+  </div>
+  <div class="side">
+    <div class="branch b-llm b-off"><h4>Optional LLM features after the run <span class="chip c-llm">deliverable slot</span></h4><ul>
+      <li><b>Root cause</b> <code>POST /runs/{id}/root-cause</code> → <code>root_cause.py:555</code>; sees an evidence pack of aggregates and ≤20 redacted samples; causes without evidence ids are dropped; faithfulness judge</li>
+      <li><b>Campaign copy</b> <code>POST /runs/{id}/campaign-copy</code> → <code>win_back.py:1301</code>; one call per band × channel; no customer rows in the prompt; rules then compliance and toxicity judges; a person approves each template</li>
+      <li><b>Document Q&amp;A</b> <code>POST /indexes/{id}/ask</code> → <code>assistant.py:152</code>; no LLM call if nothing passes the similarity floor</li>
+    </ul></div>
+    <div class="branch b-llm b-off"><h4>Agentic planner <span class="chip c-off">agentic.enabled=false</span></h4><p><code>POST /agentic/plans</code>. FRAME → SIZE → CANDIDATES → SELECT → CHECK → DRAFT → INTERRUPT → EXECUTE. Two LLM calls (product slot): <code>AGENT_PLANNER</code> maps goal words; <code>AGENT_NARRATIVE</code> writes claims checked by <code>claims.py:756 verify_narrative</code>. EXECUTE only after a person approves; it calls <code>build_treat_list</code>, <code>open_campaign</code>, <code>register_plan</code>.</p></div>
+  </div>
+</div>
+
+</div>
+</section>
+
+<section>
+  <h2>Every LLM call site</h2>
+  <p class="lead">All calls go through <code>Meter</code> (generative/budget.py:196) and <code>ConsentGatedClient</code>. The product slot never falls back to the deliverable slot.</p>
+  <div class="panel scroll"><table>
+    <tr><th>Purpose</th><th>Where</th><th>Slot</th><th>On direct path</th><th>Triggered by</th><th>Guards</th><th>Output</th></tr>
+    <tr><td class="k">DOCTOR</td><td><code>agent_turn.py DoctorTurn</code></td><td>product</td><td><b>yes, step 6</b></td><td>something owed in TREAT, or a chat message</td><td>consent, per-case budget, egress mask, guard layer, grounding</td><td>actions on the case plan, chat entry</td></tr>
+    <tr><td class="k">DATA_AGENT</td><td><code>agent/loop.py:514 chat_turn</code></td><td>product</td><td>no</td><td><code>POST /uploads/{id}/ask/messages</code> (Ask your data)</td><td>consent, egress, grounding; read only</td><td>chat reply</td></tr>
+    <tr><td class="k">DATA_AGENT_ASSIST</td><td><code>agent/assist.py:439</code></td><td>product</td><td>no</td><td><code>second_opinion</code> tool (needs a meter; not in the visit)</td><td>as above</td><td>rerank / leak review</td></tr>
+    <tr><td class="k">DATA_EXPLAIN</td><td><code>doctor/explain.py:511</code></td><td>product</td><td>no</td><td><code>explain</code> tool (needs a meter; not in the visit)</td><td>as above</td><td>narration</td></tr>
+    <tr><td class="k">ROOT_CAUSE_SUMMARY</td><td><code>generative/root_cause.py</code></td><td>deliverable</td><td>no</td><td><code>POST /runs/{id}/root-cause</code></td><td>evidence ids, retries, faithfulness judge</td><td>root_cause_summary.json</td></tr>
+    <tr><td class="k">COPY_EMAIL / SMS / WHATSAPP</td><td><code>generative/win_back.py</code></td><td>deliverable</td><td>no</td><td><code>POST /runs/{id}/campaign-copy</code></td><td>rules (PII, banned phrases, length, opt-out, URL allowlist) then compliance and toxicity judges; person approves</td><td>copy_batch.json, copy_messages.csv</td></tr>
+    <tr><td class="k">ASSISTANT_CONDENSE / ANSWER</td><td><code>generative/assistant.py</code></td><td>deliverable</td><td>no</td><td><code>POST /indexes/{id}/ask</code></td><td>similarity floor, citation check, faithfulness judge</td><td>answer with citations</td></tr>
+    <tr><td class="k">AGENT_PLANNER / NARRATIVE</td><td><code>agentic/planner.py</code></td><td>product</td><td>no (off)</td><td><code>POST /agentic/plans</code></td><td>policy rules, claim verification, approval before EXECUTE</td><td>plan state, narrative</td></tr>
+    <tr><td class="k">judges</td><td><code>generative/guardrails.py</code></td><td>deliverable</td><td>no</td><td>after deterministic rules pass</td><td>metered like any call</td><td>pass / block per check</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Tools</h2>
+  <p class="lead">Doctor tools live in <code>DataToolRegistry</code> (doctor/registry.py). <code>call</code> and <code>session_call</code> check the caller's role (<code>TOOL_ROLE_REQUIRED</code>) and output size (<code>TOOL_OUTPUT_TOO_LARGE</code>). Numbers in brackets are catalogue ids.</p>
+  <div class="tools">
+    <div><h3>Look tools (AI can call)</h3><div class="src">engine/agent/tools.py:1776 TOOLS · ids 11–28</div><p>get_profile · inspect_column · find_format_issues · describe_placeholder_values · describe_outcome · describe_repeats · find_roles · draft_outcome_labels · check_data · sample_rows · value_counts · find_values · describe_numbers · describe_dates · compare_columns · describe_missing · rate_by · describe_duplicates</p></div>
+    <div><h3>Doctor core</h3><div class="src">engine/doctor/tools.py</div><p>diagnose_files (10) · find_file_role (29) · advise (32) · first_look (33) · how_files_fit (34) · what_can_this_power (36) · enough_data (37) · data_request (38) · find_time_columns (40) · propose_setting (44) · propose_step (48) · recall_treatment (71) · goal_details (92) · load_goal_brief (35)</p></div>
+    <div><h3>Wrappers</h3><div class="src">engine/doctor/tools_wrappers.py</div><p>propose_intake (3) · preview_connection (6) · propose_import (7) · check_refresh (8) · preflight (9) · second_opinion (31) · explain (39) · propose_role (41) · propose_key (42) · propose_mapping (43) · find_personal_data (65) · check_leaks (66) · check_uplift_data (68) · read_run_checks (73) · request_approval (76)</p></div>
+    <div><h3>Formats, files, rows, locale</h3><div class="src">engine/doctor/tools_wave_one.py</div><p>read_other_format (4) · check_parser_loss (5) · read_workbook_sheets (82) · find_excel_serial_dates (83) · synonym_clusters (51) · impossible_values (52) · detect_units (53) · keep_latest_per_id (54) · normalise_key (55) · join_files (56) · stack_files (57) · build_dataset (58) · split_file (59) · detect_locale (60) · parse_indian_numbers (61) · indian_booleans (62) · detect_india_ids (63) · convert_currency (64, person only) · check_readiness (69)</p></div>
+    <div><h3>Outcomes, time, features</h3><div class="src">tools_outcomes · tools_time · tools_sql · tools_features · tools_reshape · amount_outcome · tools_preview · tools_history</div><p>define_outcome (45) · map_outcome_values (46) · check_target_type (47) · estimate_training_time (79) · propose_training_budget (80) · propose_time_settings (81) · propose_sql_step (84) · preview_working_copy (85) · propose_features (86) · propose_combine_rows (87) · propose_amount_outcome (88) · check_history (89)</p></div>
+    <div><h3>Fact tools (rules call, AI adopts)</h3><div class="src">engine/doctor/tools_facts.py</div><p>describe_order_file (90) · find_test_columns (91) · key_facts (93) · goal_fit_facts (94) · goal_facts (95) · suggest_build (96) · detector_facts (97) · role_step_facts (98)</p></div>
+    <div><h3>Agentic tools (MCP)</h3><div class="src">engine/agentic/tools.py:764 · read and propose only · no LLM</div><p>plan_test · check_contactable · value_segment · measure · audit_campaign · get_proof_pack · evaluate_policy · check_before_contact · draft_test_plan (propose)</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Diagnose by symptom</h2>
+  <div class="panel scroll"><table>
+    <tr><th>Symptom</th><th>Look at</th><th>Likely cause</th></tr>
+    <tr><td>Doctor never asks the AI</td><td><code>GET /cases/{id}/ai</code>, <code>cases/&lt;client&gt;/ai_consent.json</code>, <code>case.counters</code>, <code>visit.done["treat"]</code></td><td>no consent, slot not connected, budget spent, or nothing owed</td></tr>
+    <tr><td>AI reply missing or fixed text</td><td><code>CaseChatEntry.blocked_by</code> and <code>error_codes</code> in case.json</td><td><code>unavailable</code> (provider, key, timeout, budget) or <code>failed</code></td></tr>
+    <tr><td>AI suggestion not applied</td><td>chat entry refusals; item placement</td><td>guard layer refusal, or the change waits for a person's tick</td></tr>
+    <tr><td>Goal card missing</td><td><code>case.diagnosis.use_cases</code></td><td>status too_small / missing; no outcome or treatment column</td></tr>
+    <tr><td>Approve button refuses</td><td>full_count/, open stops, confirmations</td><td><code>APPROVAL_STOP_OPEN</code>, <code>APPROVAL_SENTENCE_CHANGED</code>, <code>APPROVAL_CONFIRMATION_MISSING</code></td></tr>
+    <tr><td>Start refused</td><td>409 / 422 body</td><td><code>CASE_NOT_APPROVED</code>, <code>CAMPAIGN_RUN_ACTIVE</code>, <code>UPLIFT_REQUIRES_UPLIFT_ROUTE</code></td></tr>
+    <tr><td>Train stops early</td><td><code>runs/&lt;train&gt;/validation.json</code>, <code>status.json</code></td><td><code>RUN_BLOCKED_BY_VALIDATION</code> (leakage AUC, too few positives) or <code>TRAIN_NO_MODEL_FITTED</code></td></tr>
+    <tr><td>Run stopped after training</td><td>campaign_run.json, model_version row</td><td><code>NO_USABLE_MODEL</code> or <code>MODEL_NOT_APPROVED</code></td></tr>
+    <tr><td>Nobody on the list</td><td>consent_report.json, treat_list_summary.json gate counts</td><td>consent gate fails closed; contact gate removed rows; no open channel</td></tr>
+    <tr><td>Download blocked</td><td><code>GET /models</code> status</td><td>model still pending approval</td></tr>
+  </table></div>
+</section>
+
+<footer>Read from the code on branch <code>version-2</code> (24 Nov 2026), working tree with uncommitted changes. Line numbers are from that checkout and will drift. Not run end to end. Off by default: agentic planner, compliance gate, MCP. Classification: internal, Minfy Technologies.</footer>
+</main>

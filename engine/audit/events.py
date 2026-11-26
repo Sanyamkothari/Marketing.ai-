@@ -79,6 +79,8 @@ DETAIL_KEYS: Final[frozenset[str]] = frozenset(
         # Plan M M184 (DEC-1614 (e)): false on a decision made with sign-in off (the local operator holds every
         # role, so who decided is not known); absent otherwise.
         "identity_verified",
+        # v1 (`allow_self_approval`): the decider approved their own model or messages; no second person reviewed it
+        "self_approval",
     }
 )
 """The only keys `AuditEvent.details` accepts. A new key is a reviewed change to this set, never a

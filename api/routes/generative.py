@@ -1806,6 +1806,7 @@ def approve_copy_template(
     principal: PrincipalDep,
     request: Request,
     root: ConfigRootDep,
+    settings: SettingsDep,
 ) -> CopyTemplate:
     """Approve one template. With sign-in on, `approved_by` is the signed-in user's username and
     `body.approved_by` is ignored (M91); with sign-in off it is the name the caller typed, as before.
@@ -1825,8 +1826,11 @@ def approve_copy_template(
         )
     author = _copy_author(batch, target)
     if principal.kind == "user" and author is not None and author == principal.user_id:
-        set_audit_context(request, details={"reason_code": "SEPARATION_OF_DUTIES"})
-        raise http_error(403, "SEPARATION_OF_DUTIES", COPY_SEPARATION_MESSAGE)
+        if not settings.allow_self_approval:
+            set_audit_context(request, details={"reason_code": "SEPARATION_OF_DUTIES"})
+            raise http_error(403, "SEPARATION_OF_DUTIES", COPY_SEPARATION_MESSAGE)
+        # the `allow_self_approval` setting (a single-person pilot): allowed, and the trail says no second person
+        set_audit_context(request, details={"self_approval": True})
     _record_copy_approval(request, root, principal, batch, target, run_id)
     if principal.kind != "user":
         set_audit_context(request, details={"identity_verified": False})

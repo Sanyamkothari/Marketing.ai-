@@ -31,7 +31,7 @@ from typing import Annotated, Final
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from api.deps import RegistryDep, StorageDep
+from api.deps import RegistryDep, SettingsDep, StorageDep
 from api.routes.uploads import http_error
 from api.schemas import (
     ErrorResponse,
@@ -41,7 +41,14 @@ from api.schemas import (
     ModelVersionResponse,
 )
 from engine.access.roles import Principal
-from engine.approvals import DecisionKind, identity_part, record_decision, separation_refusal, trainer_of
+from engine.approvals import (
+    DecisionKind,
+    identity_part,
+    is_self_decision,
+    record_decision,
+    separation_refusal,
+    trainer_of,
+)
 from engine.contracts import ModelStatus, ModelVersion
 from engine.registry import ModelRegistry, RegistryError
 from engine.storage import Storage
@@ -86,7 +93,12 @@ def list_models(registry: RegistryDep, use_case: UseCaseQuery = None) -> ModelLi
     summary="Approve a version that is waiting for a human, making it champion",
 )
 def approve_model(
-    model_id: str, body: ModelApproveRequest, request: Request, registry: RegistryDep, storage: StorageDep
+    model_id: str,
+    body: ModelApproveRequest,
+    request: Request,
+    registry: RegistryDep,
+    storage: StorageDep,
+    settings: SettingsDep,
 ) -> ModelVersionResponse:
     """`pending_approval` -> `champion`; any other status is a `409 INVALID_TRANSITION`.
 
@@ -101,7 +113,9 @@ def approve_model(
     authentication); the registry stores it verbatim so the row names whoever claimed the decision
     (DEC-055).
     """
-    principal, champion = _check_decider(request, registry, storage, model_id)
+    principal, champion = _check_decider(
+        request, registry, storage, model_id, allow_self=settings.allow_self_approval
+    )
     try:
         version = registry.approve(model_id, by=_decider_name(principal, body.approved_by))
     except RegistryError as exc:
@@ -117,7 +131,12 @@ def approve_model(
     summary="Make a version champion by hand, recording who did it and why",
 )
 def promote_model(
-    model_id: str, body: ModelPromoteRequest, request: Request, registry: RegistryDep, storage: StorageDep
+    model_id: str,
+    body: ModelPromoteRequest,
+    request: Request,
+    registry: RegistryDep,
+    storage: StorageDep,
+    settings: SettingsDep,
 ) -> ModelVersionResponse:
     """The manual override of plan §8: the champion rule is bypassed, so the reason is mandatory.
 
@@ -125,7 +144,9 @@ def promote_model(
     not a verified identity. `body.reason` is stored as the version's `promotion_note`, which is the
     only record of why the rule was overridden.
     """
-    principal, champion = _check_decider(request, registry, storage, model_id)
+    principal, champion = _check_decider(
+        request, registry, storage, model_id, allow_self=settings.allow_self_approval
+    )
     _refuse_multi_arm(registry, storage, model_id)  # Plan J M100 (DEC-668 (4), DEC-1310 (h))
     try:
         version = registry.promote(model_id, by=_decider_name(principal, body.promoted_by), note=body.reason)
@@ -159,9 +180,13 @@ def _principal(request: Request) -> Principal | None:
 
 
 def _check_decider(
-    request: Request, registry: ModelRegistry, storage: Storage, model_id: str
+    request: Request, registry: ModelRegistry, storage: Storage, model_id: str, *, allow_self: bool = False
 ) -> tuple[Principal | None, str | None]:
-    """The caller and the current champion's id; 404 for an unknown version, 403 for its trainer (DEC-862)."""
+    """The caller and the current champion's id; 404 for an unknown version, 403 for its trainer (DEC-862).
+
+    With `allow_self` (the `allow_self_approval` setting) the trainer may decide, and the audit event says
+    `self_approval: true` so the trail shows no second person reviewed it.
+    """
     from api.access import set_audit_context  # api.access imports the routers' package
 
     try:
@@ -170,10 +195,13 @@ def _check_decider(
         raise registry_http(exc) from exc
     principal = _principal(request)
     if principal is not None:
-        refusal = separation_refusal(principal, trainer_of(storage, version))
+        trainer = trainer_of(storage, version)
+        refusal = separation_refusal(principal, trainer, allow_self=allow_self)
         if refusal is not None:
             set_audit_context(request, details={"reason_code": "SEPARATION_OF_DUTIES"})
             raise http_error(403, "SEPARATION_OF_DUTIES", refusal)
+        if is_self_decision(principal, trainer):
+            set_audit_context(request, details={"self_approval": True})
     champion = registry.get_champion(version.use_case_id)
     return principal, None if champion is None else champion.model_id
 

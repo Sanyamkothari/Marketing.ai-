@@ -33,6 +33,7 @@ from engine.config import (
     UseCaseStatus,
     advanced_settings_schema,
     get_catalog,
+    is_custom_goal,
     list_industries,
     list_use_case_ids,
     load_industry,
@@ -215,7 +216,8 @@ def _template_filename(config: UseCaseConfig, *, readme: bool) -> str:
 
 def _use_case(use_case_id: str, root: Path) -> UseCaseConfig:
     """The merged config of `use_case_id`, or a `ConfigError` the app renders as a 404."""
-    if use_case_id in list_use_case_ids(root):
+    # a customer's approved custom goal (engine/custom_goals) loads like any other
+    if use_case_id in list_use_case_ids(root) or is_custom_goal(use_case_id):
         return load_use_case(use_case_id, root)
     if _is_planned(use_case_id, root):
         raise ConfigError("USE_CASE_PLANNED", "This use case is not available yet.")

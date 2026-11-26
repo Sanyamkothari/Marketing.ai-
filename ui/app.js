@@ -364,7 +364,13 @@ async function renderNow() {
     }
     document.title = `${uc.name} · Campaign Manager.ai`;
   } catch (error) {
-    await failure(error, parts);
+    // A render that was overtaken (a 401 sent the browser to #/signin while this one was still loading)
+    // must not paint its error over the screen the browser is on now.
+    const stale = window.location.hash !== drawing;
+    const onSignIn = window.location.hash.replace(/^#\/?/, "").split("/")[0] === "signin";
+    if (!stale && !(onSignIn && error instanceof ApiError && error.code === "AUTH_REQUIRED")) {
+      await failure(error, parts);
+    }
     // <M174>
   } finally {
     // drawn and stayed (the page did not send the browser on): a redirect to here is over (layout.js)

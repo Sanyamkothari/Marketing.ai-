@@ -15,7 +15,7 @@
 // so the screen says so instead of offering a form that cannot work.
 
 import { errorBox, esc, pageHead, techDetails } from "../../dom.js";
-import { postLogin, postPassword } from "./api.js";
+import { getDemoLogin, postLogin, postPassword } from "./api.js";
 import { adoptSignIn, currentMe, ensureMe, forgetSignIn, sessionStatus, SIGNIN_ROUTE } from "./session.js";
 import { mainRole } from "./userbar.js";
 
@@ -97,11 +97,36 @@ export function signInHtml(parts) {
   );
 }
 
+/**
+ * A local demo fills the form in: the server answers `GET /auth/demo-login` only when sign-in is on, the
+ * deployment is not prod, the browser is on the same machine and `data/demo-login.json` exists; anywhere else
+ * it answers 404 and the form stays empty. Nothing is filled over what a person has already typed, and the
+ * password goes only into the password field (never into screen state, a URL or a re-render).
+ */
+async function fillDemoLogin(form) {
+  let demo = null;
+  try {
+    demo = await getDemoLogin();
+  } catch {
+    return;
+  }
+  if (!demo || !demo.username || !demo.password || !form.isConnected) return;
+  const user = form.querySelector("#pb-username");
+  const pass = form.querySelector("#pb-password");
+  if (!user || !pass || pass.value) return;
+  if (!user.value) user.value = demo.username;
+  if (user.value.trim().toLowerCase() !== String(demo.username).toLowerCase()) return;
+  pass.value = demo.password;
+  const submit = form.querySelector("#pb-signin-submit");
+  if (submit) submit.focus();
+}
+
 export function bindSignIn(root, parts, repaint) {
   const form = root.querySelector("#pb-signin");
   if (!form) return;
   const focus = root.querySelector(state.username ? "#pb-password" : "#pb-username");
   if (focus) focus.focus();
+  fillDemoLogin(form);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const username = form.querySelector("#pb-username").value.trim();

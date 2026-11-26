@@ -41,6 +41,7 @@ MODULES: Final[tuple[str, ...]] = (
     "dom.js",
     "format.js",  # the one number and money format: rupees in lakh and crore, exact in tooltips (Plan M M172, DEC-1602)
     "labels.js",  # the glossary as data and the never-shown words of the visible-text check (Plan M M170, DEC-1600)
+    "journeys.js",  # Acquisition, Growth and Retain: the stage pages' cards and the wizard's goal groups (v1)
     "layout.js",  # the ui_layout setting and the old-to-new address table (Plan M M174, DEC-1604)
     "overview.js",
     "pages.js",

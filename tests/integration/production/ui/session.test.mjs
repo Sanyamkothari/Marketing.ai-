@@ -196,8 +196,11 @@ test("the user menu names the person and one role, never the implied Viewer, wit
   const signout = holder.querySelector("#pb-signout");
   assert.ok(signout && signout.previousElementSibling.classList.contains("msep"), "Sign out after a separator");
   assert.equal(signout, holder.querySelector(".menu-pop").lastElementChild, "Sign out at the bottom");
-  assert.equal(mainRole(["viewer"]), "Campaign Manager", "a Viewer alone is shown as Campaign Manager");
+  assert.equal(mainRole(["viewer"]), "Viewer", "a Viewer alone is shown as Viewer");
+  assert.equal(mainRole(["viewer", "analyst"]), "Campaign Manager");
   assert.equal(mainRole(["viewer", "analyst", "approver"]), "Campaign Manager");
+  assert.equal(mainRole(["viewer", "admin"]), "Admin");
+  assert.equal(mainRole(["viewer", "admin", "analyst", "approver"]), "Admin · Campaign Manager");
 });
 
 test("sign-in off is a neutral chip whose toggletip says access control is off; signed out is Sign in", async () => {

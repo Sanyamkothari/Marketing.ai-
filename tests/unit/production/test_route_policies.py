@@ -16,8 +16,13 @@ from tests.integration.production.access_support import live_routes
 
 ROUTES = live_routes()
 
-PUBLIC: frozenset[tuple[str, str]] = frozenset({("GET", "/healthz"), ("POST", "/auth/login")})
-"""The only routes that answer without a sign-in. Adding one is a reviewed change to this set."""
+PUBLIC: frozenset[tuple[str, str]] = frozenset(
+    {("GET", "/healthz"), ("POST", "/auth/login"), ("GET", "/auth/demo-login")}
+)
+"""The only routes that answer without a sign-in. Adding one is a reviewed change to this set.
+
+`GET /auth/demo-login` answers only a loopback caller on a non-prod deployment with sign-in on and a
+`demo-login.json` in the data folder; anywhere else it is a 404 (tests/unit/test_demo_login.py)."""
 
 
 def test_the_app_has_routes_to_check() -> None:

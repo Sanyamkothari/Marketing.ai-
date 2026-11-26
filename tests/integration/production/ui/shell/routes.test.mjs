@@ -24,7 +24,8 @@ const router = await import("../../../../../ui/modules/router.js");
 const CORE = ["", "uc", "industry"];
 /** Plan M Phase 2's routes (plan_m_phase2_contract.md), registered by M175-M179 on their branches. */
 const PHASE_2 = ["overview", "campaigns", "reports", "data"];
-const HOMES = new Set([...layout.PLACES.map((p) => p.id), layout.BELL, null]);
+// the sidebar's places, the approvals page, no place, and the top menu's life-cycle pages (ui/shell.js TOP_PLACES)
+const HOMES = new Set([...layout.PLACES.map((p) => p.id), layout.BELL, null, "acquisition", "growth", "retain"]);
 
 const registered = () => router.phaseModules().flatMap((m) => m.routes);
 
@@ -193,7 +194,7 @@ test("from the Overview, the old Home address redirects again (the wordmark, a '
       assert.ok(document.querySelector('[data-test-page="overview"]'), "the Overview is drawn");
     }
   }
-  assert.equal(document.querySelector('#pb-bar .sh-item[aria-current="page"]').dataset.place, "overview");
+  assert.equal(document.querySelector('#pb-bar [data-place][aria-current="page"]').dataset.place, "overview");
   // the wordmark goes straight there
   await visit(state, "#/settings");
   document.querySelector("#pb-bar a.wordmark").click();

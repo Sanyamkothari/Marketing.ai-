@@ -14,6 +14,8 @@
 import { term, userText } from "../../labels.js";
 import { count, percent } from "../../format.js";
 import { crumbs, errorBox, esc, techDetails } from "../../dom.js";
+import { JOURNEYS, originStage } from "../../journeys.js";
+import { customGoalBoxHtml } from "../customgoal/box.js";
 import {
   attentionItem,
   button,
@@ -106,7 +108,13 @@ export function pageHtml(step, body) {
   const head = pageHeader({
     title: TITLE,
     subtitle: LEAD,
-    crumbs: crumbs([{ label: "Campaigns", href: "#/campaigns" }, { label: TITLE }]),
+    // Started from a card on Acquisition, Growth or Retain: the breadcrumb leads back to that page (`ui/journeys.js`).
+    crumbs: crumbs([
+      originStage()
+        ? { label: originStage().title, href: `#/${originStage().id}` }
+        : { label: "Campaigns", href: "#/campaigns" },
+      { label: TITLE },
+    ]),
   });
   return `<main class="screen cw" data-module="campaign-wizard" data-cw-step="${esc(step)}">${head}${stepperHtml(step)}<div class="cw-body">${body}</div></main>`;
 }
@@ -170,6 +178,29 @@ const goalButton = (g, selected) =>
   )}</span>${g.stage ? ` <span class="cw-goal-stage">${tagChip(g.stage)}</span>` : ""}</button>`;
 
 /**
+ * The goals grouped as the top menu's stages are (`ui/journeys.js`): Acquisition, Growth, Retain, each in the order its
+ * page lists them, then "Other goals" for the rest. A goal with no stage keeps its engine stage label. When no goal
+ * belongs to a stage the step draws one flat grid, as before.
+ */
+export function goalGroupsHtml(goals, selected) {
+  const order = (journey, id) => journey.models.findIndex((m) => m.goal === id);
+  const group = (title, id, list) =>
+    list.length
+      ? `<div class="cw-group" data-cw-group="${esc(id)}"><h3 class="cw-group-h">${esc(title)}</h3><div class="cw-goals">${list
+          .map((g) => goalButton(g, selected))
+          .join("")}</div></div>`
+      : "";
+  const staged = JOURNEYS.map((journey) =>
+    group(
+      journey.title,
+      journey.id,
+      goals.filter((g) => g.journey === journey.id).sort((a, b) => order(journey, a.id) - order(journey, b.id)),
+    ),
+  ).join("");
+  return `${staged}${group("Other goals", "other", goals.filter((g) => !g.journey))}`;
+}
+
+/**
  * The goal cards (`goalCards`), and the operational goals folded under "More goals". `selected` is the goal the
  * person last chose (a goal card is drawn chosen until the next step opens, and when they come back to this step).
  */
@@ -197,9 +228,12 @@ export function goalHtml({ goals = [], more = [], canStart = true, selected = nu
         "These goals do not contact customers, so they have no campaign. Each opens its own page.",
       )}<div class="cw-goals">${more.map((g) => goalButton(g, selected)).join("")}</div></details>`
     : "";
-  return `<section class="cw-goal-section" data-cw-goal-card><h2 class="cw-h cw-section-title">What is the campaign for?</h2><div class="cw-goals" data-cw-goals>${goals
-    .map((g) => goalButton(g, selected))
-    .join("")}</div>${folded}</section>`;
+  // Custom goals (v1 prototype): the person's own words first, the ready-made goals below (ui/modules/customgoal).
+  return `${customGoalBoxHtml()}<section class="cw-goal-section" data-cw-goal-card><h2 class="cw-h cw-section-title">What is the campaign for?</h2>${
+    goals.some((g) => g.journey)
+      ? `<div class="cw-groups" data-cw-goals>${goalGroupsHtml(goals, selected)}</div>`
+      : `<div class="cw-goals" data-cw-goals>${goals.map((g) => goalButton(g, selected)).join("")}</div>`
+  }${folded}</section>`;
 }
 
 // --- Step 2: Customers -----------------------------------------------------------------------------------

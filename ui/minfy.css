@@ -1,0 +1,1479 @@
+/* Campaign Manager.ai - the Minfy look, after minfytech.com.
+
+   Loaded by ONE <link> in ui/index.html's PLAN-O block, after ui/theme.css, so it wins the cascade at equal
+   specificity. Like theme.css it changes how the product looks, never what it does: no markup, route or script
+   depends on it, and with the link removed every page is the M185 look again.
+
+   What it takes from minfytech.com, part by part:
+     - a white header: the Minfy logo on the left, the main menu as a horizontal
+       row of bold links on the right (the sidebar is gone on a wide screen), and a royal-blue pill at the end;
+     - every page opens on a full-width royal-blue hero with a soft glow: a large white serif title, a white
+       subtitle and white "Discover"-style pill buttons;
+     - a page's tabs become the site's white sub-navigation strip: small capitals with a chevron, blue underline
+       for the current one;
+     - the body sits on the site's pale blue-grey (#ECF2F7); cards are white with 20px corners and no outline,
+       their titles in bold royal blue, their buttons navy pills; figures sit on the site's pastel tiles;
+   Colours are the site's own: royal blue #1420BE, yellow #FDC921, navy #1B263B. The site's purple glow is
+   replaced by a blue one (Minfy brand standards).
+
+   Order: 1 tokens · 2 base · 3 header · 4 hero · 5 sub-navigation · 6 buttons ·
+   7 cards, tiles, alerts, tables · 8 forms and chips · 9 footer · 10 phone and tablet. */
+
+/* ---- 1 tokens -------------------------------------------------------------------------------------------------- */
+:root {
+  --mf-blue: #1420BE;
+  --mf-blue-700: #030FAC;
+  --mf-navy: #1B263B;
+  --mf-yellow: #FDC921;
+  --mf-black: #000000;
+  --mf-text: #222222;
+  --mf-canvas: #ECF2F7;
+  --mf-card: #FFFFFF;
+  --mf-lavender: #DCDBFF;
+  --mf-mint: #CFF5DE;
+  --mf-aqua: #CBEFEE;
+  --mf-sand: #EDD8C3;
+  --mf-serif: "Source Serif 4", "Financier Display", Georgia, "Times New Roman", serif;
+  --mf-sans: "Lato", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mf-strip-h: 0px; /* the announcement strip above the header was removed */
+  --mf-head-h: 76px;
+  --mf-app-w: calc(100vw - var(--side-w));
+  --side-w: 248px;
+
+  --brand-blue: var(--mf-blue);
+  --brand-yellow: var(--mf-yellow);
+  --font: var(--mf-sans);
+  --bg: var(--mf-canvas);
+  --ink: var(--mf-black);
+  --ink2: var(--mf-text);
+  --muted: #545E6B;
+  --line: #E2E8EF;
+  --line2: #C9D2DC;
+  --soft: #F8F8F8;
+  --brand-50: #EEF0FC;
+  --brand-100: #E1E4FA;
+  --brand-200: #C3C8F3;
+  --brand-700: var(--mf-blue-700);
+  --info-t: #EEF0FC;
+  --p-t: #EEF0FC;
+  --r: 10px;
+  --r-lg: 20px;
+  --page-max: 1160px;
+  --pop-shadow: 0 18px 44px rgba(27, 38, 59, 0.18), 0 2px 6px rgba(27, 38, 59, 0.06);
+}
+
+/* ---- 2 base ---------------------------------------------------------------------------------------------------- */
+html,
+body {
+  background: var(--mf-canvas);
+}
+body {
+  overflow-x: clip;
+  font-family: var(--mf-sans);
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--mf-text);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--mf-blue);
+}
+::selection {
+  background: var(--mf-yellow);
+  color: var(--mf-black);
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--mf-blue);
+  outline-offset: 2px;
+}
+.h2,
+.section-title,
+#app h2 {
+  font-family: var(--mf-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--mf-black);
+}
+.h2,
+.section-title {
+  font-size: 30px;
+  line-height: 38px;
+}
+
+/* ---- 3 the header ------------------------------------------------------------------- */
+.topbar {
+  display: block;
+  background: #FFFFFF;
+  border-bottom: 0;
+  box-shadow: 0 2px 12px rgba(27, 38, 59, 0.08);
+}
+.topbar.sh-on .wordmark {
+  font-family: var(--mf-serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--mf-black);
+}
+.topbar.sh-on .wordmark::before {
+  border-radius: 8px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B263B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16l5-5 4 4 7-7'/%3E%3Cpath d='M15 8h5v5'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    var(--mf-yellow);
+  box-shadow: none;
+}
+
+@media (min-width: 901px) {
+  .topbar.sh-on .sh-row,
+  .topbar.sh-side-on .sh-row {
+    max-width: none;
+    min-height: var(--mf-head-h);
+    margin: 0;
+    padding: 0 32px 0 24px;
+    gap: 0;
+  }
+  /* the logo first, as on the site, then the product's name after a hairline */
+  .topbar.sh-side-on .tb-logo {
+    position: static;
+    order: -2;
+    width: auto;
+    height: auto;
+    margin: 0 18px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .topbar.sh-side-on .tb-logo:has(> svg.logo)::before {
+    content: none;
+  }
+  .topbar.sh-on .tb-logo .logo {
+    width: 104px;
+    height: 30px;
+  }
+  .topbar.sh-side-on .wordmark {
+    position: static;
+    order: -1;
+    width: auto;
+    height: 30px;
+    padding: 0 0 0 18px;
+    border-left: 1px solid var(--line2);
+    background: none;
+    box-shadow: none;
+  }
+  .topbar.sh-side-on .wordmark::before {
+    content: none;
+  }
+  /* the life-cycle menu: a row of bold links, as the site's main menu; the current one blue, ruled under */
+  .topbar.sh-on .sh-top {
+    margin-left: auto;
+  }
+  .topbar.sh-on .sh-top > ul {
+    gap: 4px;
+  }
+  .topbar.sh-on .sh-top-item {
+    height: var(--mf-head-h);
+    padding: 0 18px;
+    color: var(--mf-black);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .topbar.sh-on a.sh-top-item:hover {
+    color: var(--mf-blue);
+  }
+  .topbar.sh-on .sh-top-item.on {
+    color: var(--mf-blue);
+    box-shadow: inset 0 -3px 0 var(--mf-blue);
+  }
+  .topbar.sh-on .sh-top-item:focus-visible {
+    outline-offset: -6px;
+  }
+  /* the sidebar: white, under the header, the site's bold links; the current one blue with a blue marker */
+  .topbar.sh-on .sh-side {
+    top: calc(var(--mf-strip-h) + var(--mf-head-h));
+    width: var(--side-w);
+    padding: 28px 16px 24px;
+    background: #FFFFFF;
+    border-right: 1px solid var(--line);
+  }
+  .topbar.sh-side-on ~ #app {
+    margin-left: var(--side-w);
+    padding: 0;
+  }
+  .topbar.sh-on .tb-context {
+    margin-left: 0;
+  }
+  .topbar.sh-on .sh-utils {
+    margin-left: 24px;
+  }
+}
+.sh-side > ul {
+  gap: 4px;
+}
+.sh-item {
+  height: 46px;
+  padding: 0 16px;
+  gap: 12px;
+  border-radius: 999px;
+  color: var(--mf-black);
+  font-size: 15px;
+  font-weight: 700;
+}
+.sh-item .sh-ico {
+  color: var(--mf-black);
+}
+.sh-item:hover {
+  background: var(--brand-50);
+  color: var(--mf-blue);
+}
+.sh-item:hover .sh-ico {
+  color: var(--mf-blue);
+}
+.sh-item.on {
+  background: var(--brand-50);
+  color: var(--mf-blue);
+  box-shadow: none;
+}
+.sh-item.on .sh-ico {
+  color: var(--mf-blue);
+}
+.sh-item.on::before {
+  left: -16px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  background: var(--mf-blue);
+}
+/* Help, the sidebar's last item, set apart by a hairline; its menu opens under it */
+.sh-side li:has(> .sh-help) {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.sh-help-btn {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.sh-help-btn[aria-expanded="true"] {
+  background: var(--brand-50);
+  color: var(--mf-blue);
+}
+.sh-side .sh-help .menu-pop {
+  left: 0;
+  right: auto;
+  min-width: 100%;
+}
+
+/* the profile: the person's name, "Campaign Manager" under it, as a pill */
+.um-btn {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  height: auto;
+  min-height: 48px;
+  padding: 6px 18px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+}
+.um-btn::before {
+  content: "";
+  grid-row: 1 / span 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")
+      center / 20px no-repeat,
+    var(--mf-blue);
+}
+.um-btn .um-name {
+  grid-column: 2;
+  color: var(--mf-black);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.um-btn .um-role {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.um-btn .chev {
+  display: none;
+}
+.um-btn:hover,
+.um-btn[aria-expanded="true"] {
+  border-color: var(--mf-blue);
+}
+.topbar.sh-on .sh-icon {
+  border-radius: 999px;
+  color: var(--mf-black);
+}
+
+/* the classic bar (the other layout): the same white header and blue current item */
+.topbar:not(.sh-on) {
+  background: #FFFFFF;
+}
+.topbar:not(.sh-on) .wordmark {
+  font-family: var(--mf-serif);
+  font-weight: 400;
+  color: var(--mf-black);
+}
+.topbar:not(.sh-on) .tn-item {
+  font-weight: 700;
+  color: var(--mf-black);
+}
+.topbar:not(.sh-on) .tn-item.on {
+  background: none;
+  color: var(--mf-blue);
+  box-shadow: inset 0 -3px 0 var(--mf-blue);
+}
+
+/* ---- 4 the hero: every page opens on full-width royal blue with a soft blue glow ------------------------------- */
+#app {
+  min-height: calc(100vh - var(--mf-strip-h) - var(--mf-head-h));
+}
+.screen {
+  max-width: var(--page-max);
+  padding-top: 0;
+}
+.screen > .rule {
+  display: none;
+}
+.screen > .head,
+.screen > .page-header {
+  position: relative;
+  margin: 0 calc(50% - var(--mf-app-w) / 2) 40px;
+  padding: 72px calc(var(--mf-app-w) / 2 - 50%) 80px;
+  color: #FFFFFF;
+  background:
+    radial-gradient(ellipse 50% 85% at 85% 0%, rgba(70, 125, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 40% 70% at 100% 100%, rgba(40, 170, 255, 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 80% at 0% 100%, rgba(5, 12, 110, 0.6), transparent 70%),
+    linear-gradient(115deg, #1420BE 0%, #1B2AD0 55%, #2742E0 100%);
+}
+.screen > .head .h1,
+.screen > .page-header h1 {
+  font-family: var(--mf-serif);
+  font-size: 56px;
+  line-height: 64px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+.screen > .head .titles > .desc,
+.screen > .head .titles > .sub,
+.screen > .head .titles > p,
+.screen > .page-header .ph-main > p {
+  margin-top: 14px;
+  max-width: 760px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 18px;
+  line-height: 28px;
+}
+.screen > .head .crumbs,
+.screen > .head .crumbs a,
+.screen > .head .crumbs .sep,
+.screen > .page-header .crumbs,
+.screen > .page-header .crumbs a,
+.screen > .page-header .crumbs .sep {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.screen > .head .crumbs .cur,
+.screen > .page-header .crumbs .cur {
+  color: #FFFFFF;
+}
+.screen > .head .crumbs a:hover,
+.screen > .page-header .crumbs a:hover {
+  color: var(--mf-yellow);
+}
+.screen > .head .titles > .crumbs,
+.screen > .page-header .ph-main > .crumbs {
+  margin-bottom: 18px;
+}
+/* buttons on the hero: the site's white "Discover" pill, and a white outline */
+.screen > .head .btn.primary,
+.screen > .head .run,
+.screen > .page-header .btn.primary,
+.screen > .page-header .run {
+  height: 52px;
+  padding: 0 40px;
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--mf-black);
+  box-shadow: 0 6px 20px rgba(3, 15, 120, 0.25);
+}
+.screen > .head .btn.primary:hover,
+.screen > .head .run:hover,
+.screen > .page-header .btn.primary:hover,
+.screen > .page-header .run:hover {
+  background: var(--mf-yellow);
+  border-color: var(--mf-yellow);
+  color: var(--mf-black);
+}
+.screen > .head .btn.secondary,
+.screen > .page-header .btn.secondary {
+  height: 52px;
+  padding: 0 32px;
+  background: transparent;
+  border: 1.5px solid #FFFFFF;
+  color: #FFFFFF;
+}
+.screen > .head .btn.secondary:hover,
+.screen > .page-header .btn.secondary:hover {
+  background: #FFFFFF;
+  color: var(--mf-black);
+}
+.screen > .head .btn.quiet,
+.screen > .head .btn.tertiary,
+.screen > .head .linkbtn,
+.screen > .page-header .btn.quiet,
+.screen > .page-header .btn.tertiary,
+.screen > .page-header .linkbtn {
+  color: #FFFFFF;
+}
+.screen > .head .head-actions,
+.screen > .page-header .ph-actions {
+  gap: 16px;
+}
+
+/* ---- 5 the sub-navigation: a page's tabs become the site's white strip under the hero -------------------------- */
+.screen > .head ~ .ds-tabs,
+.screen > .page-header ~ .ds-tabs,
+.screen > .head ~ .tabs-bar,
+.screen > .page-header ~ .tabs-bar {
+  position: relative;
+  max-width: none;
+  margin: -40px calc(50% - var(--mf-app-w) / 2) 40px;
+  padding: 0 calc(var(--mf-app-w) / 2 - 50%);
+  gap: 8px 40px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(27, 38, 59, 0.04);
+}
+.ds-tab,
+.tab {
+  min-height: 58px;
+  padding: 0 2px;
+  gap: 10px;
+  border-bottom-width: 3px;
+  color: var(--mf-black);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.screen > .head ~ .ds-tabs .ds-tab::before,
+.screen > .page-header ~ .ds-tabs .ds-tab::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 12px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.screen > .head ~ .ds-tabs .ds-tab[aria-selected="true"]::before,
+.screen > .page-header ~ .ds-tabs .ds-tab[aria-selected="true"]::before {
+  transform: rotate(90deg);
+}
+.ds-tab:not([aria-selected="true"]):hover,
+.tab:not(.on):hover {
+  color: var(--mf-blue);
+  border-bottom-color: transparent;
+}
+.tab.on,
+.ds-tab[aria-selected="true"] {
+  color: var(--mf-blue);
+  font-weight: 700;
+  border-bottom-color: var(--mf-blue);
+}
+.ds-tab .ds-count,
+.count {
+  background: var(--mf-yellow);
+  color: var(--mf-black);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ---- 6 buttons: pills, as on the site --------------------------------------------------------------------------- */
+.btn,
+.run {
+  height: 46px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.btn.primary,
+.run {
+  background: var(--mf-blue);
+  border-color: var(--mf-blue);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+.btn.primary:hover,
+.run:hover {
+  background: var(--mf-blue-700);
+  border-color: var(--mf-blue-700);
+}
+/* the site's card buttons ("See How We Build AI-First"): navy pills */
+.btn.secondary {
+  background: var(--mf-navy);
+  border: 1px solid var(--mf-navy);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+.btn.secondary:hover {
+  background: var(--mf-blue);
+  border-color: var(--mf-blue);
+  color: #FFFFFF;
+}
+.btn.quiet,
+.btn.tertiary,
+.linkbtn {
+  color: var(--mf-blue);
+  font-weight: 700;
+}
+.btn.quiet,
+.btn.tertiary {
+  height: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.btn.sm {
+  height: 38px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+.btn.quiet.sm,
+.btn.tertiary.sm {
+  height: auto;
+  padding: 0 4px;
+}
+.btn[disabled],
+.btn[aria-disabled="true"],
+.run[disabled] {
+  background: #DDE3EA;
+  border-color: #DDE3EA;
+  color: #6A7480;
+  box-shadow: none;
+}
+.btn.quiet[disabled],
+.btn.tertiary[disabled] {
+  background: none;
+}
+
+/* stepper (the new-campaign wizard): blue current step, navy done steps */
+.stepper .st-step.current .st-dot {
+  background: var(--mf-blue);
+  border-color: var(--mf-blue);
+  box-shadow: 0 0 0 5px var(--brand-100);
+}
+.stepper .st-step.done .st-dot {
+  background: var(--mf-navy);
+  border-color: var(--mf-navy);
+}
+.stepper .st-step.done + .st-step.done::before {
+  background: var(--mf-navy);
+}
+.stepper .st-step.current .st-label {
+  color: var(--mf-blue);
+  font-weight: 700;
+}
+
+/* ---- 7 cards, tiles, alerts, tables ----------------------------------------------------------------------------- */
+.card,
+.summary,
+.block,
+.uc,
+.pickcard {
+  border-radius: var(--r-lg);
+}
+.card {
+  background: var(--mf-card);
+  border: 0;
+  box-shadow: 0 1px 3px rgba(27, 38, 59, 0.06);
+  overflow: hidden;
+}
+.card .card {
+  box-shadow: none;
+  overflow: visible;
+}
+.uc,
+.pickcard,
+.block {
+  border: 0;
+  background: var(--mf-card);
+  box-shadow: 0 1px 3px rgba(27, 38, 59, 0.06);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.uc:hover,
+.pickcard:hover {
+  box-shadow: 0 10px 28px rgba(27, 38, 59, 0.12);
+}
+.screen > .card + .card {
+  margin-top: 24px;
+}
+/* card titles: bold royal blue, as the site's service cards */
+.card h3,
+#app .ov-h,
+#app .cw-h3,
+#app .dds-group-t {
+  font-family: var(--mf-sans);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--mf-blue);
+}
+.card h3 {
+  padding: 22px 28px 14px;
+  border-bottom: 0;
+}
+.card-body,
+.kv {
+  padding-left: 28px;
+  padding-right: 28px;
+}
+/* section headings between cards: the site's centred-serif feel, left-aligned for an app */
+.cw-h,
+.gband-h {
+  font-family: var(--mf-serif);
+  font-weight: 400;
+  color: var(--mf-black);
+}
+
+/* stat tiles: the site's pastel "What we do" tiles with serif figures */
+.stat,
+.kpi {
+  padding: 26px 28px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--mf-lavender);
+}
+.stat-row > :nth-child(4n + 2),
+.kpis > :nth-child(4n + 2) {
+  background: var(--mf-mint);
+}
+.stat-row > :nth-child(4n + 3),
+.kpis > :nth-child(4n + 3) {
+  background: var(--mf-aqua);
+}
+.stat-row > :nth-child(4n + 4),
+.kpis > :nth-child(4n + 4) {
+  background: var(--mf-sand);
+}
+.stat .stat-label,
+.kpi .l {
+  color: var(--mf-black);
+  font-weight: 400;
+  font-family: var(--mf-serif);
+  font-size: 22px;
+  line-height: 28px;
+}
+.stat .stat-value,
+.kpi .v {
+  margin-top: 10px;
+  font-family: var(--mf-serif);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 400;
+  color: var(--mf-black);
+}
+.stat .stat-unit,
+.stat .stat-caption {
+  color: #26303D;
+}
+.hero-figure {
+  font-family: var(--mf-serif);
+  font-weight: 400;
+  color: var(--mf-black);
+}
+.vrange .vr-bar,
+.vrange .vr-dot {
+  background: var(--mf-blue);
+}
+
+/* attention items */
+.attn {
+  padding: 20px 28px;
+}
+.attn + .attn {
+  border-top-color: var(--line);
+}
+.attn .attn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+}
+.attn .attn-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--mf-black);
+}
+.attn .attn-text {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--mf-text);
+}
+
+/* empty states */
+.empty-state .es-icon,
+.empty-state:not(.has-icon)::before {
+  border-radius: 999px;
+}
+.empty-state .es-t {
+  font-family: var(--mf-serif);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 400;
+  color: var(--mf-black);
+}
+
+/* tables */
+th {
+  background: #F8F8F8;
+  color: var(--mf-black);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tbl tbody tr:hover {
+  background: var(--brand-50);
+}
+td a {
+  font-weight: 700;
+}
+
+/* ---- 8 forms, chips, menus, dialogs ------------------------------------------------------------------------------ */
+.control,
+.input,
+.field-input,
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea) {
+  border-radius: var(--r);
+  border-color: var(--line2);
+}
+.control:focus-within,
+.input:focus,
+.field-input:focus {
+  outline: 2px solid var(--mf-blue);
+  outline-offset: 1px;
+  border-color: var(--mf-blue);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--mf-blue);
+}
+.flabel {
+  color: var(--mf-black);
+  font-weight: 700;
+}
+.badge.tone-info {
+  background: var(--brand-50);
+  color: var(--mf-blue);
+}
+.chip,
+.pill,
+.badge,
+.tag {
+  font-weight: 700;
+}
+.menu-pop,
+.tt-pop,
+.dialog {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--pop-shadow);
+}
+.seg button.on {
+  color: var(--mf-blue);
+}
+
+
+/* ---- 9 the footer: a plain navy band, as the site's, with no text ------------------------------------------- */
+body::after {
+  content: "";
+  display: block;
+  height: 96px;
+  background: var(--mf-navy);
+}
+@media (max-width: 900px) {
+  body::after {
+    height: 72px;
+  }
+}
+
+/* ---- 10 phone and tablet: the white header with Menu; the drawer is navy ---------------------------------------- */
+@media (max-width: 900px) {
+  .topbar.sh-on .wordmark {
+    font-size: 18px;
+  }
+  .topbar.sh-on .sh-menu-btn {
+    background: #FFFFFF;
+    border: 1.5px solid var(--mf-navy);
+    color: var(--mf-navy);
+  }
+  .topbar.open .sh-menu-btn {
+    background: var(--brand-50);
+    border-color: var(--mf-blue);
+    color: var(--mf-blue);
+  }
+  .topbar.open .sh-side {
+    top: calc(var(--bar-h) + 32px);
+    background: var(--mf-navy);
+    border-right: 0;
+  }
+  .topbar.open .sh-item {
+    height: 48px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 16px;
+  }
+  .topbar.open .sh-item .sh-ico {
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .topbar.open .sh-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
+  .topbar.open .sh-item.on {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: none;
+  }
+  .topbar.open .sh-item.on .sh-ico {
+    color: var(--mf-yellow);
+  }
+  .topbar.open .sh-item.on::before {
+    background: var(--mf-yellow);
+  }
+  .topbar.sh-side-on.open .tb-logo {
+    background: var(--mf-navy);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .topbar.sh-side-on.open .tb-logo .logo .b {
+    fill: #FFFFFF;
+  }
+  .topbar.sh-side-on.open .tb-logo .logo .s {
+    stroke: #FFFFFF;
+  }
+  .screen {
+    padding-top: 0;
+  }
+  .screen > .head,
+  .screen > .page-header {
+    padding-top: 40px;
+    padding-bottom: 48px;
+  }
+  .screen > .head .h1,
+  .screen > .page-header h1 {
+    font-size: 36px;
+    line-height: 44px;
+  }
+  .screen > .head .titles > .desc,
+  .screen > .head .titles > .sub,
+  .screen > .page-header .ph-main > p {
+    font-size: 16px;
+    line-height: 25px;
+  }
+  .screen > .head ~ .ds-tabs,
+  .screen > .page-header ~ .ds-tabs {
+    gap: 0 24px;
+  }
+  .stat .stat-value,
+  .kpi .v {
+    font-size: 38px;
+    line-height: 46px;
+  }
+}
+
+/* ---- 11 phone: one header row; the tab strip scrolls sideways inside the full width --------------------------- */
+@media (max-width: 700px) {
+  .topbar.sh-on .sh-row {
+    gap: 6px;
+  }
+  .topbar.sh-on .wordmark {
+    min-width: 0;
+    font-size: 16px;
+    gap: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar.sh-on .sh-utils {
+    margin-left: auto;
+  }
+  .screen > .head ~ .ds-tabs,
+  .screen > .page-header ~ .ds-tabs {
+    flex-wrap: nowrap;
+    max-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .screen > .head ~ .ds-tabs .ds-tab {
+    flex: none;
+  }
+}
+
+/* ---- 12 phone and tablet: no sidebar beside the page; the life-cycle menu is the header's second row -------- */
+@media (max-width: 900px) {
+  :root {
+    --mf-app-w: 100vw;
+  }
+  .topbar.sh-on .sh-row {
+    flex-wrap: wrap;
+  }
+  .topbar.sh-on .sh-top {
+    order: 99;
+    flex: 1 0 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .topbar.sh-on .sh-top > ul {
+    flex-wrap: nowrap;
+  }
+  .topbar.sh-on .sh-top-item {
+    height: 44px;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .topbar.sh-on .sh-top-item.on {
+    box-shadow: inset 0 -3px 0 var(--mf-blue);
+  }
+  .topbar.open .sh-side {
+    top: calc(var(--bar-h) + 39px);
+  }
+  .topbar.open .sh-help-btn {
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .topbar.open .sh-side li:has(> .sh-help) {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+  .um-btn {
+    min-height: 40px;
+    padding: 2px;
+    border: 0;
+  }
+  .um-btn .um-name,
+  .um-btn .um-role {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .um-btn::before {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ---- 13 signed out: no sidebar, and the sign-in page is the site's hero beside a white sign-in card ------------ */
+.topbar.sh-on:not(.sh-side-on) ~ #app {
+  --mf-app-w: 100vw;
+}
+.topbar.sh-on:not(.sh-side-on) .sh-row {
+  max-width: none;
+}
+.topbar.sh-on:not(.sh-side-on) .wordmark {
+  order: -1;
+}
+.topbar.sh-on:not(.sh-side-on) .tb-logo {
+  order: -2;
+  margin: 0 18px 0 0;
+}
+.topbar.sh-on:not(.sh-side-on) .sh-utils {
+  margin-left: auto;
+}
+.topbar.sh-on:not(.sh-side-on) .um-state {
+  color: var(--muted);
+  font-size: 14px;
+}
+.topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  max-width: none;
+  min-height: calc(100vh - var(--mf-strip-h) - var(--mf-head-h));
+  margin: 0;
+  padding: 0;
+}
+.topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 72px 8vw;
+}
+.topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head > * {
+  display: none;
+}
+.topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head::before {
+  content: "Campaign Manager.ai";
+  font-family: var(--mf-serif);
+  font-size: 60px;
+  line-height: 68px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+.topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head::after {
+  content: "Find, grow and keep the right customers with AI.";
+  margin-top: 18px;
+  white-space: pre-line;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 19px;
+  line-height: 30px;
+}
+.topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .pb-center {
+  align-self: center;
+  justify-self: center;
+  width: min(440px, 100% - 48px);
+  margin: 48px 0;
+}
+.pb-center > .h1,
+.pb-center > h1 {
+  font-family: var(--mf-serif);
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 400;
+  color: var(--mf-black);
+}
+.pb-center .card {
+  padding: 8px 4px;
+  box-shadow: 0 10px 34px rgba(27, 38, 59, 0.1);
+}
+.pb-center .flabel,
+.pb-center label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mf-black);
+}
+.pb-center .control {
+  height: 48px;
+}
+.pb-center .actions .btn {
+  height: 50px;
+}
+@media (max-width: 900px) {
+  .topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head {
+    padding: 40px 20px 48px;
+  }
+  .topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head::before {
+    font-size: 38px;
+    line-height: 46px;
+  }
+  .topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head::after {
+    font-size: 16px;
+    line-height: 25px;
+  }
+}
+
+/* the classic bar (drawn while signed out, before the layout is known): the same logo, name and height */
+.topbar:not(.sh-on) .tb-row {
+  max-width: none;
+  min-height: var(--mf-head-h);
+  padding: 0 32px 0 24px;
+}
+.topbar:not(.sh-on) .tb-logo {
+  order: -2;
+  margin: 0 18px 0 0;
+}
+.topbar:not(.sh-on) .tb-logo .logo {
+  width: 104px;
+  height: 30px;
+}
+.topbar:not(.sh-on) .wordmark {
+  order: -1;
+  padding-left: 18px;
+  border-left: 1px solid var(--line2);
+  font-size: 20px;
+  line-height: 30px;
+}
+.topbar:not(.sh-on) .tb-utils {
+  margin-left: auto;
+}
+.topbar:not(.sh-on) .um-state {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .topbar:not(.sh-on) .tb-row {
+    min-height: 60px;
+    padding: 0 16px;
+  }
+  .topbar:not(.sh-on) .tb-logo .logo {
+    width: 72px;
+    height: 22px;
+  }
+  .topbar:not(.sh-on) .wordmark {
+    font-size: 16px;
+    padding-left: 12px;
+  }
+}
+
+/* signed out there is no menu to open, so no Menu button */
+.topbar:not(.sh-on) .tb-row:not(:has(.topnav)) .tb-menu-btn {
+  display: none;
+}
+
+/* ---- 14 the Admin section of the sidebar (admins only): a small-caps heading, then its links as pills -------- */
+.sh-side li:has(> .sh-admin) {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.sh-group-h {
+  margin: 14px 16px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sh-admin > a {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--mf-black);
+  font-size: 14px;
+  font-weight: 700;
+}
+.sh-admin > a:hover {
+  background: var(--brand-50);
+  color: var(--mf-blue);
+}
+.sh-admin > a:focus-visible {
+  outline: 2px solid var(--mf-blue);
+  outline-offset: -2px;
+}
+@media (max-width: 900px) {
+  .topbar.open .sh-group-h {
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .topbar.open .sh-admin > a {
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .topbar.open .sh-admin > a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
+  .topbar.open .sh-side li:has(> .sh-admin) {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ---- 15 a wide screen: the sidebar is a rail of icons; hovering it (or reaching it with the keyboard) opens it in
+   full over the page. The page keeps the rail's width, so opening the sidebar never moves the page. -------------- */
+@media (min-width: 901px) {
+  :root {
+    --mf-rail: 72px;
+    --mf-app-w: calc(100vw - var(--mf-rail));
+  }
+  .topbar.sh-side-on ~ #app {
+    margin-left: var(--mf-rail);
+  }
+  .topbar.sh-on .sh-side {
+    z-index: 45;
+    width: var(--mf-rail);
+    padding-left: 12px;
+    padding-right: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+  .topbar.sh-on .sh-side:hover,
+  .topbar.sh-on .sh-side:focus-within,
+  .topbar.sh-on .sh-side:has(.sh-help-btn[aria-expanded="true"]) {
+    width: var(--side-w);
+    box-shadow: 12px 0 32px rgba(27, 38, 59, 0.14);
+  }
+  /* the items: the icon stays put in the rail; the label fades in as the sidebar opens */
+  .topbar.sh-on .sh-side .sh-item {
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .topbar.sh-on .sh-side .sh-item.on::before {
+    left: -12px;
+  }
+  .topbar.sh-on .sh-side .sh-item > span,
+  .topbar.sh-on .sh-side .sh-group-h {
+    opacity: 0;
+    transition: opacity 120ms var(--ease);
+  }
+  .topbar.sh-on .sh-side:is(:hover, :focus-within, :has(.sh-help-btn[aria-expanded="true"])) .sh-item > span,
+  .topbar.sh-on .sh-side:is(:hover, :focus-within, :has(.sh-help-btn[aria-expanded="true"])) .sh-group-h {
+    opacity: 1;
+  }
+  .topbar.sh-on .sh-side .sh-group-h {
+    white-space: nowrap;
+  }
+  /* the Admin links have no icon of their own in the markup: each gets one here, so the rail shows them too */
+  .topbar.sh-on .sh-side .sh-admin > a {
+    gap: 12px;
+    padding: 0 12px;
+    white-space: nowrap;
+    font-size: 0;
+  }
+  .topbar.sh-on .sh-side:is(:hover, :focus-within, :has(.sh-help-btn[aria-expanded="true"])) .sh-admin > a {
+    font-size: 14px;
+  }
+  .topbar.sh-on .sh-side .sh-admin > a::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: var(--mf-ico) center / 20px no-repeat;
+    mask: var(--mf-ico) center / 20px no-repeat;
+    --mf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z'/%3E%3C/svg%3E");
+  }
+  .topbar.sh-on .sh-side .sh-admin > a[href="#/admin/users"]::before {
+    --mf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20a6.5 6.5 0 0 1 13 0'/%3E%3Cpath d='M16 4.5a3.5 3.5 0 0 1 0 7'/%3E%3Cpath d='M18 14a6.5 6.5 0 0 1 3.5 6'/%3E%3C/svg%3E");
+  }
+  .topbar.sh-on .sh-side .sh-admin > a[href="#/admin/audit"]::before {
+    --mf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6z'/%3E%3Cpath d='M9 11h7M9 15h7M9 7h3'/%3E%3C/svg%3E");
+  }
+  .topbar.sh-on .sh-side .sh-admin > a[download]::before {
+    --mf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E");
+  }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .topbar.sh-on .sh-side,
+  .topbar.sh-on .sh-side .sh-item > span {
+    transition: none;
+  }
+}
+
+/* ---- 16 small screens: the same header as a wide one - the Minfy logo, a hairline, the product's name - instead of
+   the yellow tile; on a phone the Menu button is its three-line icon, so the row fits in 320px. ------------------ */
+@media (max-width: 900px) {
+  .topbar.sh-on .wordmark::before {
+    content: none;
+  }
+  .topbar.sh-on .tb-logo,
+  .topbar.sh-side-on.open .tb-logo {
+    display: flex;
+    position: static;
+    order: -2;
+    width: auto;
+    height: auto;
+    margin: 0 12px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .topbar.sh-on .tb-logo:has(> svg.logo)::before {
+    content: none;
+  }
+  .topbar.sh-on .tb-logo .logo {
+    width: 84px;
+    height: 24px;
+  }
+  .topbar.sh-on .wordmark {
+    order: -1;
+    padding-left: 12px;
+    border-left: 1px solid var(--line2);
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .topbar.sh-on .sh-menu-btn {
+    margin-left: auto;
+  }
+  .topbar.sh-on .sh-utils {
+    margin-left: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar.sh-on .tb-logo .logo {
+    width: 64px;
+    height: 19px;
+  }
+  .topbar.sh-on .tb-logo,
+  .topbar.sh-side-on.open .tb-logo {
+    margin-right: 10px;
+  }
+  .topbar.sh-on .wordmark {
+    padding-left: 10px;
+    font-size: 15px;
+  }
+  /* the Menu button keeps its word for screen readers; on screen it is the three-line icon */
+  .topbar.sh-on .sh-menu-btn {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+}
+
+/* the name gives way before anything else does: on the narrowest phones it ends in an ellipsis instead of pushing the
+   profile onto a second line */
+@media (max-width: 900px) {
+  .topbar.sh-on .wordmark {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .topbar.sh-on .sh-row {
+    flex-wrap: wrap;
+  }
+  .topbar.sh-on .sh-menu-btn,
+  .topbar.sh-on .sh-utils {
+    flex: none;
+  }
+}
+@media (max-width: 400px) {
+  .topbar.sh-on .wordmark {
+    font-size: 14px;
+  }
+  .topbar.sh-on .tb-logo .logo {
+    width: 56px;
+    height: 17px;
+  }
+  /* the four life-cycle places fit across the narrowest phone */
+  .topbar.sh-on .sh-top-item {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  /* as strong as the shell's own "hide the logo while the drawer is closed" rule, so the header keeps it */
+  .topbar.sh-side-on:not(.open) .tb-logo,
+  .topbar.sh-side-on.open .tb-logo {
+    display: flex;
+    position: static;
+    order: -2;
+    width: auto;
+    height: auto;
+    margin: 0 10px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  /* the logo is in the white header in both states: Minfy's own blue, never the drawer's white */
+  .topbar.sh-side-on.open .tb-logo .logo .b {
+    fill: var(--mf-blue);
+  }
+  .topbar.sh-side-on.open .tb-logo .logo .s {
+    stroke: var(--mf-blue);
+  }
+  /* the name takes the room that is left and shrinks first; the row never wraps before the life-cycle menu */
+  .topbar.sh-on .wordmark {
+    flex: 1 1 0;
+  }
+  .topbar.sh-on .sh-menu-btn {
+    margin-left: 6px;
+  }
+}
+@media (max-width: 900px) {
+  /* a plain line of text (no tile before it any more), so a name that does not fit ends in "…" */
+  .topbar.sh-on .wordmark {
+    display: block;
+  }
+}
+@media (max-width: 400px) {
+  .topbar.sh-on .sh-row {
+    gap: 4px;
+  }
+  .topbar.sh-on .sh-menu-btn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    margin-left: 4px;
+  }
+  .topbar.sh-on .sh-utils {
+    margin-left: 2px;
+  }
+  .um-btn {
+    min-height: 36px;
+    padding: 0;
+  }
+  .um-btn::before {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ---- 17 a small laptop (901-1100px): the header keeps one row - tighter menu, and the profile is its round avatar
+   (the name and title stay for screen readers, and in the profile menu) -------------------------------------------- */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .topbar.sh-on .sh-row,
+  .topbar.sh-side-on .sh-row {
+    padding: 0 20px 0 16px;
+  }
+  .topbar.sh-side-on .tb-logo {
+    margin-right: 14px;
+  }
+  .topbar.sh-on .tb-logo .logo {
+    width: 92px;
+    height: 27px;
+  }
+  .topbar.sh-side-on .wordmark {
+    padding-left: 14px;
+    font-size: 18px;
+  }
+  .topbar.sh-on .sh-top-item {
+    padding: 0 12px;
+  }
+  .topbar.sh-on .sh-utils {
+    margin-left: 12px;
+  }
+  .um-btn {
+    min-height: 40px;
+    padding: 2px;
+    border: 0;
+  }
+  .um-btn .um-name,
+  .um-btn .um-role {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---- 18 the yellow tile before the product's name is never drawn: every header, signed in or out, shows the
+   Minfy logo and the name instead ------------------------------------------------------------------------------- */
+.topbar .wordmark::before,
+.topbar.sh-on .wordmark::before {
+  content: none;
+}

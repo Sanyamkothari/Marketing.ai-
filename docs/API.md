@@ -17,6 +17,7 @@ Contract schema version: 1.
 | GET | `/audit/events` | Read the audit log | AuditEventPage |
 | GET | `/audit/events.csv` | Download the audit log as CSV | - |
 | POST | `/audit/exports` | Export the audit log (JSON lines; S3 Object Lock when configured) | AuditExportResult |
+| GET | `/auth/demo-login` | The local demo's sign-in (local demo only) | DemoLoginView |
 | POST | `/auth/login` | Sign in | LoginResponse |
 | POST | `/auth/logout` | Sign out | - |
 | GET | `/auth/me` | Who am I, and what may I do | MeResponse |
@@ -41,30 +42,30 @@ Contract schema version: 1.
 | POST | `/campaigns/{campaign_id}/plan` | Register a campaign's test plan before its outcomes are read | TestPlan |
 | GET | `/campaigns/{campaign_id}/plan-preview` | The computed points behind the 'Plan the test' slider, on the campaign's own population | CampaignPlanPreview |
 | POST | `/campaigns/{campaign_id}/plan/amendments` | Amend a campaign's test plan: a new version with a reason, the old one kept | TestPlan |
-| POST | `/cases` | Open a Data Doctor case, optionally with files | Case |
-| GET | `/cases/{case_id}` | A Data Doctor case | Case |
+| POST | `/cases` | Open a Data Quality Manager case, optionally with files | Case |
+| GET | `/cases/{case_id}` | A Data Quality Manager case | Case |
 | POST | `/cases/{case_id}/acknowledgements` | Say yes to one stop of the plan | Case |
 | GET | `/cases/{case_id}/ai` | The Doctor's AI on a case | AiStatus |
 | POST | `/cases/{case_id}/ai-consent` | Let the Doctor's AI read masked summaries of this client's data | AiStatus |
 | POST | `/cases/{case_id}/answers` | Answer a question | Case |
 | POST | `/cases/{case_id}/approval` | Approve the changes | Case |
-| POST | `/cases/{case_id}/chat` | Write to Data Doctor | Case |
+| POST | `/cases/{case_id}/chat` | Write to Data Quality Manager | Case |
 | POST | `/cases/{case_id}/confirmations` | Give the own yes to one change that needs it | Case |
 | POST | `/cases/{case_id}/decisions` | Tick or untick a suggestion | Case |
-| POST | `/cases/{case_id}/files` | Add a file to a Data Doctor case, against the version you read | Case |
+| POST | `/cases/{case_id}/files` | Add a file to a Data Quality Manager case, against the version you read | Case |
 | POST | `/cases/{case_id}/goal` | Choose a goal | Case |
 | GET | `/cases/{case_id}/recheck` | The drift report of the recheck that opened this case | RecheckReport |
 | POST | `/cases/{case_id}/recheck` | Replay a ready case's approved plan on next month's file | RecheckReport |
-| GET | `/cases/{case_id}/screen` | A Data Doctor case as its screen shows it | CaseScreen |
+| GET | `/cases/{case_id}/screen` | A Data Quality Manager case as its screen shows it | CaseScreen |
 | POST | `/cases/{case_id}/standing-answers/{answer_id}/revoke` | Revoke a remembered answer | Case |
-| GET | `/cases/{case_id}/timeline` | What happened in a Data Doctor case, oldest first | CaseTimeline |
+| GET | `/cases/{case_id}/timeline` | What happened in a Data Quality Manager case, oldest first | CaseTimeline |
 | POST | `/cases/{case_id}/visit` | Continue a visit | Case |
 | GET | `/clients` | Every client, newest first | ClientListResponse |
 | POST | `/clients` | Register a client whose data will be onboarded | ClientCreateResponse |
 | POST | `/clients/default` | The client every installation starts with, created the first time it is asked for | ClientRecord |
 | GET | `/clients/{client_id}` | One client | ClientRecord |
-| GET | `/clients/{client_id}/facts` | What Data Doctor was told about a client's business | tuple |
-| PUT | `/clients/{client_id}/facts` | Tell Data Doctor facts about a client's business, or take them back | tuple |
+| GET | `/clients/{client_id}/facts` | What Data Quality Manager was told about a client's business | tuple |
+| PUT | `/clients/{client_id}/facts` | Tell Data Quality Manager facts about a client's business, or take them back | tuple |
 | GET | `/clients/{client_id}/mappings` | A client's saved mappings, newest first | MappingListResponse |
 | POST | `/clients/{client_id}/mappings/suggest` | Suggest a mapping of one source against one use case's standard schema; nothing is saved | MappingSpec |
 | PUT | `/clients/{client_id}/mappings/{mapping_id}` | Save a user's mapping decisions and return the checks they imply | MappingSaveResponse |
@@ -77,7 +78,7 @@ Contract schema version: 1.
 | POST | `/clients/{client_id}/sources/from-connection` | Read a client's table from a saved connection, profile it and keep it bound for monthly builds | SourceCreateResponse |
 | DELETE | `/clients/{client_id}/sources/{source_id}` | Remove one source | - |
 | PATCH | `/clients/{client_id}/sources/{source_id}` | Confirm (or change) one source's role | SourceSpec |
-| GET | `/clients/{client_id}/standing-answers` | The answers Data Doctor remembers for a client | tuple |
+| GET | `/clients/{client_id}/standing-answers` | The answers Data Quality Manager remembers for a client | tuple |
 | POST | `/clients/{client_id}/standing-answers/{answer_id}/revoke` | Revoke a remembered answer: it is asked again next time | StandingAnswer |
 | DELETE | `/connection/aws` | Forget the chosen profile and go back to the default credential chain (local only) | AwsConnectionState |
 | GET | `/connection/aws` | The AWS identity Bedrock is called as, and whether this caller may change it | AwsConnectionState |
@@ -97,8 +98,10 @@ Contract schema version: 1.
 | GET | `/cost/fx-rate` | The saved exchange rate | FxRateView |
 | PUT | `/cost/fx-rate` | Save the exchange rate rupee figures are worked out with (Admin) | FxRateView |
 | GET | `/cost/spend` | What finished runs cost each month, at list price | SpendView |
+| GET | `/custom-goals` | The client's approved custom goals | CustomGoalList |
+| POST | `/custom-goals` | Approve a custom goal | ApproveResponse |
 | GET | `/data-doctor/candidate-rules` | AI-proposed patterns approved often enough to become a rule | tuple |
-| GET | `/data-doctor/cases` | A client's Data Doctor cases, newest change first | CaseList |
+| GET | `/data-doctor/cases` | A client's Data Quality Manager cases, newest change first | CaseList |
 | GET | `/datasets` | Dataset manifests, newest first | DatasetListResponse |
 | POST | `/datasets` | Validate a recipe and, when it passes, start building a dataset from it | DatasetCreatedResponse |
 | GET | `/datasets/{dataset_id}` | One dataset: its manifest, once built, and the status the Build screen polls | DatasetGetResponse |
@@ -119,6 +122,8 @@ Contract schema version: 1.
 | POST | `/doctor/lessons/{lesson_id}/retire` | Retire an approved lesson: it leaves the guide and makes room for another | LessonDecision |
 | POST | `/doctor/outcome` | Agree the outcome built from an event file, as the sentence the person picked | OutcomeAgreement |
 | GET | `/goal-briefs/{goal_id}` | What a goal needs | GoalBrief |
+| POST | `/goal-drafts` | Draft a goal from the person's words | DraftResponse |
+| POST | `/goal-drafts/ground` | Check a goal against a file | Grounding |
 | GET | `/healthz` | Liveness probe | HealthResponse |
 | GET | `/holdout` | The holdout: salt, epochs, use cases | HoldoutView |
 | PUT | `/holdout` | Start a new holdout epoch (Admin): a lower share, or a new salt | HoldoutView |
@@ -401,7 +406,7 @@ A fully merged, validated use case. This is what the whole engine consumes.
 | `onboarding` | OnboardingConfig | no | `engine.yaml:defaults.onboarding` - every onboarding default, per use case (plan section 5.3). |
 | `uplift` | UpliftConfig | no | `uplift:` in a use case. Inert unless `problem_type` is `uplift`.  The data limits, the randomness check and anything about the treatment assignment are **not** agent-editable: an agent that could loosen them could make a targeted campaign look causal. |
 | `agent` | AgentConfig | no | `agent:` in a use case: the Guided-setup helper for that use case. |
-| `data_doctor` | DataDoctorConfig | no | `data_doctor:` in a use case: Plan O's one Data Doctor agent (always on): its settings and the workspace currency (M242). |
+| `data_doctor` | DataDoctorConfig | no | `data_doctor:` in a use case: Plan O's one Data Quality Manager agent (always on): its settings and the workspace currency (M242). |
 
 #### TargetConfig
 
@@ -656,7 +661,7 @@ How the target is derived (plan section 5.2).  `agent_editable` is `False` and c
 
 #### DataDoctorConfig
 
-`data_doctor:` in a use case: Plan O's one Data Doctor agent (always on): its settings and the workspace currency (M242).
+`data_doctor:` in a use case: Plan O's one Data Quality Manager agent (always on): its settings and the workspace currency (M242).
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
@@ -2147,7 +2152,7 @@ Keys of the default document that no advanced-settings field renders, with their
 | `generative.llm.embedding_model_id` | str; used by the index build and by every question |
 | `generative.llm.temperature` | float 0..1; low, because every flow wants the same answer twice |
 | `generative.llm.max_output_tokens` | int 1..8192 |
-| `generative.llm.data_agent_max_output_tokens` | int 1..32768; the answer allowance of one Product AI call (a Guided setup or Data Doctor step, the explain narrator, the campaign planner), which may reason before it replies. A ceiling, not a charge: only the tokens the model writes are paid for, thinking included |
+| `generative.llm.data_agent_max_output_tokens` | int 1..32768; the answer allowance of one Product AI call (a Guided setup or Data Quality Manager step, the explain narrator, the campaign planner), which may reason before it replies. A ceiling, not a charge: only the tokens the model writes are paid for, thinking included |
 | `generative.llm.reasoning_effort` | low \| medium \| high \| null; how long a reasoning model thinks before it writes (null: not sent). Lower it when answers come back empty because thinking used the allowance |
 | `generative.llm.timeout_s` | int 1..600; a thinking model takes minutes to answer, and the larger allowance above needs the longer wait |
 | `generative.llm.max_retries` | int 0..5; transport retries, not regenerations |
@@ -2274,7 +2279,7 @@ Keys of the default document that no advanced-settings field renders, with their
 | `agent.max_tool_steps_per_turn` | int 1..20; tool calls the helper may make before it must reply |
 | `agent.ai_data_access` | enum masked_data \| summaries_only; what the chat model sees of cells: masked values, or only their shape (`Aaaaa 9999`) |
 | `agent.always_hide_columns` | list[str]; columns (case-insensitive) whose values the chat model never sees, whatever the profile says |
-| `data_doctor` | Plan O (DEC-1800). The one Data Doctor agent; not overridable per run |
+| `data_doctor` | Plan O (DEC-1800). The one Data Quality Manager agent; not overridable per run |
 | `data_doctor.ai_limits` | the most the Doctor's AI may use on one case; when used up the Doctor carries on with its rules alone |
 | `data_doctor.ai_limits.max_tokens_per_case` | int >= 1; tokens read plus written |
 | `data_doctor.ai_limits.max_calls_per_case` | int >= 1; calls to the AI service |

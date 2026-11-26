@@ -1,0 +1,443 @@
+<title>Marketing AI Low-Level Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a review document. Header band in Minfy blue, then numbered sections, each a diagram or a reference table. */
+:root{
+  --bg:#F5F5F5; --surface:#FFFFFF; --fg:#333333; --muted:#5E6B7A; --line:#D5DCE4;
+  --navy:#0A2540; --navy2:#1A3A5C; --yellow:#F9C642; --yellow-deep:#B8860B;
+  --blue-tint:#E8EEF5; --yellow-tint:#FDF4DA; --edge:#5E6B7A; --on-navy:#FFFFFF;
+  --warn-bg:#FDF4DA; --warn-fg:#6B4E00; --ok-bg:#E6F2EC; --ok-fg:#1E5B3A;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#071A2E; --surface:#0E2741; --fg:#E4EAF1; --muted:#9FB0C3; --line:#2A4766;
+  --blue-tint:#15324F; --yellow-tint:#3A3113; --edge:#9FB0C3; --yellow-deep:#F9C642;
+  --warn-bg:#3A3113; --warn-fg:#F9D97A; --ok-bg:#123828; --ok-fg:#9ED9B8; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#071A2E; --surface:#0E2741; --fg:#E4EAF1; --muted:#9FB0C3; --line:#2A4766;
+  --blue-tint:#15324F; --yellow-tint:#3A3113; --edge:#9FB0C3; --yellow-deep:#F9C642;
+  --warn-bg:#3A3113; --warn-fg:#F9D97A; --ok-bg:#123828; --ok-fg:#9ED9B8; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{background:var(--navy);color:var(--on-navy);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:2rem;border-bottom:4px solid var(--yellow)}
+.hero h1{font:600 clamp(1.7rem,3.4vw,2.4rem)/1.15 var(--display);margin:0 0 .5rem;text-wrap:balance}
+.hero p{margin:0;max-width:72ch;color:#C9D6E3}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:1.1rem;font:12px var(--mono);color:#C9D6E3}
+.meta b{color:var(--yellow);font-weight:500}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:1.4rem 0 0}
+nav.toc a{font:500 12.5px var(--body);color:var(--on-navy);text-decoration:none;border:1px solid #3B5A7C;padding:4px 10px;border-radius:999px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--yellow);outline:none}
+main{padding-block:1.5rem 4rem;display:flex;flex-direction:column;gap:2.75rem}
+section h2{font:600 1.35rem/1.25 var(--display);margin:0 0 .35rem;color:var(--fg);display:flex;gap:.6rem;align-items:baseline}
+section h2 .no{font:500 .8rem var(--mono);color:var(--navy);background:var(--yellow);padding:1px 7px;border-radius:4px}
+section > p.lead{margin:0 0 1rem;max-width:80ch;color:var(--muted)}
+h3{font:600 1rem var(--display);margin:1.2rem 0 .5rem}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll svg{display:block;min-width:980px;width:100%;height:auto}
+/* layered component map */
+.layer{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:stretch}
+.layer + .layer{margin-top:10px}
+.layer .tag{background:var(--navy);color:var(--on-navy);border-radius:8px;padding:10px 12px;font:600 13px var(--display);display:flex;flex-direction:column;justify-content:center}
+.layer .tag small{font:400 11px var(--mono);color:#C9D6E3;margin-top:3px}
+.layer.l-ext .tag{background:var(--navy2)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;min-width:0}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.cell h4{margin:0 0 4px;font:600 13px var(--body)}
+.cell ul{margin:0;padding:0;list-style:none;font:11.5px/1.55 var(--mono);color:var(--muted)}
+.cell.hl{border-color:var(--yellow-deep);background:var(--yellow-tint)}
+.down{display:flex;justify-content:center;color:var(--muted);font:11px var(--mono);margin:4px 0 4px 184px;gap:6px;align-items:center}
+.down::before{content:"";width:1px;height:14px;background:var(--edge)}
+/* svg */
+svg .bx{fill:var(--surface);stroke:var(--line);stroke-width:1}
+svg .bb{fill:var(--blue-tint);stroke:var(--navy2);stroke-width:1}
+svg .by{fill:var(--yellow-tint);stroke:var(--yellow-deep);stroke-width:1}
+svg .bn{fill:var(--navy);stroke:var(--navy)}
+svg .zone{fill:none;stroke:var(--edge);stroke-width:1;stroke-dasharray:6 4}
+svg .zone2{fill:var(--blue-tint);fill-opacity:.45;stroke:var(--line);stroke-width:1}
+svg .t{font:500 13px var(--body);fill:var(--fg)}
+svg .tw{font:500 13px var(--body);fill:#FFFFFF}
+svg .s{font:11px var(--mono);fill:var(--muted)}
+svg .z{font:600 12px var(--display);fill:var(--muted);letter-spacing:.04em}
+svg .e{stroke:var(--edge);stroke-width:1.3;fill:none}
+svg .er{stroke:var(--edge);stroke-width:1.2;fill:none;stroke-dasharray:5 4}
+svg .life{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
+svg .ah{fill:var(--edge)}
+svg .deny{stroke:#C0392B;stroke-width:1.2;fill:none;stroke-dasharray:5 4}
+svg .td{font:11px var(--mono);fill:#C0392B}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:10px;border-radius:2px;border:1px solid var(--line);display:inline-block}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+td code{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.grid2 > *{min-width:0}
+.pill{display:inline-block;font:500 11px var(--mono);padding:1px 7px;border-radius:999px;background:var(--blue-tint);color:var(--fg);border:1px solid var(--line)}
+.flag{border-radius:8px;padding:12px 14px;border:1px solid var(--line);background:var(--surface)}
+.flag h4{margin:0 0 4px;font:600 14px var(--body);display:flex;gap:8px;align-items:center}
+.flag p{margin:0;font-size:13.5px;color:var(--muted)}
+.sev{font:500 10.5px var(--mono);padding:1px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}
+.sev.r{background:var(--warn-bg);color:var(--warn-fg)}
+.sev.ok{background:var(--ok-bg);color:var(--ok-fg)}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:1rem}
+@media (max-width:640px){.layer{grid-template-columns:1fr}.down{margin-left:0}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Marketing AI: low-level architecture</h1>
+    <p>How the modules, request path, background runs, AI safety gates, data model and AWS deployment fit together. Every name on this page is a real file, class, table or setting in the repository.</p>
+    <div class="meta"><span><b>Repo</b> Marketing.ai-</span><span><b>Branch</b> version-2</span><span><b>Stack</b> Python 3.11 · FastAPI · AutoGluon · SQLAlchemy/Alembic · AWS CDK</span><span><b>Drawn</b> 24 Nov 2026</span><span><b>Status</b> for review</span></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#components">1 Components</a><a href="#request">2 Request path</a><a href="#campaign">3 Campaign run</a><a href="#doctor">4 Data Doctor and AI</a><a href="#data">5 Data model</a><a href="#aws">6 AWS deployment</a><a href="#switches">7 Backend switches</a><a href="#review">8 Review notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="components">
+  <h2><span class="no">1</span>Component map</h2>
+  <p class="lead">Each layer calls only the layer below it. The engine never imports FastAPI or boto3 directly; AWS is reached through protocol implementations (<code>Storage</code>, <code>JobRunner</code>, <code>ModelRegistry</code>, <code>ParameterSource</code>, <code>LLMClient</code>) chosen by settings.</p>
+
+  <div class="layer">
+    <div class="tag">Clients<small>who calls the API</small></div>
+    <div class="cells">
+      <div class="cell"><h4>Browser app</h4><ul><li>ui/index.html · shell.js · layout.js</li><li>modules/router.js (hash routes)</li><li>campaigns/ wizard_* · datadoctor/</li><li>lifecycle/ · production/ signin, userbar</li><li>plain ES modules, no build step</li></ul></div>
+      <div class="cell"><h4>AI assistants</h4><ul><li>streamable HTTP at /mcp</li><li>scopes marketing-ai:read · :propose</li><li>no scope can approve</li></ul></div>
+      <div class="cell"><h4>Schedulers</h4><ul><li>EventBridge Scheduler (prod)</li><li>local thread scheduler (laptop)</li><li>engine/scheduling/firing.py</li></ul></div>
+      <div class="cell"><h4>Webhooks / connectors</h4><ul><li>autonomy/connectors/webhooks.py</li><li>Shopify · Klaviyo (OAuth tokens)</li></ul></div>
+    </div>
+  </div>
+  <div class="down">HTTPS via ALB · bearer token</div>
+
+  <div class="layer">
+    <div class="tag">API edge<small>api/main.py · create_app()</small></div>
+    <div class="cells">
+      <div class="cell hl"><h4>Middleware (outer → inner)</h4><ul><li>SecurityHeadersMiddleware</li><li>SettingsCORSMiddleware</li><li>BodyLimitMiddleware</li><li>api/hardening.py</li></ul></div>
+      <div class="cell hl"><h4>Identity</h4><ul><li>api/access.py · engine/access/identity.py</li><li>auth_mode=off → LOCAL_OPERATOR</li><li>auth_mode=local → auth_session token</li></ul></div>
+      <div class="cell hl"><h4>Route policy table</h4><ul><li>api/access_policy.py</li><li>(method, path) → RoutePolicy</li><li>roles: viewer · analyst · approver · admin</li><li>missing entry = failing test</li></ul></div>
+      <div class="cell"><h4>Static UI</h4><ul><li>/ui mount · _RevalidatedStaticFiles</li></ul></div>
+    </div>
+  </div>
+  <div class="down">routers</div>
+
+  <div class="layer">
+    <div class="tag">Routes<small>api/routes · api/v2 · api/mcp</small></div>
+    <div class="cells">
+      <div class="cell"><h4>Data in</h4><ul><li>uploads · sources · connection(s)</li><li>datasets · mappings · industries</li><li>cases · case_visit · case_screen</li><li>case_combine · case_recheck</li><li>doctor · data_protocol</li></ul></div>
+      <div class="cell"><h4>Modelling</h4><ul><li>runs · run_checks · run_prescriptions</li><li>models · use_cases · approvals</li><li>holdout · uplift · drift_events</li><li>measure · measurement · monitoring</li></ul></div>
+      <div class="cell"><h4>Campaigns</h4><ul><li>campaigns · campaign_runs</li><li>decide · schedules · pilot</li><li>overview · cost</li></ul></div>
+      <div class="cell"><h4>Governance</h4><ul><li>auth (/auth/*, /users)</li><li>audit · privacy · clients</li><li>ai_service (slot settings)</li></ul></div>
+      <div class="cell"><h4>AI features</h4><ul><li>agent · agent_recipes · agent_renames</li><li>agentic · agentic_save_desk</li><li>generative · custom goals</li></ul></div>
+      <div class="cell"><h4>v2 app</h4><ul><li>/v2/onboarding (+ brand)</li><li>/v2/inbox · /v2/autopilot</li><li>connectors · insights</li><li>engines/ decisions, doctor, studio</li></ul></div>
+      <div class="cell"><h4>MCP server</h4><ul><li>api/mcp/server.py · tasks.py</li><li>scopes.py · limits.py</li><li>gate.py strips untrusted text</li></ul></div>
+    </div>
+  </div>
+  <div class="down">engine services</div>
+
+  <div class="layer">
+    <div class="tag">Engine<small>engine/ · autonomy/</small></div>
+    <div class="cells">
+      <div class="cell"><h4>Intake and onboarding</h4><ul><li>intake/ excel · sheets · grid</li><li>onboarding/ mapping · roles · specs</li><li>connections/ s3 · postgres · mysql</li><li>snowflake · bigquery · azure_blob</li></ul></div>
+      <div class="cell"><h4>Data Doctor</h4><ul><li>doctor/ diagnose · checks_* · pii</li><li>agent_turn · proposals · questions</li><li>agent_apply · materialize · readiness</li><li>ai_guard · agent/egress.py</li></ul></div>
+      <div class="cell"><h4>Pipeline</h4><ul><li>pipeline.py (stage order)</li><li>stages/ ingest → … → export</li><li>AutoGluon in stages/train.py</li><li>registry.py (champion policy)</li></ul></div>
+      <div class="cell"><h4>Decide</h4><ul><li>decide/ ranking · contact_gate</li><li>contactability · offer_choice</li><li>arbitrate · treat_list · reasons</li></ul></div>
+      <div class="cell"><h4>Measure</h4><ul><li>measurement/ plan · measure · compare</li><li>holdout/ assign (salted) · flow</li><li>uplift/ learners · ope · drift</li></ul></div>
+      <div class="cell"><h4>Run orchestration</h4><ul><li>campaign_run.py CampaignRunner</li><li>runs.py JobSpec · jobs.py JobRunner</li><li>run_progress.py · scheduling/</li></ul></div>
+      <div class="cell"><h4>Governance</h4><ul><li>access/ users · roles · throttle</li><li>audit/ events · store · export</li><li>privacy/ consent · erasure · retention</li><li>compliance/ gate · optin · dlt</li><li>approvals.py · model_gates.py</li></ul></div>
+      <div class="cell"><h4>AI layer</h4><ul><li>ai_service.py slots: product, deliverable</li><li>ai_consent.py · llm.py · llm_http.py</li><li>generative/ RAG · guardrails · redaction</li></ul></div>
+      <div class="cell"><h4>Autonomy</h4><ul><li>loop.py · decide/ · learning/</li><li>channels/ SES · SMS · WhatsApp · Klaviyo</li><li>breakers · ratelimit · consent</li><li>mandate/ · inbox/ · gym/</li></ul></div>
+    </div>
+  </div>
+  <div class="down">protocols → adapters</div>
+
+  <div class="layer l-ext">
+    <div class="tag">Stores and external<small>chosen by engine/settings.py</small></div>
+    <div class="cells">
+      <div class="cell"><h4>Artefact storage</h4><ul><li>Storage protocol (engine/storage.py)</li><li>local filesystem | S3Storage</li><li>atomic writes (temp, fsync, replace)</li></ul></div>
+      <div class="cell"><h4>Metadata SQL</h4><ul><li>registry.db + platform.db (SQLite)</li><li>or RDS Postgres, one database</li><li>Alembic 0001 → 0010</li></ul></div>
+      <div class="cell"><h4>Config</h4><ul><li>configs/*.yaml (use cases, roles,</li><li>industries, guardrails, prompts)</li><li>SSM + Secrets Manager on AWS</li></ul></div>
+      <div class="cell"><h4>LLM providers</h4><ul><li>fake (tests) · Bedrock</li><li>OpenAI · Anthropic</li><li>any OpenAI-compatible URL</li></ul></div>
+      <div class="cell"><h4>Compute for runs</h4><ul><li>thread pool (local)</li><li>SageMaker jobs (sagemaker_jobs.py)</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="request">
+  <h2><span class="no">2</span>Request path</h2>
+  <p class="lead">One authenticated API call, from the browser to the stores and back. Identity never reads the request body, so a principal cannot be claimed by posting one. Every decision is written to the append-only <code>audit_events</code> table.</p>
+  <div class="panel scroll">
+  <svg viewBox="0 0 1120 570" role="img" aria-labelledby="sq-t sq-d"><title id="sq-t">Request lifecycle sequence</title><desc id="sq-d">Browser sends HTTPS with a bearer token to the load balancer, which forwards to the middleware stack, then identity resolution, route policy, the route handler, the engine and finally the stores, with an audit event appended and a JSON response returned.</desc>
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+    <g>
+      <rect class="bn" x="10" y="16" width="120" height="44" rx="6"/><text class="tw" x="70" y="38" text-anchor="middle" dominant-baseline="central">Browser</text>
+      <rect class="bx" x="140" y="16" width="120" height="44" rx="6"/><text class="t" x="200" y="38" text-anchor="middle" dominant-baseline="central">ALB</text>
+      <rect class="by" x="280" y="16" width="120" height="44" rx="6"/><text class="t" x="340" y="38" text-anchor="middle" dominant-baseline="central">Middleware</text>
+      <rect class="by" x="420" y="16" width="120" height="44" rx="6"/><text class="t" x="480" y="38" text-anchor="middle" dominant-baseline="central">Identity</text>
+      <rect class="by" x="560" y="16" width="120" height="44" rx="6"/><text class="t" x="620" y="38" text-anchor="middle" dominant-baseline="central">Route policy</text>
+      <rect class="bb" x="700" y="16" width="120" height="44" rx="6"/><text class="t" x="760" y="38" text-anchor="middle" dominant-baseline="central">Route handler</text>
+      <rect class="bb" x="840" y="16" width="120" height="44" rx="6"/><text class="t" x="900" y="38" text-anchor="middle" dominant-baseline="central">Engine</text>
+      <rect class="bx" x="980" y="16" width="130" height="44" rx="6"/><text class="t" x="1045" y="38" text-anchor="middle" dominant-baseline="central">Storage + SQL</text>
+    </g>
+    <line class="life" x1="70" y1="60" x2="70" y2="550"/><line class="life" x1="200" y1="60" x2="200" y2="550"/><line class="life" x1="340" y1="60" x2="340" y2="550"/><line class="life" x1="480" y1="60" x2="480" y2="550"/><line class="life" x1="620" y1="60" x2="620" y2="550"/><line class="life" x1="760" y1="60" x2="760" y2="550"/><line class="life" x1="900" y1="60" x2="900" y2="550"/><line class="life" x1="1045" y1="60" x2="1045" y2="550"/>
+
+    <text class="s" x="135" y="86" text-anchor="middle">HTTPS · Bearer</text><line class="e" x1="70" y1="94" x2="198" y2="94" marker-end="url(#a1)"/>
+    <text class="s" x="270" y="122" text-anchor="middle">TLS ends here</text><line class="e" x1="200" y1="130" x2="338" y2="130" marker-end="url(#a1)"/>
+    <rect class="by" x="286" y="146" width="108" height="50" rx="4"/><text class="s" x="340" y="162" text-anchor="middle">security headers</text><text class="s" x="340" y="176" text-anchor="middle">CORS allowlist</text><text class="s" x="340" y="190" text-anchor="middle">body size limit</text>
+    <text class="s" x="410" y="214" text-anchor="middle">resolve principal</text><line class="e" x1="340" y1="222" x2="478" y2="222" marker-end="url(#a1)"/>
+    <text class="s" x="762" y="246" text-anchor="middle">auth_mode=local: look up auth_session by token (TTL 8 h default)</text><line class="e" x1="480" y1="254" x2="1043" y2="254" marker-end="url(#a1)"/>
+    <text class="s" x="762" y="280" text-anchor="middle">Principal: user id + roles</text><line class="er" x1="1045" y1="288" x2="482" y2="288" marker-end="url(#a1)"/>
+    <text class="s" x="550" y="314" text-anchor="middle">(method, path)</text><line class="e" x1="480" y1="322" x2="618" y2="322" marker-end="url(#a1)"/>
+    <text class="td" x="345" y="348" text-anchor="middle">401 no session · 403 role too low · 503 auth off on prod</text><line class="deny" x1="620" y1="356" x2="72" y2="356" marker-end="url(#a1)"/>
+    <text class="s" x="690" y="382" text-anchor="middle">allowed</text><line class="e" x1="620" y1="390" x2="758" y2="390" marker-end="url(#a1)"/>
+    <text class="s" x="830" y="416" text-anchor="middle">service call</text><line class="e" x1="760" y1="424" x2="898" y2="424" marker-end="url(#a1)"/>
+    <text class="s" x="972" y="450" text-anchor="middle">get / put · SQL</text><line class="e" x1="900" y1="458" x2="1043" y2="458" marker-end="url(#a1)"/>
+    <text class="s" x="902" y="484" text-anchor="middle">append audit event (UPDATE/DELETE refused by DB)</text><line class="e" x1="760" y1="492" x2="1043" y2="492" marker-end="url(#a1)"/>
+    <text class="s" x="415" y="520" text-anchor="middle">JSON response</text><line class="er" x1="760" y1="528" x2="72" y2="528" marker-end="url(#a1)"/>
+  </svg>
+  </div>
+  <div class="legend"><span><span class="sw" style="background:var(--yellow-tint);border-color:var(--yellow-deep)"></span>security controls</span><span><span class="sw" style="background:var(--blue-tint);border-color:var(--navy2)"></span>application code</span><span>solid line = call · dashed = return · red = refusal</span></div>
+</section>
+
+<section id="campaign">
+  <h2><span class="no">3</span>Campaign run</h2>
+  <p class="lead">Pressing Start creates one small record on the server. A daemon thread calls <code>CampaignRunner.advance</code>, which reads the record, does what the current step allows and writes it back. It never blocks waiting on a child job, so the two-worker pool cannot starve. Closing the tab does not stop the run.</p>
+  <div class="panel scroll">
+  <svg viewBox="0 0 1120 620" role="img" aria-labelledby="cr-t cr-d"><title id="cr-t">Campaign run flow</title><desc id="cr-d">Start creates a campaign run record; the runner advances through four steps: train, score, list and campaign, each made of named stages, writing artefacts through the storage protocol.</desc>
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+    <rect class="bn" x="20" y="20" width="150" height="54" rx="6"/><text class="tw" x="95" y="40" text-anchor="middle" dominant-baseline="central">Start button</text><text class="s" x="95" y="59" text-anchor="middle" style="fill:#C9D6E3">wizard_views.js</text>
+    <rect class="bb" x="200" y="20" width="180" height="54" rx="6"/><text class="t" x="290" y="40" text-anchor="middle" dominant-baseline="central">POST campaign_runs</text><text class="s" x="290" y="59" text-anchor="middle">analyst role</text>
+    <rect class="bb" x="410" y="20" width="210" height="54" rx="6"/><text class="t" x="515" y="40" text-anchor="middle" dominant-baseline="central">Run record</text><text class="s" x="515" y="59" text-anchor="middle">campaign_runs/&lt;id&gt;/…json</text>
+    <rect class="bb" x="650" y="20" width="220" height="54" rx="6"/><text class="t" x="760" y="40" text-anchor="middle" dominant-baseline="central">CampaignRunner.advance</text><text class="s" x="760" y="59" text-anchor="middle">daemon tick, never waits</text>
+    <rect class="bx" x="900" y="20" width="200" height="54" rx="6"/><text class="t" x="1000" y="40" text-anchor="middle" dominant-baseline="central">JobRunner</text><text class="s" x="1000" y="59" text-anchor="middle">thread pool | SageMaker</text>
+    <line class="e" x1="170" y1="47" x2="198" y2="47" marker-end="url(#a2)"/><line class="e" x1="380" y1="47" x2="408" y2="47" marker-end="url(#a2)"/><line class="e" x1="620" y1="47" x2="648" y2="47" marker-end="url(#a2)"/><line class="e" x1="870" y1="47" x2="898" y2="47" marker-end="url(#a2)"/>
+    <path class="e" d="M760 74 V98 H145 V116" marker-end="url(#a2)"/>
+    <text class="s" x="452" y="92" text-anchor="middle">one step per tick</text>
+
+    <rect class="by" x="20" y="118" width="250" height="52" rx="6"/><text class="t" x="145" y="137" text-anchor="middle" dominant-baseline="central">1 · train</text><text class="s" x="145" y="156" text-anchor="middle">70% of the progress bar</text>
+    <rect class="by" x="300" y="118" width="250" height="52" rx="6"/><text class="t" x="425" y="137" text-anchor="middle" dominant-baseline="central">2 · score</text><text class="s" x="425" y="156" text-anchor="middle">20%</text>
+    <rect class="by" x="580" y="118" width="250" height="52" rx="6"/><text class="t" x="705" y="137" text-anchor="middle" dominant-baseline="central">3 · list</text><text class="s" x="705" y="156" text-anchor="middle">5% · who to contact</text>
+    <rect class="by" x="860" y="118" width="240" height="52" rx="6"/><text class="t" x="980" y="137" text-anchor="middle" dominant-baseline="central">4 · campaign</text><text class="s" x="980" y="156" text-anchor="middle">5% · record and plan</text>
+    <line class="e" x1="270" y1="144" x2="298" y2="144" marker-end="url(#a2)"/><line class="e" x1="550" y1="144" x2="578" y2="144" marker-end="url(#a2)"/><line class="e" x1="830" y1="144" x2="858" y2="144" marker-end="url(#a2)"/>
+
+    <g>
+      <line class="e" x1="145" y1="170" x2="145" y2="192"/>
+      <rect class="bx" x="40" y="194" width="210" height="30" rx="4"/><text class="s" x="145" y="213" text-anchor="middle">ingest</text>
+      <rect class="bx" x="40" y="230" width="210" height="30" rx="4"/><text class="s" x="145" y="249" text-anchor="middle">validate</text>
+      <rect class="bx" x="40" y="266" width="210" height="30" rx="4"/><text class="s" x="145" y="285" text-anchor="middle">prepare (rows / features, DEC-046)</text>
+      <rect class="bx" x="40" y="302" width="210" height="30" rx="4"/><text class="s" x="145" y="321" text-anchor="middle">split (held-out test)</text>
+      <rect class="by" x="40" y="338" width="210" height="30" rx="4"/><text class="s" x="145" y="357" text-anchor="middle">train · AutoGluon</text>
+      <rect class="bx" x="40" y="374" width="210" height="30" rx="4"/><text class="s" x="145" y="393" text-anchor="middle">evaluate → evaluation.json</text>
+      <rect class="bx" x="40" y="410" width="210" height="30" rx="4"/><text class="s" x="145" y="429" text-anchor="middle">explain</text>
+      <rect class="bx" x="40" y="446" width="210" height="30" rx="4"/><text class="s" x="145" y="465" text-anchor="middle">register → model_version</text>
+    </g>
+    <g>
+      <line class="e" x1="425" y1="170" x2="425" y2="192"/>
+      <rect class="bx" x="320" y="194" width="210" height="30" rx="4"/><text class="s" x="425" y="213" text-anchor="middle">ingest</text>
+      <rect class="bx" x="320" y="230" width="210" height="30" rx="4"/><text class="s" x="425" y="249" text-anchor="middle">validate against schema</text>
+      <rect class="bx" x="320" y="266" width="210" height="30" rx="4"/><text class="s" x="425" y="285" text-anchor="middle">prepare (same recipe)</text>
+      <rect class="by" x="320" y="302" width="210" height="30" rx="4"/><text class="s" x="425" y="321" text-anchor="middle">predict · champion model</text>
+      <rect class="bx" x="320" y="338" width="210" height="30" rx="4"/><text class="s" x="425" y="357" text-anchor="middle">explain rows (reasons)</text>
+      <rect class="bx" x="320" y="374" width="210" height="30" rx="4"/><text class="s" x="425" y="393" text-anchor="middle">actions (next step)</text>
+      <rect class="bx" x="320" y="410" width="210" height="30" rx="4"/><text class="s" x="425" y="429" text-anchor="middle">export</text>
+    </g>
+    <g>
+      <line class="e" x1="705" y1="170" x2="705" y2="192"/>
+      <rect class="bx" x="600" y="194" width="210" height="30" rx="4"/><text class="s" x="705" y="213" text-anchor="middle">decide/ranking.py</text>
+      <rect class="bx" x="600" y="230" width="210" height="30" rx="4"/><text class="s" x="705" y="249" text-anchor="middle">contactability.py</text>
+      <rect class="by" x="600" y="266" width="210" height="30" rx="4"/><text class="s" x="705" y="285" text-anchor="middle">contact_gate.py (consent)</text>
+      <rect class="bx" x="600" y="302" width="210" height="30" rx="4"/><text class="s" x="705" y="321" text-anchor="middle">offer_choice.py · arbitrate</text>
+      <rect class="bx" x="600" y="338" width="210" height="30" rx="4"/><text class="s" x="705" y="357" text-anchor="middle">holdout/assign.py (salted)</text>
+      <rect class="bx" x="600" y="374" width="210" height="30" rx="4"/><text class="s" x="705" y="393" text-anchor="middle">treat_list.py → contact list</text>
+    </g>
+    <g>
+      <line class="e" x1="980" y1="170" x2="980" y2="192"/>
+      <rect class="bx" x="875" y="194" width="210" height="30" rx="4"/><text class="s" x="980" y="213" text-anchor="middle">campaign row (SQL)</text>
+      <rect class="bx" x="875" y="230" width="210" height="30" rx="4"/><text class="s" x="980" y="249" text-anchor="middle">measurement/plan.py</text>
+      <rect class="by" x="875" y="266" width="210" height="30" rx="4"/><text class="s" x="980" y="285" text-anchor="middle">approval by approver role</text>
+      <rect class="bx" x="875" y="302" width="210" height="30" rx="4"/><text class="s" x="980" y="321" text-anchor="middle">schedule (scheduling/)</text>
+      <rect class="bx" x="875" y="338" width="210" height="30" rx="4"/><text class="s" x="980" y="357" text-anchor="middle">download after approval</text>
+    </g>
+
+    <rect class="zone" x="20" y="500" width="1080" height="96" rx="8"/>
+    <text class="z" x="40" y="524">WRITTEN THROUGH STORAGE (ATOMIC)</text>
+    <text class="s" x="40" y="548">status.json · run.json (polled by the Running screen) · run_manifest.json (read later) · evaluation.json</text>
+    <text class="s" x="40" y="568">model artefacts (AutoGluon needs local_path()) · contact list · campaign_run.json · SQL rows: run, model_version, model_decision, campaign</text>
+    <text class="s" x="40" y="588">Champion challenger: should_promote() is a pure function; head-to-head is re-scored on the challenger's own test split.</text>
+  </svg>
+  </div>
+  <div class="legend"><span><span class="sw" style="background:var(--yellow-tint);border-color:var(--yellow-deep)"></span>model or gate step</span><span><span class="sw" style="background:var(--surface)"></span>stage (engine/stages/*.py)</span></div>
+</section>
+
+<section id="doctor">
+  <h2><span class="no">4</span>Data Doctor and the AI gates</h2>
+  <p class="lead">Rules run first on every file. The AI only adds questions and suggested fixes, and only after three gates. It never edits data: our code applies a change once a person says yes. With no AI connected the top and bottom lanes still run end to end.</p>
+  <div class="panel scroll">
+  <svg viewBox="0 0 1120 360" role="img" aria-labelledby="dd-t dd-d"><title id="dd-t">Data Doctor flow</title><desc id="dd-d">Upload, intake parsing, rules checks, questions and proposed fixes, human approval; an optional AI branch passes consent, a spending guard and a default-deny egress mask before reaching the provider; approved fixes are applied by code, saved as a recipe and checked for readiness.</desc>
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+    <rect class="bn" x="20" y="20" width="150" height="56" rx="6"/><text class="tw" x="95" y="40" text-anchor="middle" dominant-baseline="central">Upload or table</text><text class="s" x="95" y="60" text-anchor="middle" style="fill:#C9D6E3">uploads · connections</text>
+    <rect class="bb" x="200" y="20" width="170" height="56" rx="6"/><text class="t" x="285" y="40" text-anchor="middle" dominant-baseline="central">Intake</text><text class="s" x="285" y="60" text-anchor="middle">intake/ excel, grid</text>
+    <rect class="bb" x="400" y="20" width="200" height="56" rx="6"/><text class="t" x="500" y="40" text-anchor="middle" dominant-baseline="central">Rules checks</text><text class="s" x="500" y="60" text-anchor="middle">diagnose · checks_* · pii</text>
+    <rect class="bb" x="630" y="20" width="200" height="56" rx="6"/><text class="t" x="730" y="40" text-anchor="middle" dominant-baseline="central">Questions + fixes</text><text class="s" x="730" y="60" text-anchor="middle">questions · proposals</text>
+    <rect class="by" x="860" y="20" width="240" height="56" rx="6"/><text class="t" x="980" y="40" text-anchor="middle" dominant-baseline="central">Person approves</text><text class="s" x="980" y="60" text-anchor="middle">AI items never pre-ticked</text>
+    <line class="e" x1="170" y1="48" x2="198" y2="48" marker-end="url(#a3)"/><line class="e" x1="370" y1="48" x2="398" y2="48" marker-end="url(#a3)"/><line class="e" x1="600" y1="48" x2="628" y2="48" marker-end="url(#a3)"/><line class="e" x1="830" y1="48" x2="858" y2="48" marker-end="url(#a3)"/>
+
+    <rect class="zone" x="250" y="130" width="710" height="90" rx="8"/>
+    <text class="z" x="266" y="148">OPTIONAL AI BRANCH</text>
+    <path class="e" d="M440 76 V112 H335 V158" marker-end="url(#a3)"/>
+    <rect class="by" x="262" y="160" width="150" height="50" rx="6"/><text class="t" x="337" y="177" text-anchor="middle" dominant-baseline="central">1 Consent</text><text class="s" x="337" y="196" text-anchor="middle">ai_consent.json</text>
+    <rect class="by" x="432" y="160" width="150" height="50" rx="6"/><text class="t" x="507" y="177" text-anchor="middle" dominant-baseline="central">2 AiGuard</text><text class="s" x="507" y="196" text-anchor="middle">tokens + calls / case</text>
+    <rect class="by" x="602" y="160" width="170" height="50" rx="6"/><text class="t" x="687" y="177" text-anchor="middle" dominant-baseline="central">3 Egress mask</text><text class="s" x="687" y="196" text-anchor="middle">default-deny, SAFE_KEYS</text>
+    <rect class="bx" x="792" y="160" width="155" height="50" rx="6"/><text class="t" x="869" y="177" text-anchor="middle" dominant-baseline="central">LLM provider</text><text class="s" x="869" y="196" text-anchor="middle">product slot</text>
+    <line class="e" x1="412" y1="185" x2="430" y2="185" marker-end="url(#a3)"/><line class="e" x1="582" y1="185" x2="600" y2="185" marker-end="url(#a3)"/><line class="e" x1="772" y1="185" x2="790" y2="185" marker-end="url(#a3)"/>
+    <path class="er" d="M869 160 V116 H760 V78" marker-end="url(#a3)"/>
+    <text class="s" x="815" y="110" text-anchor="middle">suggestions only</text>
+
+    <path class="e" d="M1020 76 V268" marker-end="url(#a3)"/>
+    <rect class="bb" x="860" y="270" width="240" height="56" rx="6"/><text class="t" x="980" y="290" text-anchor="middle" dominant-baseline="central">Our code applies</text><text class="s" x="980" y="310" text-anchor="middle">agent_apply · materialize</text>
+    <rect class="bb" x="630" y="270" width="200" height="56" rx="6"/><text class="t" x="730" y="290" text-anchor="middle" dominant-baseline="central">Recipe saved</text><text class="s" x="730" y="310" text-anchor="middle">replays next month</text>
+    <rect class="bb" x="400" y="270" width="200" height="56" rx="6"/><text class="t" x="500" y="290" text-anchor="middle" dominant-baseline="central">Readiness check</text><text class="s" x="500" y="310" text-anchor="middle">will training fail?</text>
+    <rect class="bn" x="200" y="270" width="170" height="56" rx="6"/><text class="tw" x="285" y="290" text-anchor="middle" dominant-baseline="central">Suggestions</text><text class="s" x="285" y="310" text-anchor="middle" style="fill:#C9D6E3">campaigns it can run</text>
+    <line class="e" x1="860" y1="298" x2="832" y2="298" marker-end="url(#a3)"/><line class="e" x1="630" y1="298" x2="602" y2="298" marker-end="url(#a3)"/><line class="e" x1="400" y1="298" x2="372" y2="298" marker-end="url(#a3)"/>
+    <text class="s" x="20" y="250">Refusal at any gate: the Doctor says so plainly</text>
+    <text class="s" x="20" y="266">and continues on rules alone.</text>
+  </svg>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel"><h3 style="margin-top:0">Two AI slots (engine/ai_service.py)</h3><table><tr><th>Slot</th><th>Used for</th><th>Sees</th></tr><tr><td><code>product</code></td><td>Guided-setup chat, Doctor review</td><td>Column names and masked samples</td></tr><tr><td><code>deliverable</code></td><td>Customer-facing text (win-back copy, root-cause summaries)</td><td>Passes <code>generative/guardrails.py</code>: rules first, then LLM judges</td></tr></table></div>
+    <div class="panel"><h3 style="margin-top:0">MCP result gate (api/mcp/gate.py)</h3><p style="margin:0;font-size:13.5px">Results go to another company's model, so every string is treated as a prompt. Invisible characters are removed, caller arguments are not echoed, and third-party strings such as column names are neutralised before leaving. Only <code>read</code> and <code>propose</code> scopes exist.</p></div>
+  </div>
+</section>
+
+<section id="data">
+  <h2><span class="no">5</span>Data model</h2>
+  <p class="lead">Structured metadata lives in SQL; large and per-run documents live in the artefact store. Locally these are two SQLite files; on AWS both are one RDS Postgres database with the schema owned by Alembic.</p>
+  <div class="grid2">
+    <div class="panel"><h3 style="margin-top:0">SQL tables by migration</h3>
+      <table>
+        <tr><th>Migration</th><th>Tables</th></tr>
+        <tr><td><code>0001_initial</code></td><td><code>run</code>, <code>model_version</code></td></tr>
+        <tr><td><code>0002_access_audit</code></td><td><code>platform_user</code>, <code>auth_session</code>, <code>audit_events</code> (append-only)</td></tr>
+        <tr><td><code>0003_privacy</code></td><td><code>consent_record</code>, <code>erasure_request</code>, <code>erasure_progress</code></td></tr>
+        <tr><td><code>0004_scheduling</code></td><td><code>schedule</code>, <code>schedule_firing</code>, <code>alert</code></td></tr>
+        <tr><td><code>0005_plan_d</code></td><td><code>model_decision</code>, <code>model_retrain_flag</code>, <code>platform_setting</code></td></tr>
+        <tr><td><code>0006_campaigns</code></td><td><code>campaign</code></td></tr>
+        <tr><td><code>0007</code> / <code>0008</code></td><td>consent channel and lawful-basis columns</td></tr>
+        <tr><td><code>0009</code> / <code>0010</code></td><td>agentic ledger and workspace log</td></tr>
+      </table>
+    </div>
+    <div class="panel"><h3 style="margin-top:0">Artefact store keys</h3>
+      <table>
+        <tr><th>Key prefix</th><th>Holds</th></tr>
+        <tr><td><code>runs/&lt;id&gt;/</code></td><td>status.json, run.json, run_manifest.json, evaluation.json, model files, scores</td></tr>
+        <tr><td><code>campaign_runs/&lt;id&gt;/</code></td><td>campaign_run.json step record</td></tr>
+        <tr><td><code>cases/&lt;client&gt;/</code></td><td>Doctor case files, decisions, recipe, <code>ai_consent.json</code></td></tr>
+        <tr><td><code>ai_service/&lt;slot&gt;.json</code></td><td>which provider and model each slot uses</td></tr>
+        <tr><td>audit export bucket</td><td>exported audit batches, S3 Object Lock (compliance mode)</td></tr>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted);margin:.6rem 0 0">Keys are opaque posix strings checked by one validation gate. Writes are atomic so a crash never leaves half a JSON file.</p>
+    </div>
+  </div>
+</section>
+
+<section id="aws">
+  <h2><span class="no">6</span>AWS deployment</h2>
+  <p class="lead">One CDK app in <code>infra/</code>, eight stacks deployed in one direction. Everything that runs sits in private subnets. The task definition sets only three environment variables; the rest comes from SSM and Secrets Manager so those parameters stay authoritative.</p>
+  <div class="panel scroll">
+  <svg viewBox="0 0 1120 590" role="img" aria-labelledby="aw-t aw-d"><title id="aw-t">AWS deployment</title><desc id="aw-d">Users reach an application load balancer in public subnets; ECS Fargate, RDS Postgres and SageMaker jobs run in private subnets; the service reaches S3, KMS, ECR, SSM, Secrets Manager, EventBridge, SNS, CloudWatch and Budgets through VPC endpoints or a NAT gateway.</desc>
+    <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+    <rect class="bn" x="20" y="96" width="130" height="54" rx="6"/><text class="tw" x="85" y="116" text-anchor="middle" dominant-baseline="central">Users</text><text class="s" x="85" y="135" text-anchor="middle" style="fill:#C9D6E3">browser · MCP</text>
+    <rect class="bx" x="20" y="380" width="130" height="64" rx="6"/><text class="t" x="85" y="400" text-anchor="middle" dominant-baseline="central">LLM providers</text><text class="s" x="85" y="418" text-anchor="middle">OpenAI · Anthropic</text><text class="s" x="85" y="433" text-anchor="middle">(Bedrock in AWS)</text>
+    <rect class="bx" x="20" y="466" width="130" height="64" rx="6"/><text class="t" x="85" y="486" text-anchor="middle" dominant-baseline="central">Client data</text><text class="s" x="85" y="504" text-anchor="middle">Postgres · MySQL</text><text class="s" x="85" y="519" text-anchor="middle">Snowflake · BigQuery</text>
+
+    <rect class="zone" x="170" y="20" width="930" height="550" rx="12"/><text class="z" x="186" y="42">AWS ACCOUNT · ONE REGION</text>
+    <rect class="zone2" x="190" y="56" width="560" height="350" rx="10"/><text class="z" x="206" y="76">VPC · infra/network.py</text>
+    <rect class="bx" x="210" y="88" width="520" height="76" rx="8" style="fill-opacity:.6"/><text class="s" x="222" y="104">public subnets</text>
+    <rect class="bb" x="230" y="110" width="220" height="46" rx="6"/><text class="t" x="340" y="126" text-anchor="middle" dominant-baseline="central">Application LB</text><text class="s" x="340" y="145" text-anchor="middle">HTTPS listener</text>
+    <rect class="bx" x="210" y="180" width="520" height="212" rx="8" style="fill-opacity:.6"/><text class="s" x="222" y="196">private subnets</text>
+    <rect class="by" x="230" y="204" width="220" height="70" rx="6"/><text class="t" x="340" y="226" text-anchor="middle" dominant-baseline="central">ECS Fargate service</text><text class="s" x="340" y="246" text-anchor="middle">uvicorn api.main:app</text><text class="s" x="340" y="262" text-anchor="middle">image from ECR</text>
+    <rect class="bb" x="480" y="204" width="230" height="70" rx="6"/><text class="t" x="595" y="226" text-anchor="middle" dominant-baseline="central">RDS PostgreSQL</text><text class="s" x="595" y="246" text-anchor="middle">rds.force_ssl=1 · encrypted</text><text class="s" x="595" y="262" text-anchor="middle">backed up · Alembic schema</text>
+    <rect class="bx" x="230" y="314" width="240" height="56" rx="6"/><text class="t" x="350" y="332" text-anchor="middle" dominant-baseline="central">Endpoints or NAT</text><text class="s" x="350" y="352" text-anchor="middle">cost choice, network.py</text>
+    <rect class="bb" x="490" y="314" width="220" height="56" rx="6"/><text class="t" x="600" y="332" text-anchor="middle" dominant-baseline="central">SageMaker jobs</text><text class="s" x="600" y="352" text-anchor="middle">created per run, role only</text>
+    <path class="e" d="M150 123 H228" marker-end="url(#a4)"/>
+    <line class="e" x1="340" y1="156" x2="340" y2="202" marker-end="url(#a4)"/>
+    <line class="e" x1="450" y1="239" x2="478" y2="239" marker-end="url(#a4)"/>
+    <line class="e" x1="300" y1="274" x2="300" y2="312" marker-end="url(#a4)"/>
+    <path class="e" d="M420 274 V294 H600 V312" marker-end="url(#a4)"/>
+    <path class="e" d="M230 342 H165 V410 H152" marker-end="url(#a4)"/>
+    <path class="e" d="M350 370 V398 H766" marker-end="url(#a4)"/>
+    <text class="s" x="560" y="392" text-anchor="middle">private access to AWS APIs</text>
+    <line class="e" x1="770" y1="70" x2="770" y2="530" style="stroke-dasharray:2 3"/>
+
+    <rect class="bb" x="790" y="56" width="290" height="48" rx="6"/><text class="t" x="806" y="74" dominant-baseline="central">S3 artefact bucket + KMS key</text><text class="s" x="806" y="93">storage.py · SSE-KMS when key set</text>
+    <rect class="bx" x="790" y="112" width="290" height="48" rx="6"/><text class="t" x="806" y="130" dominant-baseline="central">ECR image repository</text><text class="s" x="806" y="149">storage.py</text>
+    <rect class="by" x="790" y="168" width="290" height="48" rx="6"/><text class="t" x="806" y="186" dominant-baseline="central">Audit export bucket</text><text class="s" x="806" y="205">Object Lock, compliance mode</text>
+    <rect class="by" x="790" y="224" width="290" height="48" rx="6"/><text class="t" x="806" y="242" dominant-baseline="central">SSM Parameter Store + Secrets</text><text class="s" x="806" y="261">engine/aws/secrets.py</text>
+    <rect class="bx" x="790" y="280" width="290" height="48" rx="6"/><text class="t" x="806" y="298" dominant-baseline="central">EventBridge Scheduler</text><text class="s" x="806" y="317">one schedule per Schedule row</text>
+    <rect class="bx" x="790" y="336" width="290" height="48" rx="6"/><text class="t" x="806" y="354" dominant-baseline="central">SNS alert topic</text><text class="s" x="806" y="373">alert_backend=sns</text>
+    <rect class="bx" x="790" y="392" width="290" height="48" rx="6"/><text class="t" x="806" y="410" dominant-baseline="central">CloudWatch</text><text class="s" x="806" y="429">logs · EMF metrics · alarms</text>
+    <rect class="bx" x="790" y="448" width="290" height="48" rx="6"/><text class="t" x="806" y="466" dominant-baseline="central">AWS Budgets</text><text class="s" x="806" y="485">only if an amount is set</text>
+
+    <rect class="bx" x="190" y="426" width="560" height="120" rx="8"/>
+    <text class="z" x="206" y="448">CDK STACK ORDER · NOTHING POINTS BACKWARDS</text>
+    <text class="s" x="206" y="472">network → storage → observability → database → sagemaker</text>
+    <text class="s" x="206" y="490">→ compute → operations → budgets</text>
+    <text class="s" x="206" y="514">observability before database: it owns the RDS log group retention</text>
+    <text class="s" x="206" y="532">sagemaker before compute: iam:PassRole must name an existing role</text>
+  </svg>
+  </div>
+</section>
+
+<section id="switches">
+  <h2><span class="no">7</span>Backend switches</h2>
+  <p class="lead">One codebase runs on a laptop and on AWS. Each seam is a setting in <code>engine/settings.py</code> (env prefix <code>MARKETING_AI_</code>), merged lowest-first from SSM, the app secret, then the process environment.</p>
+  <div class="panel scroll">
+    <table>
+      <tr><th>Setting</th><th>Laptop default</th><th>AWS value</th><th>Implementation</th></tr>
+      <tr><td><code>storage_backend</code></td><td>local</td><td>s3</td><td><code>engine/storage.py</code> · <code>engine/aws/s3_storage.py</code></td></tr>
+      <tr><td><code>metadata_backend</code></td><td>sqlite</td><td>postgres</td><td><code>engine/registry.py</code> · <code>engine/platform_db.py</code> · <code>engine/aws/postgres.py</code></td></tr>
+      <tr><td><code>job_backend</code></td><td>thread</td><td>sagemaker</td><td><code>engine/jobs.py</code> · <code>engine/aws/sagemaker_jobs.py</code></td></tr>
+      <tr><td><code>llm_backend</code></td><td>fake</td><td>bedrock (or per-slot provider)</td><td><code>engine/llm.py</code> · <code>engine/llm_http.py</code> · <code>engine/ai_service.py</code></td></tr>
+      <tr><td><code>auth_mode</code></td><td>off</td><td>local</td><td><code>engine/access/identity.py</code>; off on prod answers 503</td></tr>
+      <tr><td><code>scheduler_backend</code></td><td>none / local</td><td>eventbridge</td><td><code>engine/scheduling/scheduler.py</code></td></tr>
+      <tr><td><code>alert_backend</code></td><td>log</td><td>sns</td><td><code>engine/scheduling/alerts.py</code></td></tr>
+      <tr><td><code>metrics_backend</code></td><td>none</td><td>emf</td><td><code>engine/aws/metrics.py</code></td></tr>
+      <tr><td><code>log_format</code></td><td>text</td><td>json</td><td><code>engine/utils/logging.py</code></td></tr>
+      <tr><td><code>cors_origins</code></td><td>*</td><td>explicit list (* refused on prod)</td><td><code>api/hardening.py</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="review">
+  <h2><span class="no">8</span>Review notes</h2>
+  <p class="lead">Controls already in place, and points a reviewer should decide on. These come from reading the code and settings, not from a security test.</p>
+  <h3>In place</h3>
+  <div class="grid2">
+    <div class="flag"><h4><span class="sev ok">ok</span>Fail-closed access</h4><p>Every route has a RoutePolicy entry or a test fails. <code>auth_mode=off</code> on prod answers 503 instead of opening the API.</p></div>
+    <div class="flag"><h4><span class="sev ok">ok</span>Tamper-evident audit</h4><p><code>audit_events</code> refuses UPDATE and DELETE in the database itself; exports go to an Object Lock bucket.</p></div>
+    <div class="flag"><h4><span class="sev ok">ok</span>AI data boundary</h4><p>Consent per client, spending limit per case, and a default-deny egress mask before any model call. One shared PII detector (<code>engine/pii.py</code>).</p></div>
+    <div class="flag"><h4><span class="sev ok">ok</span>Encryption in transit and at rest</h4><p>RDS forces TLS and is encrypted; S3 uses a KMS key; sign-in errors do not reveal which accounts exist.</p></div>
+    <div class="flag"><h4><span class="sev ok">ok</span>DPDP Act support</h4><p>Consent records with channel and lawful basis, erasure requests with progress tracking, and retention rules in <code>engine/privacy/</code>.</p></div>
+    <div class="flag"><h4><span class="sev ok">ok</span>Human approval</h4><p>Data fixes, model promotion and contact-list download all need a person with the right role; MCP has no approve scope.</p></div>
+  </div>
+  <h3>For the reviewer to decide</h3>
+  <div class="grid2">
+    <div class="flag"><h4><span class="sev r">decide</span>No SSO yet</h4><p>Sign-in uses built-in users (<code>auth_mode=local</code>) with a bearer token. Enterprise clients usually expect SAML or OIDC through their own identity provider and MFA.</p></div>
+    <div class="flag"><h4><span class="sev r">decide</span>Data leaving AWS</h4><p>With the OpenAI or Anthropic slots, masked samples leave the AWS account. Under the DPDP Act this needs a documented cross-border position; Bedrock keeps it inside AWS.</p></div>
+    <div class="flag"><h4><span class="sev r">decide</span>Conditional S3 encryption header</h4><p><code>S3Storage</code> sends SSE-KMS headers only when <code>s3_kms_key_id</code> is set. Confirm the key is always set on staging and prod so customer files are never stored with default encryption only.</p></div>
+    <div class="flag"><h4><span class="sev r">decide</span>Local stack credentials</h4><p><code>docker-compose.yml</code> has a plaintext Postgres user and password. It is a throwaway database on tmpfs, but keep it out of any shared or deployed environment.</p></div>
+    <div class="flag"><h4><span class="sev r">decide</span>Token storage in the browser</h4><p>The UI sends <code>Authorization: Bearer</code>. Confirm where the token is kept in the browser and that the 8-hour session lifetime suits the client's policy.</p></div>
+    <div class="flag"><h4><span class="sev r">decide</span>Outbound channels</h4><p><code>autonomy/channels</code> can send through SES, SMS, WhatsApp and Klaviyo. Confirm which channels are switched on per deployment and that consent checks cover each one.</p></div>
+  </div>
+</section>
+
+<footer>Drawn from the repository on branch <code>version-2</code> (24 Nov 2026), working tree with uncommitted changes. Sources: <code>README.md</code>, <code>infra/README.md</code>, module docstrings in <code>api/</code>, <code>engine/</code>, <code>infra/</code>, and <code>alembic/versions/</code>. Classification: internal, Minfy Technologies.</footer>
+</main>

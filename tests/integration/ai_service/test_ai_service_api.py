@@ -137,7 +137,8 @@ def test_an_unknown_slot_is_404_on_every_route(api: _Recorder) -> None:
         assert response.status_code == 404 and response.json()["detail"]["code"] == "AI_SLOT_UNKNOWN"
 
 
-def test_access_policy_reads_are_viewer_and_everything_else_is_analyst() -> None:
+def test_access_policy_reads_are_viewer_and_everything_else_is_admin() -> None:
+    """Connecting an AI service is a system setting, as the AWS connection is: Admin (it holds a provider's keys)."""
     assert policy_for("GET", "/ai-service").role is Role.VIEWER  # type: ignore[union-attr]
     for method, path in (
         ("PUT", "/ai-service/{slot}"),
@@ -145,7 +146,7 @@ def test_access_policy_reads_are_viewer_and_everything_else_is_analyst() -> None
         ("POST", "/ai-service/{slot}/models"),
         ("DELETE", "/ai-service/{slot}"),
     ):
-        assert policy_for(method, path).role is Role.ANALYST  # type: ignore[union-attr]
+        assert policy_for(method, path).role is Role.ADMIN  # type: ignore[union-attr]
 
 
 # --- saving ------------------------------------------------------------------------------------

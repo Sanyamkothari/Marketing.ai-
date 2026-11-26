@@ -71,6 +71,9 @@ const json = (method, payload) => ({
 export const postLogin = (username, password) => request("/auth/login", json("POST", { username, password }));
 
 /** Revokes this browser's session on the server. */
+/** The local demo's sign-in, or 404 when there is none (`GET /auth/demo-login`: local demo only). */
+export const getDemoLogin = () => request("/auth/demo-login");
+
 export const postLogout = () => request("/auth/logout", { method: "POST" });
 
 /** `MeResponse`: the principal, `auth_mode` and one `PermissionView` per declared route. */

@@ -1765,8 +1765,31 @@ def list_use_case_ids(root: Path | None = None) -> tuple[str, ...]:
     return _USE_CASE_IDS[base][1]
 
 
+#: A goal a customer wrote and approved (`engine/custom_goals`): its id starts with this, and its file lives with
+#: the client's data in `<data_dir>/custom_goals/`, never in the repository's `configs/use_cases/`. Built-in ids
+#: never start with it, so no built-in goal, listing or test ever reads that folder.
+CUSTOM_GOAL_PREFIX: Final[str] = "custom-"
+
+
+def custom_goals_dir() -> Path:
+    """Where approved custom goals are kept: `<data_dir>/custom_goals/`."""
+    return Path(settings().data_dir) / "custom_goals"
+
+
+def custom_goal_path(use_case_id: str) -> Path:
+    return custom_goals_dir() / f"{use_case_id.replace('-', '_')}.yaml"
+
+
+def is_custom_goal(use_case_id: str) -> bool:
+    """A `custom-` id whose approved file exists."""
+    return use_case_id.startswith(CUSTOM_GOAL_PREFIX) and custom_goal_path(use_case_id).is_file()
+
+
 def use_case_path(use_case_id: str, root: Path | None = None) -> Path:
-    return config_root(root) / "use_cases" / f"{use_case_id.replace('-', '_')}.yaml"
+    path = config_root(root) / "use_cases" / f"{use_case_id.replace('-', '_')}.yaml"
+    if use_case_id.startswith(CUSTOM_GOAL_PREFIX) and not path.is_file():
+        return custom_goal_path(use_case_id)
+    return path
 
 
 def load_use_case_document(use_case_id: str, root: Path | None = None) -> dict[str, Any]:

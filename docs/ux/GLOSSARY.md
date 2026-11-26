@@ -69,3 +69,9 @@ Prediction keep their names and sit under "More goals" on Home, because they con
 | `card-default-propensity` | Find card accounts likely to miss a payment |
 | `first-purchase-propensity` | Find browsers likely to buy for the first time |
 | `criteo-uplift` | Show ads where they change what people do |
+| `next-best-time` | Send when each customer is most likely to read |
+| `next-best-channel` | Reach each customer on the channel they answer |
+| `insurance-cross-sell` | Offer an extra policy to customers likely to take it |
+| `bank-term-deposit` | Find clients likely to take a term deposit |
+| `customer-spend` | See how much each customer is likely to spend |
+| `retail-win-back` | Bring back shoppers who stopped buying |

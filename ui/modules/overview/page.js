@@ -312,8 +312,13 @@ export function runsToShow(runs, overview, now = Date.now()) {
   return shown.slice(0, 3);
 }
 
-function runsHtml(runs) {
+function runsHtml(runs, overview = null) {
   if (!runs.length) return "";
+  // Name each row by its campaign when the overview knows it, so two ready lists are not both just "Campaign".
+  const nameOf = (id) => {
+    const found = ((overview && overview.campaigns) || []).find((c) => c.campaign_id === id);
+    return found && found.name ? shortName(found.name) : null;
+  };
   const ready = runs.some((view) => view.record.state === "done");
   const rows = runs
     .map(({ record, summary }) => {
@@ -322,7 +327,7 @@ function runsHtml(runs) {
       const label = done ? "Review and download" : record.state === "running" ? "See progress" : "Open";
       const line = done ? "Your campaign is ready." : summary;
       return `<li class="ovp-row" data-run-row="${esc(record.campaign_run_id)}" data-run-state="${esc(record.state)}"><div class="ovp-row-main"><span class="ov-row-name">${esc(
-        goalName(record.use_case_id),
+        nameOf(record.campaign_id) || goalName(record.use_case_id),
       )}</span><span class="ov-row-next">${esc(line)}</span></div>${button({ label, href, kind: "secondary", size: "sm", attrs: "data-run-link" })}</li>`;
     })
     .join("");
@@ -393,7 +398,7 @@ export function overviewHtml({ overview = null, error = null, places = DEFAULT_P
     // The checklist leads while it shows (a first visit's guide); attention, value and live keep the plan's order.
     const check = showChecklist(overview.checklist, checklistHidden) ? checklistHtml(overview, places) : "";
     const shownRuns = runsToShow(runs, overview);
-    body = `${runsHtml(shownRuns)}<div class="ov-grid ovp-grid${check ? " has-check" : ""}">${check}${attentionHtml(overview, places, shownRuns)}${valueHtml(
+    body = `${runsHtml(shownRuns, overview)}<div class="ov-grid ovp-grid${check ? " has-check" : ""}">${check}${attentionHtml(overview, places, shownRuns)}${valueHtml(
       overview,
       places,
     )}${liveHtml(overview, places)}</div>`;

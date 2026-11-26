@@ -30,6 +30,8 @@ const CSS = `
 /* step 1: the goal cards - an icon, the name, the stage as a quiet tag; a lift on hover, a brand edge when chosen */
 .cw .cw-section-title{margin:0 0 var(--s4, 16px)}
 .cw .cw-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s4, 16px)}
+.cw .cw-groups{display:flex;flex-direction:column;gap:var(--s5, 24px)}
+.cw .cw-group-h{margin:0 0 var(--s3, 12px);font-size:13px;line-height:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .cw .cw-goal{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3, 12px);min-height:156px;padding:20px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg, 12px);font:inherit;color:inherit;cursor:pointer;transition:transform var(--dur, 140ms) var(--ease, ease-out),box-shadow var(--dur, 140ms) var(--ease, ease-out),border-color var(--dur, 140ms) var(--ease, ease-out),background-color var(--dur, 140ms) var(--ease, ease-out)}
 .cw .cw-goal:hover{transform:translateY(-2px);border-color:var(--brand-200);box-shadow:0 6px 16px rgba(16,24,40,.08),0 1px 3px rgba(16,24,40,.06)}
 .cw .cw-goal:active{transform:translateY(0);box-shadow:0 1px 2px rgba(16,24,40,.06)}

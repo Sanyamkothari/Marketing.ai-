@@ -172,7 +172,7 @@ export const PAGES = [
     steps: [async () => (await import("../../../../../ui/layout.js")).setUiLayout("campaigns")],
     after: [async () => (await import("../../../../../ui/layout.js")).setUiLayout("classic")],
     expect: /Overview[\s\S]*Campaigns[\s\S]*Data[\s\S]*Configurations[\s\S]*Value of one extra customer/,
-    selector: "#pb-bar nav.sh-side a[href='#/overview']",
+    selector: "#pb-bar nav.sh-top a[href='#/overview']",
   },
 ];
 

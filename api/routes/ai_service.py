@@ -109,13 +109,16 @@ register(
         ("GET", "/ai-service"): _policy(
             Role.VIEWER, "ai_service.read", "see the AI service", object_param=None
         ),
-        ("PUT", "/ai-service/{slot}"): _policy(Role.ANALYST, "ai_service.save", "connect an AI service"),
-        ("POST", "/ai-service/{slot}/test"): _policy(Role.ANALYST, "ai_service.test", "test an AI service"),
+        # Admin, as the AWS connection is: an AI service holds a provider's keys and decides which outside
+        # company may read masked summaries of customer data (a DPDP processor choice), so it is a system setting.
+        # Everyone still sees its state (`GET /ai-service`), and Analysts use it once it is connected.
+        ("PUT", "/ai-service/{slot}"): _policy(Role.ADMIN, "ai_service.save", "connect an AI service"),
+        ("POST", "/ai-service/{slot}/test"): _policy(Role.ADMIN, "ai_service.test", "test an AI service"),
         ("POST", "/ai-service/{slot}/models"): _policy(
-            Role.ANALYST, "ai_service.models", "list an AI service's models"
+            Role.ADMIN, "ai_service.models", "list an AI service's models"
         ),
         ("DELETE", "/ai-service/{slot}"): _policy(
-            Role.ANALYST, "ai_service.delete", "disconnect an AI service"
+            Role.ADMIN, "ai_service.delete", "disconnect an AI service"
         ),
     }
 )

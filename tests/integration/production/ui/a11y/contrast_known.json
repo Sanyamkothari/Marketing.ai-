@@ -151,6 +151,36 @@
       "reason": "A decorative glyph (an arrow, a chevron or a separator, marked aria-hidden) is drawn in --faint (#9CA3AF), 2.4 to 2.5:1. WCAG 1.4.3 exempts pure decoration, so this is not a failure for a reader; it is listed so that no other use of --faint slips in.",
       "where": "ui/modules/uplift/styles.js:143",
       "fix": "None needed while the glyph stays aria-hidden and carries no meaning. If it ever carries meaning, use --muted."
+    },
+    ".screen > .head .h1, .screen > .page-header h1 :: #FFFFFF on its ground": {
+      "reason": "Not a failure: the checker reads 'its ground' as the white card, but this text sits on the page hero of ui/minfy.css (.screen > .head), a royal-blue gradient from #1420BE to #2742E0 that the checker cannot read. Measured on that ground: white is 10.6:1 on #1420BE and 7.1:1 on #2742E0; Minfy yellow (#FDC921) is 6.9:1 and 4.6:1.",
+      "where": "ui/minfy.css (section 4, the hero title)",
+      "fix": "None needed. If the hero's gradient changes, keep its lightest stop at #2742E0 or darker."
+    },
+    ".screen > .head .crumbs .cur, .screen > .page-header .crumbs .cur :: #FFFFFF on its ground": {
+      "reason": "Not a failure: the checker reads 'its ground' as the white card, but this text sits on the page hero of ui/minfy.css (.screen > .head), a royal-blue gradient from #1420BE to #2742E0 that the checker cannot read. Measured on that ground: white is 10.6:1 on #1420BE and 7.1:1 on #2742E0; Minfy yellow (#FDC921) is 6.9:1 and 4.6:1.",
+      "where": "ui/minfy.css (section 4, breadcrumbs on the hero)",
+      "fix": "None needed. If the hero's gradient changes, keep its lightest stop at #2742E0 or darker."
+    },
+    ".screen > .head .crumbs a:hover, .screen > .page-header .crumbs a:hover [:root] :: var(--mf-yellow) on its ground": {
+      "reason": "Not a failure: the checker reads 'its ground' as the white card, but this text sits on the page hero of ui/minfy.css (.screen > .head), a royal-blue gradient from #1420BE to #2742E0 that the checker cannot read. Measured on that ground: white is 10.6:1 on #1420BE and 7.1:1 on #2742E0; Minfy yellow (#FDC921) is 6.9:1 and 4.6:1.",
+      "where": "ui/minfy.css (section 4, a breadcrumb link on hover)",
+      "fix": "None needed. If the hero's gradient changes, keep its lightest stop at #2742E0 or darker."
+    },
+    ".screen > .head .btn.quiet, .screen > .head .btn.tertiary, .screen > .head .linkbtn, .screen > .page-header .btn.quiet, .screen > .page-header .btn.tertiary, .screen > .page-header .linkbtn :: #FFFFFF on its ground": {
+      "reason": "Not a failure: the checker reads 'its ground' as the white card, but this text sits on the page hero of ui/minfy.css (.screen > .head), a royal-blue gradient from #1420BE to #2742E0 that the checker cannot read. Measured on that ground: white is 10.6:1 on #1420BE and 7.1:1 on #2742E0; Minfy yellow (#FDC921) is 6.9:1 and 4.6:1.",
+      "where": "ui/minfy.css (section 4, quiet buttons on the hero)",
+      "fix": "None needed. If the hero's gradient changes, keep its lightest stop at #2742E0 or darker."
+    },
+    ".topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head::before :: #FFFFFF on its ground": {
+      "reason": "Not a failure: the checker reads 'its ground' as the white card, but this text sits on the page hero of ui/minfy.css (.screen > .head), a royal-blue gradient from #1420BE to #2742E0 that the checker cannot read. Measured on that ground: white is 10.6:1 on #1420BE and 7.1:1 on #2742E0; Minfy yellow (#FDC921) is 6.9:1 and 4.6:1.",
+      "where": "ui/minfy.css (section 13, the sign-in page's brand panel)",
+      "fix": "None needed. If the hero's gradient changes, keep its lightest stop at #2742E0 or darker."
+    },
+    ".topbar.open .sh-item.on .sh-ico [:root] :: var(--mf-yellow) on its ground": {
+      "reason": "Not a failure: the checker reads 'its ground' as the white card, but this icon is in the phone menu drawer of ui/minfy.css, navy #1B263B with a 12% white highlight on the current place. Minfy yellow (#FDC921) is 6.7:1 there, and the icon sits beside the place's name in white.",
+      "where": "ui/minfy.css (section 10, the phone drawer)",
+      "fix": "None needed while the drawer stays navy."
     }
   }
 }
