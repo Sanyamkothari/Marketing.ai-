@@ -1,6 +1,6 @@
 // The top bar: one role-aware bar above every screen (v1, docs/ui/FOUNDATION.md).
 //
-//   [Campaign Manager.ai]  Home  Connections  Results (2)  Configurations          [chip] [user] [Minfy logo]
+//   [Marketing.ai]  Home  Connections  Results (2)  Configurations          [chip] [user] [Minfy logo]
 //
 // Plan H M82 (DEC-1113): exactly four places. Home is the journey, Connections the cloud services
 // and the AI service (M80), Results every run (with the approvals count as its badge), Configurations

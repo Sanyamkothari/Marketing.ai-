@@ -18,7 +18,7 @@ async function draw(app) {
   const [spend, fxBody] = await Promise.all([getSpend(), getFxRate()]);
   if (hashParts()[0] !== "cost") return;
   app.innerHTML = costPageHtml({ spend, fx: fxBody.fx_rate, canEdit: canAccess("PUT", "/cost/fx-rate") });
-  document.title = "Cost · Campaign Manager.ai";
+  document.title = "Cost · Marketing.ai";
   setActiveNav("settings");
 }
 

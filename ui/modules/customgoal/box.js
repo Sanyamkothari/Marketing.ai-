@@ -17,7 +17,7 @@ export function customGoalBoxHtml(text = "") {
   return `<section class="card cg-box" data-cg-box>
     <form id="cg-start" class="cg-form" novalidate>
       <label class="cg-label" for="cg-text">Describe your goal</label>
-      <p class="cg-hint">In your own words. Campaign Manager.ai drafts it, checks it against your data, and you approve it before anything is trained.</p>
+      <p class="cg-hint">In your own words. Marketing.ai drafts it, checks it against your data, and you approve it before anything is trained.</p>
       <div class="cg-row"><input id="cg-text" name="goal" class="cg-input" autocomplete="off" maxlength="400" value="${esc(
         text,
       )}" placeholder="e.g. Customers who bought in the last 3 months but won't buy in the next 2"><button class="btn secondary" type="submit">Continue <span aria-hidden="true">›</span></button></div>

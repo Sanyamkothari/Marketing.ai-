@@ -88,7 +88,7 @@ registerModule({
     injectStyles();
     const stage = STAGES.find((s) => s.id === (parts && parts[0])) || STAGES[0];
     app.innerHTML = stageHtml(stage);
-    document.title = `${stage.title} · Campaign Manager.ai`;
+    document.title = `${stage.title} · Marketing.ai`;
     // A card remembers this stage, so the wizard's breadcrumb leads back here.
     for (const card of app.querySelectorAll("a.lc-card")) card.addEventListener("click", () => rememberOrigin(stage.id));
   },

@@ -66,3 +66,29 @@ def test_a_stored_report_is_read_from_the_record_when_not_given() -> None:
     assert campaign_state(draft, None, today)[0] == "draft"
     early = draft.model_copy(update={"measured_at": datetime.fromisoformat("2026-10-02T09:00:00+00:00")})
     assert campaign_state(early, None, today)[0] == "live", "a stored report (an early look) is not a Draft"
+
+
+def test_an_overview_row_carries_the_campaign_start_the_list_names_it_by() -> None:
+    from engine.measurement.overview import build_overview
+
+    campaign = Campaign.model_construct(
+        campaign_id="c_1",
+        name="Retail Win-back, 1 Dec 2026",
+        use_case_id="retail-win-back",
+        kind=CampaignKind.SCORED,
+        status=CampaignStatus.LIVE,
+        treatment_start=datetime.fromisoformat("2026-12-01T08:01:09+00:00"),
+        outcome_window_days=None,
+        outcomes=None,
+        test_plan_hash=None,
+        measured_at=None,
+    )
+    overview = build_overview(
+        summary=None,
+        campaigns=[campaign],
+        plan_of=lambda _id: None,
+        connected=True,
+        now=datetime.fromisoformat("2026-12-02T00:00:00+00:00"),
+    )
+    row = overview.campaigns[0]
+    assert row.treatment_start == campaign.treatment_start and row.use_case_id == "retail-win-back"

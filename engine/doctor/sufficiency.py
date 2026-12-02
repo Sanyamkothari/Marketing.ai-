@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Any, Final, Literal
 from pydantic import Field
 
 from engine.config import StrictBase
+from engine.doctor.goal_names import goal_display_name
 from engine.utils.logging import get_logger
 
 if TYPE_CHECKING:
@@ -295,7 +296,7 @@ def _collect_with_control_group(
         f"Run your next campaign to the {eligible:,} {entity}s in {file_name}, keeping {kept_back:,} "
         f"({share:.0%}, the control group this use case keeps) back at random. {seen} Record who was "
         'contacted, who was kept back and what happened: "Audit a campaign" on the Results page reads it, and the '
-        f"outcomes you record are more history for {config.name}."
+        f"outcomes you record are more history for {goal_display_name(config.id, config.name)}."
     )
     return NextOption(
         kind="collect_with_control_group",
@@ -359,6 +360,6 @@ def _data_request_line(config: UseCaseConfig, root: Path) -> str | None:
     recommended = math.ceil(request.history_recommended_days / _DAYS_PER_MONTH)
     listed = tables[0] if len(tables) == 1 else f"{', '.join(tables[:-1])} and {tables[-1]}"
     return (
-        f"The data request for {config.name} lists what to ask for: {listed}, with at least {minimum} "
+        f"The data request for {goal_display_name(config.id, config.name)} lists what to ask for: {listed}, with at least {minimum} "
         f"months of history ({recommended} recommended)."
     )

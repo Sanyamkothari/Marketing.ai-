@@ -151,7 +151,7 @@ async function renderSetup(app, mine, ucId, runId, mode = null) {
   activeSetup = uc.id;
   paint(app, upliftScreenHtml(uc, controller.state), () => controller.bind(app));
   if (controller.state.view === "running") controller.poll();
-  document.title = `${uc.name} · Uplift · Campaign Manager.ai`;
+  document.title = `${uc.name} · Uplift · Marketing.ai`;
 }
 
 async function renderPage(app, mine, kind, ucId, runId) {
@@ -183,7 +183,7 @@ async function renderPage(app, mine, kind, ucId, runId) {
     kind === "campaign"
       ? campaignTitle(uc, controller.state.run, controller.state)
       : `${uc.name} · ${kind === "model" ? "Uplift model" : "Contact list"}`;
-  document.title = `${title} · Campaign Manager.ai`;
+  document.title = `${title} · Marketing.ai`;
 }
 
 async function renderIndex(app, mine) {
@@ -191,7 +191,7 @@ async function renderIndex(app, mine) {
   if (!current(mine)) return;
   const statuses = {};
   paint(app, upliftIndexHtml(payload, statuses));
-  document.title = "Uplift · Campaign Manager.ai";
+  document.title = "Uplift · Marketing.ai";
   // Each row's status arrives on its own; the list is usable before any has.
   await loadIndexStatuses(payload, (id, status) => {
     statuses[id] = status;

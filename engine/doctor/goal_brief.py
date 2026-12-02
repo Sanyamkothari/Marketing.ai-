@@ -44,6 +44,7 @@ from api.access_policy import RoutePolicy
 from engine.access.roles import Role
 from engine.agentic.canonical import canonical_bytes, sha256_hex
 from engine.config import ConfigError, StrictBase, UseCaseConfig, config_root, load_use_case
+from engine.doctor.goal_names import goal_display_name
 from engine.doctor.registry import (
     AGGREGATE_BUDGET,
     DataTool,
@@ -186,7 +187,9 @@ class GoalBrief(StrictBase):
     """A goal, frozen and hashed (the design §3.2). Derived from configuration by :func:`load_goal_brief`."""
 
     goal_id: str = Field(description="The use case the brief comes from.")
-    goal_name: str = Field(description="Its name.")
+    goal_name: str = Field(
+        description="Its configured name: what records and the helper's prompts carry (not shown to people as is)."
+    )
     goal_text: str | None = Field(
         default=None, description="The goal in one sentence (`agent.goal`), if any."
     )
@@ -208,6 +211,14 @@ class GoalBrief(StrictBase):
     def column(self, need: Need) -> BriefColumn | None:
         """The first column the goal lists for `need`, if any."""
         return next((column for column in self.required_columns if column.need == need), None)
+
+    @property
+    def goal_label(self) -> str:
+        """The goal as the screens name it (`goal_display_name`): what a sentence a person reads should say.
+
+        `goal_name` stays the configured name, because records and the helper's prompts carry it unchanged.
+        """
+        return goal_display_name(self.goal_id, self.goal_name)
 
 
 def brief_hash(brief: GoalBrief) -> str:

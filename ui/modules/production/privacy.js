@@ -429,7 +429,7 @@ function progressTable(progress) {
 
 function retryForm(job) {
   return `<form id="pb-erasure-retry" class="pb-stack" novalidate autocomplete="off" data-request="${esc(job.request_id)}">
-    <p class="pb-desc">Some files could not be changed after every retry. Type the same customer ID again to try once more: it was never stored, and Campaign Manager.ai checks it is the same customer.</p>
+    <p class="pb-desc">Some files could not be changed after every retry. Type the same customer ID again to try once more: it was never stored, and Marketing.ai checks it is the same customer.</p>
     ${principalField("principal_id")}
     <div class="pb-form-actions">${actionButton("POST", "/privacy/erasure/{request_id}/retry", {
       cls: "btn danger",
@@ -485,7 +485,7 @@ function erasureOutcome() {
     ? `${partly ? "Mostly done" : "Done"}: this customer was removed from ${fmtInt(files)} file${files === 1 ? "" : "s"} (${fmtInt(
         rows,
       )} row${rows === 1 ? "" : "s"} removed${r.cells_masked ? `, ${fmtInt(r.cells_masked)} value${r.cells_masked === 1 ? "" : "s"} blanked` : ""}).`
-    : "Done: this customer was not found in any file Campaign Manager.ai holds.";
+    : "Done: this customer was not found in any file Marketing.ai holds.";
   return `<div class="pb-report" role="status"><p class="pb-lead">${esc(lead)}</p>
     ${modelsFlagged(r.models_flagged)}
     ${
@@ -591,7 +591,7 @@ export const erasureHtml = () =>
     "erasure",
     "Erase a customer's data",
     () => `${erasureCard()}${registerCard()}`,
-    "Finds this customer in every file Campaign Manager.ai holds and permanently removes them. This cannot be undone.",
+    "Finds this customer in every file Marketing.ai holds and permanently removes them. This cannot be undone.",
   );
 
 // --- access requests ----------------------------------------------------------------------------
@@ -629,7 +629,7 @@ export const accessHtml = () =>
     "access",
     "Export a customer's data",
     accessCard,
-    "Download everything Campaign Manager.ai holds about one customer, to answer their request for a copy.",
+    "Download everything Marketing.ai holds about one customer, to answer their request for a copy.",
   );
 
 // --- binding ------------------------------------------------------------------------------------

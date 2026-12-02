@@ -14,7 +14,7 @@ const world = { me: me("custom_classic"), approvals: null };
 const { w, state } = installShellPage({ hash: "#/", world });
 // The page's <title>, as ui/index.html has one (the harness page has none).
 const title = document.createElement("title");
-title.textContent = "Campaign Manager.ai · Minfy";
+title.textContent = "Marketing.ai · Minfy";
 document.head.appendChild(title);
 await loadModules();
 await untilStable(state);
@@ -59,7 +59,7 @@ test("the classic bar draws the brand's name, logo, alt text and colour", async 
 
 test("the tab's title carries the brand's name, whoever sets it", async () => {
   assert.equal(document.title, `${CUSTOM.name} · ${CUSTOM.logo_alt}`, "the first title is rewritten");
-  document.title = "Configurations · Campaign Manager.ai";
+  document.title = "Configurations · Marketing.ai";
   await settle(3);
   assert.equal(document.title, `Configurations · ${CUSTOM.name}`);
   await visit(state, "#/settings");
@@ -116,7 +116,7 @@ test("a malformed brand is today's product, part by part", async () => {
     brand: { name: "   ", logo_url: "javascript:alert(1)", logo_alt: 5, color: "red" },
   });
   const wordmark = bar().querySelector("a.wordmark");
-  assert.equal(wordmark.textContent, "Campaign Manager.ai");
+  assert.equal(wordmark.textContent, "Marketing.ai");
   assert.equal(wordmark.querySelector("[data-user-text]"), null);
   assert.equal(bar().querySelector("a.tb-logo").getAttribute("aria-label"), "Minfy, home");
   assert.ok(bar().querySelector("a.tb-logo svg.logo"));
@@ -136,7 +136,7 @@ test("an answer with no brand field changes nothing", async () => {
 test("the default brand puts today's product back, and forgets the remembered one", async () => {
   await useMe(me("default_classic"));
   const wordmark = bar().querySelector("a.wordmark");
-  assert.equal(wordmark.innerHTML, "Campaign Manager.ai", "plain text, no mark, as it always was");
+  assert.equal(wordmark.innerHTML, "Marketing.ai", "plain text, no mark, as it always was");
   assert.equal(bar().querySelector("a.tb-logo").getAttribute("aria-label"), "Minfy, home");
   assert.equal(rootStyle(), "");
   assert.equal(document.documentElement.hasAttribute("style"), false);

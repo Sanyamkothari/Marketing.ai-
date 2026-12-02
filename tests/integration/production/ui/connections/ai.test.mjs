@@ -428,7 +428,7 @@ test("a locked slot is read-only: the reason, what is set, and Test, with no fie
   slots.product = saved({ source: "config", editable: false, locked_reason: "Set by the operator in the deployment's settings.", has_key: false, provider: "bedrock", provider_label: "Amazon Bedrock", model: "example.bedrock-model-v1", region: "us-east-1", third_party: false });
   await show("product");
   const locked = $("[data-locked]");
-  assert.match(text(locked), /This is managed by whoever looks after Campaign Manager.ai/);
+  assert.match(text(locked), /This is managed by whoever looks after Marketing.ai/);
   assert.match(text(locked), /Set by the operator in the deployment's settings\./);
   assert.equal(facts().Service, "Amazon Bedrock");
   assert.equal(facts().Region, "us-east-1");

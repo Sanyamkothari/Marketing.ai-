@@ -1,4 +1,4 @@
-/* Campaign Manager.ai - the Minfy look, after minfytech.com.
+/* Marketing.ai - the Minfy look, after minfytech.com.
 
    Loaded by ONE <link> in ui/index.html's PLAN-O block, after ui/theme.css, so it wins the cascade at equal
    specificity. Like theme.css it changes how the product looks, never what it does: no markup, route or script
@@ -1039,7 +1039,7 @@ body::after {
   display: none;
 }
 .topbar:not(.sh-side-on) ~ #app > .screen:has(> .pb-center) > .head::before {
-  content: "Campaign Manager.ai";
+  content: "Marketing.ai";
   font-family: var(--mf-serif);
   font-size: 60px;
   line-height: 68px;

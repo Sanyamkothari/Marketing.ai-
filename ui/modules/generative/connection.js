@@ -134,7 +134,7 @@ function savedTech(s) {
 
 function connectionCardHtml(s) {
   if (!s.data.editable) {
-    return `<section class="card notice-card" role="status" data-locked><h3>This is managed by your IT team on the server.</h3><p>The way Campaign Manager.ai reaches the AI service is ${esc(
+    return `<section class="card notice-card" role="status" data-locked><h3>This is managed by your IT team on the server.</h3><p>The way Marketing.ai reaches the AI service is ${esc(
       LOCK_LABEL[s.data.locked_reason] || "set on the server",
     )}, so it cannot be changed from this screen. You can still test it below.</p><div class="card-body">${savedTech(
       s,
@@ -195,7 +195,7 @@ function reportHtml(report) {
 function testCardHtml(s) {
   const changed = s.data.editable && pendingChanged(s);
   return `<section class="card"><h3>Check the connection</h3><div class="card-body">
-    <p class="fhint">Free: checks that Campaign Manager.ai can reach the AI service and which AI models are switched on. No text is written and nothing is spent.</p>
+    <p class="fhint">Free: checks that Marketing.ai can reach the AI service and which AI models are switched on. No text is written and nothing is spent.</p>
     <div class="gtest-row">
       <button type="button" class="btn primary" id="c-test"${s.testing ? " disabled" : ""}>${esc(
         s.testing ? "Testing…" : "Test connection",
@@ -217,7 +217,7 @@ export function connectionHtml(s) {
       : `<div class="stack"><span class="skel skel-card"></span></div>`;
   return `<main class="screen gscreen">
     ${pageHead(
-      `${crumbs([CONNECTIONS_CRUMB, { label: "Amazon Bedrock sign-in" }])}<h1 class="h1">Amazon Bedrock sign-in</h1><p class="desc">Which AWS identity Campaign Manager.ai uses to reach Amazon Bedrock when it is your AI service. No sign-in details or keys are typed here.</p>`,
+      `${crumbs([CONNECTIONS_CRUMB, { label: "Amazon Bedrock sign-in" }])}<h1 class="h1">Amazon Bedrock sign-in</h1><p class="desc">Which AWS identity Marketing.ai uses to reach Amazon Bedrock when it is your AI service. No sign-in details or keys are typed here.</p>`,
     )}
     ${body}
   </main>`;

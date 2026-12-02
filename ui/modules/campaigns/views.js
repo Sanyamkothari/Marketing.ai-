@@ -19,6 +19,7 @@ import { campaignTabHref } from "./links.js";
 import {
   evidenceOf,
   goalName,
+  isDefaultName,
   nextStep,
   resultsDue,
   runElsewhere,
@@ -202,6 +203,14 @@ function resultCell(entry) {
 }
 
 /**
+ * Whether the recorded name only repeats what the page already says (the goal and the month): the name the server
+ * made. A custom goal's title is cut short, so its recorded name stays as the line that gives it in full.
+ */
+function autoNameRepeated(campaign) {
+  return isDefaultName(campaign) && !String(campaign.use_case_id || "").startsWith("custom-");
+}
+
+/**
  * One row of the list: `entry` is `{ campaign, view, proof, goal, status }` - `view` is `GET /campaigns/{id}`
  * (null when it failed), `proof` that campaign's Value Proof Pack (`GET /pilot/proof/{id}`, read once it is measured;
  * null otherwise), `goal` its goal's name.
@@ -214,7 +223,7 @@ function listRow(entry) {
   )}">${nameHtml(campaign, name)}</a>${tagsHtml(campaign)}`;
   // The long recorded name is a secondary line, cut to one line; the whole of it is the tooltip.
   const subtitle =
-    campaign.name && campaign.name !== name
+    campaign.name && campaign.name !== name && !autoNameRepeated(campaign)
       ? `<span class="td-sub cp-sub" ${USER_TEXT_ATTRIBUTE} title="${esc(campaign.name)}">${esc(campaign.name)}</span>`
       : "";
   const ours = !(runElsewhere(campaign) || wholeProgramme(campaign) || !campaign.use_case_id);
@@ -756,7 +765,7 @@ export function campaignPageHtml(model) {
         ? `${goal}: not sent yet${toList}.`
         : `${goal}: sent on ${day(campaign.treatment_start)}${toList}.`;
   const sub =
-    campaign.name && campaign.name !== name
+    campaign.name && campaign.name !== name && !autoNameRepeated(campaign)
       ? `<p class="cp-sub cp-long-name" data-long-name ${USER_TEXT_ATTRIBUTE} title="${esc(campaign.name)}">${esc(campaign.name)}</p>`
       : "";
   const primary = tabPrimary({ ...model, tab: TAB_BODY[tab] ? tab : "overview" });

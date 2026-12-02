@@ -272,7 +272,7 @@ function chooserHtml() {
         { label: "Pick from a connection", href: `${DATA_HOME}/check/pick`, kind: "secondary", size: "sm", attrs: 'data-dt-new="pick"' },
       )}</div></article>`
     : "";
-  return `<section class="dt-chooser" id="dt-chooser" aria-labelledby="dt-chooser-h"${state.chooserOpen ? "" : " hidden"}><h2 id="dt-chooser-h">Other sources</h2><p>Campaign Manager.ai only reads from a source. It never changes anything there.</p><div class="dt-kinds">${cards}${pick}</div></section>`;
+  return `<section class="dt-chooser" id="dt-chooser" aria-labelledby="dt-chooser-h"${state.chooserOpen ? "" : " hidden"}><h2 id="dt-chooser-h">Other sources</h2><p>Marketing.ai only reads from a source. It never changes anything there.</p><div class="dt-kinds">${cards}${pick}</div></section>`;
 }
 
 /**
@@ -389,7 +389,7 @@ function draw() {
     view.files = null; // the files are read once, not on every redraw
   }
   revealSelectedTab(app);
-  document.title = `${tab === "check" ? "Data Quality Manager" : "Data"} · Campaign Manager.ai`;
+  document.title = `${tab === "check" ? "Data Quality Manager" : "Data"} · Marketing.ai`;
 }
 
 async function testFromList(id) {

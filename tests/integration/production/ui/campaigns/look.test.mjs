@@ -123,6 +123,36 @@ test("the list: a measured campaign's result is its net value and likely range, 
   assert.ok(sub.hasAttribute("data-user-text"));
 });
 
+test("the list: the server's own default name is not shown as a second name; a person's name and a custom goal's are", () => {
+  const second = (campaign) => {
+    draw(views.campaignsListHtml({ entries: [entry(campaign, STATUS.live)] }));
+    return $(".cp-sub") ? $(".cp-sub").textContent : null;
+  };
+  // Made by the server: "<goal>, <start day>". The engine's old wording and the screens' wording are both just that.
+  const made = { ...base, campaign_id: "c_a", use_case_id: "retail-win-back", treatment_start: "2026-12-01T08:01:09Z" };
+  assert.equal(second({ ...made, name: "Retail Win-back, 1 Dec 2026" }), null, "the engine's old default name");
+  assert.equal(second({ ...made, name: "Bring back shoppers who stopped buying, 1 Dec 2026" }), null, "the new default name");
+  assert.equal(second({ ...made, name: "Retail Win-back, 1 Dec 2026 (2)" }), null, "a second one that day");
+  // A person's own name stays, even when it ends in a date that is not the start day.
+  assert.equal(second({ ...made, name: "Diwali push" }), "Diwali push");
+  assert.equal(second({ ...made, name: "Diwali push, 12 Nov 2026" }), "Diwali push, 12 Nov 2026", "another day");
+  // A custom goal's title is cut short, so its recorded name is the line that gives it in full.
+  const custom = { ...made, use_case_id: "custom-customers-who-will-buy-again-in-90-days-9919" };
+  assert.equal(
+    second({ ...custom, name: "Customers who will buy again in 90 days, 1 Dec 2026" }),
+    "Customers who will buy again in 90 days, 1 Dec 2026",
+  );
+});
+
+test("a campaign page does not name the campaign twice under the title either", () => {
+  const made = { ...base, use_case_id: "retail-win-back", treatment_start: "2026-12-01T08:01:09Z", name: "Retail Win-back, 1 Dec 2026" };
+  draw(views.campaignPageHtml(pageModel({ campaign: made, view: { campaign: made, plan }, status: STATUS.live })));
+  assert.equal($("[data-long-name]"), null, "the goal and the month are already said");
+  const typed = { ...made, name: "Diwali push" };
+  draw(views.campaignPageHtml(pageModel({ campaign: typed, view: { campaign: typed, plan }, status: STATUS.live })));
+  assert.equal($("[data-long-name]").textContent, "Diwali push");
+});
+
 test("the list: no campaigns is an empty state with an icon, one sentence and the one primary action", () => {
   draw(views.campaignsListHtml({ entries: [] }));
   const empty = $("[data-campaigns-empty] .empty-state");

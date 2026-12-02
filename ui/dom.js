@@ -364,7 +364,7 @@ export function plainError(error) {
   const entry = err.code ? glossaryCode(err.code) : null;
   if (entry && entry.title) return entry.title;
   const status = Number(err.status);
-  if (err.code === "NETWORK_ERROR") return "We could not reach Campaign Manager.ai. Check your connection and try again.";
+  if (err.code === "NETWORK_ERROR") return "We could not reach Marketing.ai. Check your connection and try again.";
   if (status === 404) return "We could not find what this page asks for. It may have been deleted, or the link is incomplete.";
   if (status >= 400 && status < 500 && err.message) return err.message;
   return GENERIC_ERROR;

@@ -435,7 +435,7 @@ export function settingsHtml({ can = () => true, status = null, version = null, 
     }),
   ].filter(Boolean);
   const about = [
-    `<p>Campaign Manager.ai${version ? `, version <span class="mono">${esc(version)}</span>` : ""}.</p>`,
+    `<p>Marketing.ai${version ? `, version <span class="mono">${esc(version)}</span>` : ""}.</p>`,
     status === "off" ? `<p data-signin-off>Sign-in is off: this is a single-user tool, and whoever opens it can do everything.</p>` : "",
   ].join("");
   return `<main class="screen sp st" data-module="simple">${head}<div class="sp-stack">

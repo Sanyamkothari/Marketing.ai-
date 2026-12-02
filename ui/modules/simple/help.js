@@ -157,7 +157,7 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
 export function whatsNewHtml(entries) {
   const head = pageHeader({
     title: "What's new",
-    subtitle: "The latest changes to Campaign Manager.ai, newest first.",
+    subtitle: "The latest changes to Marketing.ai, newest first.",
     crumbs: crumbs([{ label: "What's new" }]),
   });
   const list = Array.isArray(entries) ? entries : [];
@@ -167,7 +167,7 @@ export function whatsNewHtml(entries) {
       `<section class="card">${emptyState({
         icon: "inbox",
         title: "Nothing to show yet",
-        text: "Changes to Campaign Manager.ai are listed here as they are made.",
+        text: "Changes to Marketing.ai are listed here as they are made.",
         action: { label: "Go to Home", href: "#/", kind: "secondary" },
       })}</section>`,
     );

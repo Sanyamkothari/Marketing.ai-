@@ -181,7 +181,7 @@ const onList = () => {
 
 async function renderList(app) {
   setActiveNav("campaigns");
-  document.title = "Campaigns · Campaign Manager.ai";
+  document.title = "Campaigns · Marketing.ai";
   if (!list.entries) app.innerHTML = skeleton("list", { title: "Campaigns" });
   try {
     list.entries = await loadListEntries();
@@ -212,7 +212,7 @@ async function renderNew(app, parts) {
     await render(app, parts);
     return;
   }
-  document.title = "New campaign · Campaign Manager.ai";
+  document.title = "New campaign · Marketing.ai";
   app.innerHTML = newCampaignPendingHtml();
 }
 
@@ -311,7 +311,7 @@ function draw(app = document.getElementById("app")) {
   if (!tab || !page.view || !app) return;
   const m = model(tab);
   app.innerHTML = campaignPageHtml(m);
-  document.title = `${shortName(m.campaign, m.goal)} · Campaign Manager.ai`;
+  document.title = `${shortName(m.campaign, m.goal)} · Marketing.ai`;
   setActiveNav("campaigns");
 }
 

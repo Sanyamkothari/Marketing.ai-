@@ -95,6 +95,9 @@ class OverviewCampaign(StrictBase):
     campaign_id: str
     name: str = Field(description="The campaign's name, as recorded.")
     use_case_id: str | None = None
+    treatment_start: datetime = Field(
+        description="When the campaign started: the month in its short name, as the Campaigns list shows it."
+    )
     status: CampaignState
     next_step: NextStep
     results_date: date | None = Field(
@@ -204,6 +207,7 @@ def build_overview(
                 campaign_id=campaign.campaign_id,
                 name=campaign.name,
                 use_case_id=campaign.use_case_id,
+                treatment_start=campaign.treatment_start,
                 status=state,
                 next_step=step,
                 results_date=when,

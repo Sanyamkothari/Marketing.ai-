@@ -130,7 +130,7 @@ def goal_document(
             "column": TARGET,
             "positive_label": 1,
             "definition": draft.sentence,
-            "label_source": f"Built by Campaign Manager.ai from {source_name}, approved as a custom goal",
+            "label_source": f"Built by Marketing.ai from {source_name}, approved as a custom goal",
         },
         "primary_key_hints": ["customer_id"],
         "model_search": {"metric": "pr_auc"},

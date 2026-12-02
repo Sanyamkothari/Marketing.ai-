@@ -143,7 +143,7 @@ export const PAGES = [
   { id: "campaigns-scored-lists", hash: "#/monitoring/runs", expect: /Every list of customers/ },
   { id: "add-outcomes", hash: `#/monitoring/runs/${SCORE_RISK}`, expect: /What really happened to the customers/ },
   { id: "audit-campaign", hash: "#/audit", expect: /Measure a campaign another tool ran/ },
-  { id: "model-health", hash: "#/monitoring/alerts", expect: /Problems Campaign Manager.ai found on its own/ },
+  { id: "model-health", hash: "#/monitoring/alerts", expect: /Problems Marketing.ai found on its own/ },
   { id: "schedules", hash: "#/monitoring/schedules", expect: /on their own/ },
   { id: "cost", hash: "#/cost", expect: /Estimates at AWS/ },
   { id: "approvals", hash: "#/approvals", expect: /Models waiting for your approval/ },

@@ -105,6 +105,26 @@ export function customGoalName(campaign) {
   return String(campaign.name).replace(/,\s*\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s*$/, "").trim() || null;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Whether a campaign's recorded name is the one the server gave it when it was made ("<goal>, 1 Dec 2026", with
+ * " (2)" when that day's name was taken), not one a person typed. It is recognised by its shape and by the date it
+ * ends with being the campaign's own start day, so it does not depend on the goal's name: campaigns made before the
+ * server used the screens' goal names carry the engine's own ("Retail Win-back, 1 Dec 2026").
+ */
+export function isDefaultName(campaign) {
+  const found = /^.+, (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})(?: \(\d+\))?$/.exec(String((campaign && campaign.name) || ""));
+  if (!found || !campaign.treatment_start) return false;
+  const start = new Date(campaign.treatment_start);
+  if (Number.isNaN(start.getTime())) return false;
+  return (
+    Number(found[1]) === start.getUTCDate() &&
+    found[2] === MONTHS[start.getUTCMonth()] &&
+    Number(found[3]) === start.getUTCFullYear()
+  );
+}
+
 /** "Oct 2026": the month a campaign went out, in UTC; "" when unknown (`ui/format.js` monthYear). */
 export const monthOf = (iso) => monthYear(iso);
 

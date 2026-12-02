@@ -335,7 +335,7 @@ def outcome_facts(run: FactRun, case: Case, brief: GoalBrief) -> Facts:
                 doubt_id=f"d.outcome_gone.{goal}"[:128],
                 because=f"the outcome “{outcome[1]}” is in no file and in no table the plan still makes",
                 would_do="ask again which column says it once the plan makes a table that has one",
-                if_not=f"{brief.goal_name} cannot be checked",
+                if_not=f"{brief.goal_label} cannot be checked",
             ),
             "The column the person settled as the outcome is in no table the plan makes now.",
         )
@@ -360,7 +360,7 @@ def outcome_facts(run: FactRun, case: Case, brief: GoalBrief) -> Facts:
                 confidence=AgentConfidence.SURE,
                 evidence=(),
                 goal_id=goal,
-                reason=f"“{column}” is named as {brief.goal_name} names its outcome column.",
+                reason=f"“{column}” is named as {brief.goal_label} names its outcome column.",
             )
             outcome = (loaded.upload_id, column)
         elif outcome is None:
@@ -398,7 +398,7 @@ def outcome_facts(run: FactRun, case: Case, brief: GoalBrief) -> Facts:
                     for index, (loaded, column) in enumerate(likely[:MAX_OFFERED])
                 ]
                 choices.append(("None of these", OptionEffect(option_id="none")))
-                what = brief.outcome.definition.rstrip(".") or f"the outcome of {brief.goal_name}"
+                what = brief.outcome.definition.rstrip(".") or f"the outcome of {brief.goal_label}"
                 # A column a step the person approved makes is a fact, not a guess: it is the one recommended.
                 made = {(b.upload_id, c) for b, c in built_likely if _built_by_approved(case, current, c)}
                 approved = next(
@@ -433,7 +433,7 @@ def outcome_facts(run: FactRun, case: Case, brief: GoalBrief) -> Facts:
                         doubt_id=f"d.outcome_missing.{goal}"[:128],
                         because=f"none of the files has a column saying whether: {brief.outcome.definition}",
                         would_do="ask the team that has it for that column, one row per customer",
-                        if_not=f"{brief.goal_name} cannot be trained on these files",
+                        if_not=f"{brief.goal_label} cannot be trained on these files",
                     ),
                     "No file has a column for the outcome and no table can define it.",
                 )
@@ -442,10 +442,10 @@ def outcome_facts(run: FactRun, case: Case, brief: GoalBrief) -> Facts:
                     DataRequest(
                         kind="more_data",
                         what=f"a column saying whether: {brief.outcome.definition.rstrip('.')}",
-                        why=f"{brief.goal_name} learns from it.",
+                        why=f"{brief.goal_label} learns from it.",
                         goal_id=goal,
                     ),
-                    f"{brief.goal_name} learns from a column saying whether: {brief.outcome.definition}",
+                    f"{brief.goal_label} learns from a column saying whether: {brief.outcome.definition}",
                 )
     return found.facts(
         {
@@ -579,7 +579,7 @@ def offer_build(
         confidence=AgentConfidence.CHECK,
         evidence=(result.evidence_id,),
         goal_id=brief.goal_id,
-        reason=f"No file has the outcome of {brief.goal_name}; the event table can define it at {built.snapshot}.",
+        reason=f"No file has the outcome of {brief.goal_label}; the event table can define it at {built.snapshot}.",
     )
     return True
 
@@ -681,7 +681,7 @@ def time_facts(
             confidence=AgentConfidence.SURE,
             evidence=(),
             goal_id=brief.goal_id,
-            reason=f"“{named[0]}” is named like the date {brief.goal_name} splits by.",
+            reason=f"“{named[0]}” is named like the date {brief.goal_label} splits by.",
         )
         return found.facts({"looked": True, "columns": named})
     if not need.required:
@@ -699,7 +699,7 @@ def time_facts(
                 doubt_id=f"d.time_missing.{brief.goal_id}"[:128],
                 because="no column of the file reads as a date",
                 would_do="ask for the date each row describes",
-                if_not=f"{brief.goal_name} splits by date and cannot be tested without one",
+                if_not=f"{brief.goal_label} splits by date and cannot be tested without one",
             ),
             "No column of the file reads as a date.",
         )
@@ -724,7 +724,7 @@ def time_facts(
         choices=choices,
         upload_id=upload_id,
         goal_id=brief.goal_id,
-        reason=f"{len(candidates)} column(s) read as dates and none is named like the one {brief.goal_name} needs.",
+        reason=f"{len(candidates)} column(s) read as dates and none is named like the one {brief.goal_label} needs.",
     )
     return found.facts({"looked": True, "columns": candidates[:MAX_OFFERED]})
 

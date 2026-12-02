@@ -411,7 +411,7 @@ registerModule({
     } catch {
       text = "";
     }
-    document.title = "Your own goal · Campaign Manager.ai";
+    document.title = "Your own goal · Marketing.ai";
     if (text && text !== state.text) {
       Object.assign(state, { draft: null, matches: [], grounding: null, uploadId: "", error: null });
       paint();

@@ -6,7 +6,7 @@
 // It leads with the platforms (GET /v2/connectors, api/v2/connectors.py): Shopify and Klaviyo, each with one line,
 // a status pill and one button. Connecting is the only human step (OAuth, or a pasted key for pilots); after it the
 // card only reports, in words ("Up to date, 4 minutes ago"), and "Needs reconnect" is its only loud state. Files and
-// databases still connect in the Data Quality Manager of the Campaign Manager.ai app (v1), and what comes next is listed, quietly.
+// databases still connect in the Data Quality Manager of the Marketing.ai app (v1), and what comes next is listed, quietly.
 // Every number on it comes from the API (or the sample files in mock mode); nothing is made up, and a part the
 // server does not report says so in words.
 
@@ -378,7 +378,7 @@ function connectRow(p, env, { gone = null, unavailable = false } = {}) {
   );
 }
 
-/** The files and database rows: the existing flow, in the Data Quality Manager of the Campaign Manager.ai app (v1). */
+/** The files and database rows: the existing flow, in the Data Quality Manager of the Marketing.ai app (v1). */
 function fileRows(env) {
   return [
     el(
@@ -464,7 +464,7 @@ function toolsCard(overview, error, env) {
       held ? notice(withInfo(el("span", {}, "Autonomy waits to decide until your data is ready."), overview.on_hold.join(" ")), { role: "note" }) : null,
       error ? errorBox("Could not load the connected platforms.", error, { retry: env.refresh }) : null,
       el("ul", { class: "cn-platforms" }, rows, fileRows(env), comingNext()),
-      el("p", { class: "cn-where" }, el("strong", {}, "Where: "), "files and databases go in through the Data Quality Manager (Campaign Manager.ai app)."),
+      el("p", { class: "cn-where" }, el("strong", {}, "Where: "), "files and databases go in through the Data Quality Manager (Marketing.ai app)."),
     ],
   });
 }

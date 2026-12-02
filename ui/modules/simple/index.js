@@ -63,7 +63,7 @@ async function renderResults(app, parts) {
   // Plan J M103: a person who may audit a campaign another tool ran gets the way to it, beside the runs.
   const auditHref = canAccess("POST", "/campaigns/audit") ? "#/audit" : null;
   paint(resultsHtml({ ...answer, waiting, lists, auditHref, summary, campaigns }));
-  document.title = "Results · Campaign Manager.ai";
+  document.title = "Results · Marketing.ai";
 }
 
 async function renderSettings(app, parts) {
@@ -75,7 +75,7 @@ async function renderSettings(app, parts) {
       v1: document.documentElement.dataset.uiLayout === "campaigns", // layout.js: set only in the campaigns layout
     });
   paint(draw(null));
-  document.title = "Configurations · Campaign Manager.ai";
+  document.title = "Configurations · Marketing.ai";
   // Drawn again once the version is in: by then a deep link's sign-in state has settled too.
   paint(draw(await engineVersion()));
 }
@@ -88,7 +88,7 @@ async function renderSettings(app, parts) {
 async function renderAiSettings(app, parts) {
   const paint = painter(app, parts);
   const can = canAccess;
-  document.title = "AI service · Campaign Manager.ai";
+  document.title = "AI service · Marketing.ai";
   paint(aiServiceHtml({ can }));
   if (!can("GET", "/ai-service")) return;
   try {
@@ -103,11 +103,11 @@ async function renderHelp(app, parts) {
   const paint = painter(app, parts);
   if (parts[1] === "whats-new") {
     paint(whatsNewHtml(await loadWhatsNew()));
-    document.title = "What's new · Campaign Manager.ai";
+    document.title = "What's new · Marketing.ai";
     return;
   }
   paint(glossaryHtml());
-  document.title = "Glossary · Campaign Manager.ai";
+  document.title = "Glossary · Marketing.ai";
 }
 
 registerModule({

@@ -148,7 +148,7 @@ async function failure(error, parts) {
         }),
       ),
     );
-    document.title = `${name} · Campaign Manager.ai`;
+    document.title = `${name} · Marketing.ai`;
     return;
   }
   if (api.status === 404) {
@@ -342,12 +342,12 @@ async function renderNow() {
     if (parts[0] && (parts[0] !== "uc" || !parts[1])) {
       // An address nothing owns says so, rather than drawing Home as if it were the page asked for.
       paint(screen(`<h1 class="h1">Page not found</h1>`, notFound("page")));
-      document.title = "Page not found · Campaign Manager.ai";
+      document.title = "Page not found · Marketing.ai";
       return;
     }
     if (!parts[0]) {
       await showOverview(null);
-      document.title = "Campaign Manager.ai · Minfy";
+      document.title = "Marketing.ai · Minfy";
       return;
     }
     const id = parts[1];
@@ -356,13 +356,13 @@ async function renderNow() {
       uc = await showUseCase(id, parts[3]);
     } else if (PAGES.includes(parts[2])) {
       uc = await showPage(id, parts[2], parts[3]);
-      document.title = `${PAGE_TITLES[parts[2]]} · ${uc.name} · Campaign Manager.ai`;
+      document.title = `${PAGE_TITLES[parts[2]]} · ${uc.name} · Marketing.ai`;
       return;
     } else {
       // `#/uc/<goal>/manual` opens the Setup page on Manual setup (the Data Quality Manager's "Expert view" link).
       uc = await showUseCase(id, null, { manual: parts[2] === "manual" });
     }
-    document.title = `${uc.name} · Campaign Manager.ai`;
+    document.title = `${uc.name} · Marketing.ai`;
   } catch (error) {
     // A render that was overtaken (a 401 sent the browser to #/signin while this one was still loading)
     // must not paint its error over the screen the browser is on now.

@@ -142,7 +142,7 @@ test("the keyboard path: wordmark, Menu, the four places, Help, the logo; nothin
     (el) => el.getAttribute("aria-label") || el.textContent.trim() || el.getAttribute("href"),
   );
   assert.deepEqual(names, [
-    "Campaign Manager.ai",
+    "Marketing.ai",
     "Menu",
     ...TOP,
     ...PLACES,

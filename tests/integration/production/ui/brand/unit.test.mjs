@@ -37,16 +37,16 @@ test("cleanBrand: complete answers pass, everything else is today's value for th
     assert.equal(cleanBrand({ color: bad }).color, "#1E57BD", String(bad));
   }
   assert.equal(cleanBrand({ name: "  Acme  " }).name, "Acme");
-  assert.equal(cleanBrand({ name: "x".repeat(81) }).name, "Campaign Manager.ai");
+  assert.equal(cleanBrand({ name: "x".repeat(81) }).name, "Marketing.ai");
 });
 
 test("the default brand hands the bar today's markup, character for character", async () => {
   const brand = await fresh("default");
-  assert.equal(brand.brandNameHtml(), "Campaign Manager.ai");
+  assert.equal(brand.brandNameHtml(), "Marketing.ai");
   assert.equal(brand.brandLogoAlt(), "Minfy");
   assert.equal(brand.brandLogoHtml(LOGO), LOGO);
-  assert.equal(brand.brandTitle("Campaigns · Campaign Manager.ai"), "Campaigns · Campaign Manager.ai");
-  assert.equal(brand.brandTitle("Campaign Manager.ai · Minfy"), "Campaign Manager.ai · Minfy");
+  assert.equal(brand.brandTitle("Campaigns · Marketing.ai"), "Campaigns · Marketing.ai");
+  assert.equal(brand.brandTitle("Marketing.ai · Minfy"), "Marketing.ai · Minfy");
   assert.equal(document.documentElement.hasAttribute("style"), false);
   assert.equal(document.head.querySelector("style#brand-styles"), null);
 });
@@ -65,15 +65,15 @@ test("a custom name is escaped, and marked as the deployment's own words", async
 test("the title rule: the product's name swaps, any other title stays, and it cannot loop", async () => {
   const brand = await fresh("title");
   brand.setBrand({ name: "Acme Growth", logo_alt: "Acme" });
-  assert.equal(brand.brandTitle("Campaign Manager.ai · Minfy"), "Acme Growth · Acme");
-  assert.equal(brand.brandTitle("Reports · Campaign Manager.ai"), "Reports · Acme Growth");
-  assert.equal(brand.brandTitle("Reports · Hillstrom · Campaign Manager.ai"), "Reports · Hillstrom · Acme Growth");
+  assert.equal(brand.brandTitle("Marketing.ai · Minfy"), "Acme Growth · Acme");
+  assert.equal(brand.brandTitle("Reports · Marketing.ai"), "Reports · Acme Growth");
+  assert.equal(brand.brandTitle("Reports · Hillstrom · Marketing.ai"), "Reports · Hillstrom · Acme Growth");
   assert.equal(brand.brandTitle("Reports · Acme Growth"), "Reports · Acme Growth", "already done");
   assert.equal(brand.brandTitle("Sign in"), "Sign in");
   // a name that itself ends with the product's old name must not be rewritten again and again
-  brand.setBrand({ name: "Q · Campaign Manager.ai" });
-  const once = brand.brandTitle("Reports · Campaign Manager.ai");
-  assert.equal(once, "Reports · Q · Campaign Manager.ai");
+  brand.setBrand({ name: "Q · Marketing.ai" });
+  const once = brand.brandTitle("Reports · Marketing.ai");
+  assert.equal(once, "Reports · Q · Marketing.ai");
   assert.equal(brand.brandTitle(once), once);
 });
 
@@ -105,26 +105,26 @@ test("a change is announced once, and the same brand is not announced again", as
 
 test("a title written under one brand follows the next brand, and the default", async () => {
   const brand = await fresh("retitle");
-  document.title = "Overview · Campaign Manager.ai";
+  document.title = "Overview · Marketing.ai";
   brand.setBrand({ name: "Acme" }, { fromServer: true });
   assert.equal(document.title, "Overview · Acme");
   brand.setBrand({ name: "Beta" });
   assert.equal(document.title, "Overview · Beta", "a remembered brand replaced by the server's answer");
   brand.setBrand({});
-  assert.equal(document.title, "Overview · Campaign Manager.ai", "back to the defaults");
-  document.title = "Campaign Manager.ai · Minfy";
+  assert.equal(document.title, "Overview · Marketing.ai", "back to the defaults");
+  document.title = "Marketing.ai · Minfy";
   brand.setBrand({ name: "Acme", logo_alt: "A" });
   assert.equal(document.title, "Acme · A");
   brand.setBrand({ name: "Beta", logo_alt: "B" });
   assert.equal(document.title, "Beta · B");
   brand.setBrand({});
-  assert.equal(document.title, "Campaign Manager.ai · Minfy");
+  assert.equal(document.title, "Marketing.ai · Minfy");
   // a name that ends with an earlier name: the longest match is the one swapped
-  document.title = "Reports · Campaign Manager.ai";
-  brand.setBrand({ name: "Q · Campaign Manager.ai" });
-  assert.equal(document.title, "Reports · Q · Campaign Manager.ai");
+  document.title = "Reports · Marketing.ai";
+  brand.setBrand({ name: "Q · Marketing.ai" });
+  assert.equal(document.title, "Reports · Q · Marketing.ai");
   brand.setBrand({});
-  assert.equal(document.title, "Reports · Campaign Manager.ai");
+  assert.equal(document.title, "Reports · Marketing.ai");
 });
 
 test("the rules beyond the token exist for a custom colour only, and follow it", async () => {

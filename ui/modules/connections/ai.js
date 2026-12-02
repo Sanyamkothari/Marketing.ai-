@@ -314,7 +314,7 @@ function readOnlyHtml() {
     d.base_url ? row("Address", d.base_url) : "",
     d.provider && d.provider !== "bedrock" ? row("Key", d.has_key ? "Saved" : "None") : "",
   ].join("");
-  return `<section class="card notice-card" role="status" data-locked><h3>This is managed by whoever looks after Campaign Manager.ai</h3><p>${esc(
+  return `<section class="card notice-card" role="status" data-locked><h3>This is managed by whoever looks after Marketing.ai</h3><p>${esc(
     d.locked_reason || "It is set on the server, so it cannot be changed from this screen.",
   )}</p>${d.connected ? `<dl class="ai-facts" data-ai-facts>${rows}</dl>` : `<p>No AI service is connected.</p>`}</section>`;
 }
@@ -826,5 +826,5 @@ export async function renderAiService(app, slot) {
   if (token !== view.token) return; // the person moved on
   resetForm();
   paintAll();
-  document.title = `${slotWords(slot).title} · Campaign Manager.ai`;
+  document.title = `${slotWords(slot).title} · Marketing.ai`;
 }

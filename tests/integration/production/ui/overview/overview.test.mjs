@@ -152,7 +152,7 @@ test("the demo: one H1, one sentence, the one primary button in the header, then
   // DEC-1605: the button sits in the page header, before the sections (the plan lists it fourth), as on every page.
   const first = $('[data-module="overview"] section');
   assert.ok(primary[0].compareDocumentPosition(first) & 4, "the button is in the header, above attention, value and live");
-  assert.equal(document.title, "Overview · Campaign Manager.ai");
+  assert.equal(document.title, "Overview · Marketing.ai");
 });
 
 test("the demo: the server's card, with exactly one action that opens its campaign", async () => {
@@ -247,6 +247,28 @@ test("a busy day: five cards with one action each, five live rows, and how many 
   assert.match($("[data-value-amount]").textContent, /At least\s+₹12\.35 lakh/, "rupees rounded for display");
   assert.equal($("[data-value-amount]").getAttribute("title"), "₹12,34,568");
   assert.equal($$('[data-module="overview"] .btn.primary').length, 1, "still ONE primary button");
+});
+
+test("a live row names its campaign as the Campaigns list does, not by the name the engine stored", async () => {
+  clear();
+  const stored = {
+    campaign_id: "c_9",
+    name: "Retail Win-back, 1 Dec 2026",
+    use_case_id: "retail-win-back",
+    treatment_start: "2026-12-01T08:01:09Z",
+    status: "live",
+    next_step: "wait",
+    results_date: null,
+  };
+  await visit(answer({ ...busy(), cards: [], cards_total: 0, campaigns: [stored], campaigns_total: 1 }));
+  const link = $("[data-live-row] .ov-row-name");
+  assert.equal(link.textContent, "Shoppers who stopped buying — Dec 2026", "the list's name for this campaign");
+  assert.ok(!link.textContent.includes("Retail Win-back"), "never the engine's own name for the goal");
+  assert.equal(link.getAttribute("title"), "Retail Win-back, 1 Dec 2026", "what was recorded stays in the tooltip");
+  // A campaign with no goal of ours (run elsewhere) keeps its own recorded name, shortened.
+  const elsewhere = { ...stored, campaign_id: "c_10", name: "Spring SMS blast - April", use_case_id: null };
+  await visit(answer({ ...busy(), cards: [], cards_total: 0, campaigns: [elsewhere], campaigns_total: 1 }));
+  assert.equal($("[data-live-row] .ov-row-name").textContent, "Spring SMS blast");
 });
 
 test("every kind of card has exactly one action, and a card about nothing still leads somewhere", () => {

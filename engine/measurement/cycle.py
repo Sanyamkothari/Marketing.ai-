@@ -42,6 +42,7 @@ from pydantic import AwareDatetime, Field
 
 from engine.config import RunMode, StrictBase, UseCaseConfig
 from engine.contracts import Artefact, DatasetProfile, RunRecord, RunState
+from engine.doctor.goal_names import goal_display_name
 from engine.measurement.campaign import (
     ASSIGNMENT_FILENAME,
     CAMPAIGN_FILENAME,
@@ -331,12 +332,18 @@ def target_of(config: UseCaseConfig | None) -> str:
     return (config.target.column if config is not None else None) or "outcome"
 
 
+def _goal_name(config: UseCaseConfig) -> str:
+    """The goal as the screens name it, so a campaign's name and its notices say what the person clicked
+    ("Bring back shoppers who stopped buying, 1 Dec 2026", not "Retail Win-back, 1 Dec 2026")."""
+    return goal_display_name(config.id, config.name)
+
+
 def _unused_default_name(store: CampaignStore, config: UseCaseConfig, start: datetime) -> str:
     """The default campaign name ("Goal, 16 Oct 2026"), with " (2)", " (3)" ... when that day's name is taken.
 
     Only the name given to a new campaign changes; the names already stored are never rewritten.
     """
-    base = f"{config.name}, {start.day} {start:%b %Y}"
+    base = f"{_goal_name(config)}, {start.day} {start:%b %Y}"
     taken = {c.name for c in store.list(use_case_id=config.id, limit=None)}
     if base not in taken:
         return base
@@ -374,7 +381,8 @@ def open_campaign(
 
     if not measure_offered(config):
         raise CycleError(
-            MEASURE_NOT_OFFERED, f"{config.name} holds nobody back or contacts nobody, so it has no campaign."
+            MEASURE_NOT_OFFERED,
+            f"{_goal_name(config)} holds nobody back or contacts nobody, so it has no campaign.",
         )
     if treatment_start is not None and treatment_start < finished_at:
         raise CycleError(
@@ -953,7 +961,7 @@ def treat_list_step(
         run_id=run.run_id,
         campaign_id=campaign.campaign_id,
         alert=(
-            f"The treat list of the latest scoring run for {config.name} is ready to download (run {run.run_id}). "
+            f"The treat list of the latest scoring run for {_goal_name(config)} is ready to download (run {run.run_id}). "
             f"Its campaign {campaign.campaign_id} is recorded as sent when the run finished; enter the day it "
             "really went out on the campaign's page if it differs."
         ),
@@ -1110,7 +1118,7 @@ def measure_step(
         campaign_id=campaign.campaign_id,
         harms=harms,
         alert=(
-            f"The campaign {campaign.campaign_id} for {config.name} has been measured: its outcomes were read "
+            f"The campaign {campaign.campaign_id} for {_goal_name(config)} has been measured: its outcomes were read "
             f"from the saved connection for {window.date_from.isoformat()} to {window.date_to.isoformat()}. "
             "Open the campaign to see the result."
         ),

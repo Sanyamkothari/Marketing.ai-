@@ -1,7 +1,7 @@
 /* The new shell (Plan M §3, M174, DEC-1604): drawn by `chrome.js` in place of today's top bar when the
    deployment's `ui_layout` is "campaigns" (`ui/layout.js`). Today's bar is untouched in "classic".
 
-     [Minfy | Campaign Manager.ai] [Menu]   Overview  Acquisition  Growth  Retain   [sample data] [profile]
+     [Minfy | Marketing.ai] [Menu]   Overview  Acquisition  Growth  Retain   [sample data] [profile]
      ┌──────────────┐
      │ Campaigns    │
      │ Data         │   (the page, in #app)

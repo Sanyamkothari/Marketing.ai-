@@ -35,6 +35,7 @@ from engine.config import ProblemType, RunMode
 from engine.doctor.buildable import BuildableOutcome, buildable_outcome
 from engine.doctor.contracts import FileDiagnosis, ReadinessReason, ReadinessStatus, UseCaseReadiness
 from engine.doctor.first_look import FirstLook, advised_leaks, outcome_look
+from engine.doctor.goal_names import goal_display_name
 from engine.doctor.out_of_scope import out_of_scope
 from engine.doctor.sufficiency import enough_data, with_alternatives
 from engine.doctor.uplift_scope import treatment_column_of, uplift_scope
@@ -237,6 +238,12 @@ def _yes_count(frame: pd.DataFrame, column: str, config: UseCaseConfig, file_row
     return round(hits / len(series) * max(file_rows, len(frame)))
 
 
+def _goal_name(config: UseCaseConfig) -> str:
+    """The goal as the screens name it (`goal_display_name`), so a sentence says what the person clicked, not the
+    use case's configured name ("Win back lapsed customers", not "Win-back Campaign")."""
+    return goal_display_name(config.id, config.name)
+
+
 def _plural(entity: str) -> str:
     return entity if entity.endswith("s") else f"{entity}s"
 
@@ -294,7 +301,7 @@ def _offered(files: Sequence[LoadedFile], offer: Offer, root: Path) -> UseCaseRe
         )
         return UseCaseReadiness(
             use_case_id=config.id,
-            name=config.name,
+            name=_goal_name(config),
             stage=offer.stage,
             status="missing",
             upload_id=None,
@@ -310,7 +317,7 @@ def _offered(files: Sequence[LoadedFile], offer: Offer, root: Path) -> UseCaseRe
     if scope.status in {"no_control", "not_random"}:
         return UseCaseReadiness(
             use_case_id=config.id,
-            name=config.name,
+            name=_goal_name(config),
             stage=offer.stage,
             status="missing",
             upload_id=holder.upload_id,
@@ -324,7 +331,7 @@ def _offered(files: Sequence[LoadedFile], offer: Offer, root: Path) -> UseCaseRe
     if scope.status == "arm_too_small":
         return UseCaseReadiness(
             use_case_id=config.id,
-            name=config.name,
+            name=_goal_name(config),
             stage=offer.stage,
             status="too_small",
             upload_id=holder.upload_id,
@@ -390,14 +397,14 @@ def _one_use_case(files: Sequence[LoadedFile], offer: Offer, root: Path) -> UseC
             spend = offer_amount_outcome(files, config)
         return UseCaseReadiness(
             use_case_id=config.id,
-            name=config.name,
+            name=_goal_name(config),
             stage=offer.stage,
             status="missing",
             upload_id=None if spend is None else spend.upload_id,
-            summary=f"None of your files has the outcome {config.name} learns from.",
+            summary=f"None of your files has the outcome {_goal_name(config)} learns from.",
             needs=_needs(config),
             reason_code="NO_OUTCOME",
-            why=f"None of your files has the outcome {config.name} learns from.",
+            why=f"None of your files has the outcome {_goal_name(config)} learns from.",
             first_fix=_needs(config)[0] if spend is None else spend.sentence,
             amount_outcome=spend,
         )
@@ -427,7 +434,7 @@ def _buildable(built: BuildableOutcome, offer: Offer) -> UseCaseReadiness:
     floors = (config.validation.min_rows, config.validation.min_positive)
     common: dict[str, object] = {
         "use_case_id": config.id,
-        "name": config.name,
+        "name": _goal_name(config),
         "stage": offer.stage,
         "upload_id": built.upload_id,
         "customers": built.active_before,
@@ -499,7 +506,7 @@ def _asked(found: list[tuple[LoadedFile, OutcomeColumn]], offer: Offer) -> UseCa
     columns = tuple(dict.fromkeys(c.column for _, c in found))
     loaded = found[0][0]
     rows = loaded.profile.row_count
-    meaning = config.target.definition.strip().rstrip(".").lower() or f"the {config.name} outcome"
+    meaning = config.target.definition.strip().rstrip(".").lower() or f"the {_goal_name(config)} outcome"
     amount = config.problem_type is ProblemType.REGRESSION
     if len(columns) == 1:
         text = (
@@ -523,7 +530,7 @@ def _asked(found: list[tuple[LoadedFile, OutcomeColumn]], offer: Offer) -> UseCa
     ]
     return UseCaseReadiness(
         use_case_id=config.id,
-        name=config.name,
+        name=_goal_name(config),
         stage=offer.stage,
         status="check",
         upload_id=loaded.upload_id,
@@ -605,7 +612,7 @@ def _advised(
         return (
             UseCaseReadiness(
                 use_case_id=config.id,
-                name=config.name,
+                name=_goal_name(config),
                 stage="",
                 status="check",
                 upload_id=loaded.upload_id,
@@ -627,7 +634,7 @@ def _advised(
         small = bool(_TOO_SMALL_WORDS.search(reason))
         stopped = UseCaseReadiness(
             use_case_id=config.id,
-            name=config.name,
+            name=_goal_name(config),
             stage="",
             status="too_small" if small else "missing",
             upload_id=loaded.upload_id,
@@ -656,7 +663,7 @@ def _advised(
         summary = f"Ready after {' and '.join(parts) or 'a quick review'}: {loaded.file_name} has {column}."
     verdict = UseCaseReadiness(
         use_case_id=config.id,
-        name=config.name,
+        name=_goal_name(config),
         stage="",
         status=status,
         upload_id=loaded.upload_id,

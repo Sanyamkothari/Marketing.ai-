@@ -419,7 +419,7 @@ function missedNotice() {
   if (!missedCount) return "";
   return noticeCard({
     title: `${missedCount} scheduled ${missedCount === 1 ? "time was" : "times were"} missed`,
-    text: "Scheduled work that should have happened while Campaign Manager.ai was switched off. Each schedule caught up once.",
+    text: "Scheduled work that should have happened while Marketing.ai was switched off. Each schedule caught up once.",
     action: { label: "See missed schedules", href: "#/monitoring/missed" },
   });
 }

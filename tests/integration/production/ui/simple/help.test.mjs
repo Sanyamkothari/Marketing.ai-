@@ -204,7 +204,7 @@ test("Glossary: Plan M's words and what they mean, with the engine's names folde
   // What is visible outside the folded section never uses an engine word (Plan M §4.1's right-hand column).
   const visible = [...$("main").children].filter((el) => !el.querySelector("[data-technical]")).map((el) => el.textContent).join(" ");
   assert.doesNotMatch(visible, /\b(use case|treat list|scored list|holdout|control group|uplift|propensity|AUUC|Qini|SHAP|PSI|champion|challenger|recipe|arbitration)\b/i);
-  assert.equal(w.document.title, "Glossary · Campaign Manager.ai");
+  assert.equal(w.document.title, "Glossary · Marketing.ai");
   assert.equal($("#pb-bar .tn-item.on"), null, "no place of the bar is marked");
 });
 
@@ -216,7 +216,7 @@ test("What's new: the short list in whats-new.json, newest first", async () => {
   const titles = $$("[data-news] strong").map((el) => el.textContent);
   assert.deepEqual(titles, file.entries.map((e) => e.title));
   assert.equal(titles[0], "A Help menu");
-  assert.equal(w.document.title, "What's new · Campaign Manager.ai");
+  assert.equal(w.document.title, "What's new · Marketing.ai");
 });
 
 test("whats-new.json is a short list of entries that each have a day, a title and one sentence", () => {

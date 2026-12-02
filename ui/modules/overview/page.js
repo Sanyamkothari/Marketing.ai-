@@ -25,7 +25,7 @@ import { attentionItem, button, emptyState, icon, statusChip } from "../../compo
 import { EM_DASH, errorBox, esc, fmtInt, headActions, pageHead } from "../../dom.js";
 import { day, figureHtml } from "../../format.js";
 import { findNeverShown, term, USER_TEXT_ATTRIBUTE } from "../../labels.js";
-import { goalName } from "../campaigns/status.js";
+import { goalName, shortName as campaignShortName } from "../campaigns/status.js";
 import { readyHref, runHref } from "../campaigns/run_rules.js";
 
 /** Where the page sends a person; `places` lets the shell name a screen a branch has not merged yet. */
@@ -50,6 +50,14 @@ export function shortName(name) {
   if (!full) return EM_DASH;
   const first = full.split(/\s[-–—]\s|:\s/)[0].trim() || full;
   return first.length > 40 ? `${first.slice(0, 39).trimEnd()}…` : first;
+}
+
+/**
+ * A campaign's name on this page: the one the Campaigns list shows ("Shoppers who stopped buying — Dec 2026"), so it
+ * reads the same everywhere. A campaign with no goal of ours (run elsewhere) keeps its own name, shortened.
+ */
+function campaignName(campaign) {
+  return campaign.use_case_id && campaign.treatment_start ? campaignShortName(campaign) : shortName(campaign.name);
 }
 
 /** The sentence for a campaign's next step, from the server's code and date. */
@@ -271,7 +279,7 @@ function liveHtml(overview, places) {
         (campaign) =>
           `<li class="ovp-row" data-live-row="${esc(campaign.campaign_id)}"><div class="ovp-row-main"><a class="ov-row-name" href="${esc(
             campaignHref(campaign.campaign_id),
-          )}" title="${esc(campaign.name)}"><span ${USER_TEXT_ATTRIBUTE}>${esc(shortName(campaign.name))}</span></a><span class="ov-row-next">${esc(
+          )}" title="${esc(campaign.name)}"><span ${USER_TEXT_ATTRIBUTE}>${esc(campaignName(campaign))}</span></a><span class="ov-row-next">${esc(
             nextStepText(campaign),
           )}</span></div>${statusChip("campaign", campaign.status)}</li>`,
       )
@@ -317,7 +325,7 @@ function runsHtml(runs, overview = null) {
   // Name each row by its campaign when the overview knows it, so two ready lists are not both just "Campaign".
   const nameOf = (id) => {
     const found = ((overview && overview.campaigns) || []).find((c) => c.campaign_id === id);
-    return found && found.name ? shortName(found.name) : null;
+    return found && found.name ? campaignName(found) : null;
   };
   const ready = runs.some((view) => view.record.state === "done");
   const rows = runs

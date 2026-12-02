@@ -183,7 +183,7 @@ window.addEventListener("hashchange", () => {
 export async function renderWizard(app, parts) {
   injectWizardStyles();
   setActiveNav("results"); // in the classic layout campaigns sit under Results
-  document.title = `${TITLE} · Campaign Manager.ai`;
+  document.title = `${TITLE} · Marketing.ai`;
   clearTimeout(ui.timer);
   const token = ++ui.seq;
   const route = parseRoute(parts);

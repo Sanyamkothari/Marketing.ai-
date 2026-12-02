@@ -1,4 +1,4 @@
-/* Campaign Manager.ai - the look (Plan M M185, DEC-1615). docs/ux/VISUAL_DESIGN.md is the design system as built.
+/* Marketing.ai - the look (Plan M M185, DEC-1615). docs/ux/VISUAL_DESIGN.md is the design system as built.
 
    Loaded by ONE <link> in ui/index.html's PLAN-M block, after every <style> in the page and after the styles
    the modules inject into <head>, so it wins the cascade at equal specificity. It changes how the product looks,
@@ -1444,7 +1444,7 @@ input[type="radio"] {
   }
 }
 
-/* ---- Campaign Manager.ai wordmark: Minfy navy tile with a yellow accent ---------------------------------- */
+/* ---- Marketing.ai wordmark: Minfy navy tile with a yellow accent ---------------------------------- */
 .topbar.sh-on .wordmark {
   color: #0a2540;
   font-weight: 700;

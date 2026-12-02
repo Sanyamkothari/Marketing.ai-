@@ -110,7 +110,7 @@ templates:
             label: "{entities} who have gone quiet (no order in the {quiet_days} days before the cut-off date)"
             description: "The shoppers who have stopped buying: who this goal is for."
         recommended: quiet            # from the goal's own meaning, stated here, never read from text
-        because: "Retail Win-back is for shoppers who have stopped buying."
+        because: "This goal is for shoppers who have stopped buying."
         dont_know: quiet              # the safe choice; falls back to the widest reading that reaches the minimums
     snapshot_rule: latest_month_end_with_window_over
     build:

@@ -61,7 +61,7 @@ function draw(app) {
     preview: screen.preview,
     previewIndex: screen.previewIndex,
   });
-  document.title = `${screen.view.campaign.name} · Campaign Manager.ai`;
+  document.title = `${screen.view.campaign.name} · Marketing.ai`;
   setActiveNav("results"); // a campaign is one of the Results
 }
 
@@ -354,7 +354,7 @@ function drawAudit(app) {
     const box = app.querySelector(`input[type=checkbox][name="${key}"]`);
     if (box) box.checked = on;
   }
-  document.title = "Audit a campaign · Campaign Manager.ai";
+  document.title = "Audit a campaign · Marketing.ai";
   setActiveNav("results");
 }
 

@@ -70,7 +70,7 @@ export function stepsHtml(report) {
   const warned = (report.steps || []).some((s) => s.status === "warning");
   const verdict = report.ok
     ? `<p class="cn-verdict ok" role="status">${esc(
-        warned ? "Connected, with a safety tip below." : "Connected. Campaign Manager.ai can read from here.",
+        warned ? "Connected, with a safety tip below." : "Connected. Marketing.ai can read from here.",
       )}</p>`
     : `<p class="cn-verdict bad" role="status">Not connected yet. Fix the first problem below, then test again.</p>`;
   const rows = (report.steps || [])
@@ -107,7 +107,7 @@ function connectionCard(c) {
   const kind = kindOf(c.kind);
   const addon =
     c.status === "needs_addon" && kind && kind.addon
-      ? `<p class="cn-note">${esc(`Ask whoever looks after Campaign Manager.ai to install it: pip install 'marketing-ai[${kind.addon}]'.`)}</p>`
+      ? `<p class="cn-note">${esc(`Ask whoever looks after Marketing.ai to install it: pip install 'marketing-ai[${kind.addon}]'.`)}</p>`
       : "";
   const unreadable = c.secrets_readable === false
     ? `<p class="cn-note">The saved password or key can no longer be read. Edit the connection and enter it again.</p>`
@@ -127,7 +127,7 @@ function kindCard(k) {
       ? ""
       : `<span class="chip neutral cn-badge" data-cn-status="not_set_up">Not set up</span>`;
   const action = !k.available
-    ? `<p class="cn-note">${esc(`Ask whoever looks after Campaign Manager.ai to install it: pip install 'marketing-ai[${k.addon}]'.`)}</p>`
+    ? `<p class="cn-note">${esc(`Ask whoever looks after Marketing.ai to install it: pip install 'marketing-ai[${k.addon}]'.`)}</p>`
     : `<div class="btn-row"><a class="btn secondary sm" href="${esc(`${LIST}/new/${k.kind}`)}">${used ? "Set up another" : "Set up"}</a></div>`;
   return `<article class="cn-card" data-cn-kind="${esc(k.kind)}"><h3>${esc(k.label)}</h3>${badge}<p class="cn-text">${esc(
     k.description,
@@ -152,7 +152,7 @@ function aiCard(slot) {
 
 function listHtml() {
   const head = pageHead(
-    `${crumbs([{ label: "Connections" }])}<h1 class="h1">Connections</h1><p class="desc">The places your data lives. Campaign Manager.ai only reads from them and never changes anything there.</p>`,
+    `${crumbs([{ label: "Connections" }])}<h1 class="h1">Connections</h1><p class="desc">The places your data lives. Marketing.ai only reads from them and never changes anything there.</p>`,
   );
   if (state.loadError) {
     return `<main class="screen cn">${head}${errorBox(state.loadError, { retry: true })}</main>`;
@@ -252,7 +252,7 @@ function formHtml() {
   );
   if (!kind.available) {
     return `<main class="screen cn">${head}<section class="card notice-card" role="status"><h3>This service needs an add-on</h3><p>${esc(
-      `Ask whoever looks after Campaign Manager.ai to install it: pip install 'marketing-ai[${kind.addon}]'.`,
+      `Ask whoever looks after Marketing.ai to install it: pip install 'marketing-ai[${kind.addon}]'.`,
     )}</p><div class="notice-actions"><a class="btn secondary" href="${LIST}">Back to Connections</a></div></section></main>`;
   }
   const basic = (kind.fields || []).filter((f) => !f.advanced).map((f) => fieldHtml(f, form)).join("");
@@ -472,5 +472,5 @@ export async function renderConnections(app, parts) {
   }
   if (view.app !== app || view.parts.join("/") !== parts.join("/")) return; // the person moved on
   draw();
-  document.title = "Connections · Campaign Manager.ai";
+  document.title = "Connections · Marketing.ai";
 }

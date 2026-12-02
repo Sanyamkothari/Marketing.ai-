@@ -1106,7 +1106,7 @@ test("DEC-608 under Plan H: no use case links to the uplift workbench; its scree
   assert.equal($(dom, '#pb-bar #tn-models a[href="#/uplift"]').textContent, "Uplift models");
   // the uplift screen: the product's header, the breadcrumb as the way back, and its own Setup
   go(dom, UP);
-  assert.equal(dom.window.document.title, "Win-back Campaign · Uplift · Campaign Manager.ai");
+  assert.equal(dom.window.document.title, "Win-back Campaign · Uplift · Marketing.ai");
   assert.equal($(dom, "h1").textContent, "Win-back Campaign · Uplift");
   assert.deepEqual($$(dom, ".crumbs a, .crumbs .cur").map((e) => e.textContent), ["Home", "Customer Lifecycle", "Win-back Campaign", "Uplift"]);
   assert.equal($(dom, ".crumbs a:last-of-type").getAttribute("href"), `#/uc/${WB}`);

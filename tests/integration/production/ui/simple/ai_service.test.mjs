@@ -113,7 +113,7 @@ test("neither connected: two cards in plain words, 'Not connected', and a Connec
   assert.equal($$("main .btn.primary").length, 1, "the page's one primary button: the first service to connect");
   assert.ok(card("product").querySelector(".btn.primary"));
   assert.equal(text($("[data-ai-svc-same]")), "You can use the same key for both.");
-  assert.equal(document.title, "AI service · Campaign Manager.ai");
+  assert.equal(document.title, "AI service · Marketing.ai");
   assert.ok(asked >= 1, "drawn from GET /ai-service");
 });
 
@@ -229,7 +229,7 @@ test("campaigns layout: the key form a card opens has the card's plain name, and
       const words = visibleText($("main"));
       assert.ok(words.length > 100, "the form is drawn");
       assert.doesNotMatch(words, ENGINE_NAMES, `no engineering name outside technical details on the ${meta.slot} form`);
-      assert.equal(document.title, `${meta.title} · Campaign Manager.ai`);
+      assert.equal(document.title, `${meta.title} · Marketing.ai`);
     }
     // The second service while it uses the first one's: the notice and the badge use the plain name too.
     setSlots(connected("OpenAI"), connected("OpenAI", { source: "inherited", inherits_product: true }));

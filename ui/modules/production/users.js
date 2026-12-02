@@ -226,7 +226,7 @@ function signInOffNotice() {
   if (sessionStatus() !== "off") return "";
   return noticeCard({
     title: "Sign-in is turned off",
-    text: "Everyone uses Campaign Manager.ai without an account on this installation, so the people below cannot sign in yet. An administrator can turn sign-in on.",
+    text: "Everyone uses Marketing.ai without an account on this installation, so the people below cannot sign in yet. An administrator can turn sign-in on.",
   });
 }
 

@@ -241,7 +241,7 @@ export function goalHtml({ goals = [], more = [], canStart = true, selected = nu
 /** What the person is asked for: the first campaign of a goal learns from history; later ones reuse it. */
 export function customersLead(first) {
   return first
-    ? "This is the first campaign for this goal. Choose a file of your customers that says what each one did last time. Campaign Manager.ai learns from it, then picks who to contact from the same customers."
+    ? "This is the first campaign for this goal. Choose a file of your customers that says what each one did last time. Marketing.ai learns from it, then picks who to contact from the same customers."
     : "Choose the file of customers for this campaign. It is checked and prepared the way you approved before.";
 }
 
@@ -429,7 +429,7 @@ function decisionParts({ campaign, model, canApprove, busy }) {
     return {
       lead: problemBox(
         p(
-          "An Approver turned down the new model this list was built with, so this list cannot be sent. Start again: Campaign Manager.ai learns once more from the file you choose.",
+          "An Approver turned down the new model this list was built with, so this list cannot be sent. Start again: Marketing.ai learns once more from the file you choose.",
         ),
         "data-cw-model-refused",
         "critical",
@@ -453,7 +453,7 @@ function decisionParts({ campaign, model, canApprove, busy }) {
     return {
       lead: problemBox(
         p(
-          "The list was built with what Campaign Manager.ai learned from your customers this time: a new model that still needs an Approver's approval. You have that role.",
+          "The list was built with what Marketing.ai learned from your customers this time: a new model that still needs an Approver's approval. You have that role.",
         ),
         "data-cw-new-model",
         "info",

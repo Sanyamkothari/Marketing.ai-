@@ -7,8 +7,8 @@
 
      - the wordmark's text and the logo in the top bar (`chrome.js` and `shell.js` draw both through
        `brandNameHtml()`, `brandLogoAlt()` and `brandLogoHtml()`), and the logo link's name, "<alt>, home";
-     - the browser tab's title: every page ends it with the product's name ("Campaigns · Campaign Manager.ai") and the
-       first one is "Campaign Manager.ai · Minfy"; a watcher on <title> swaps the name, so the forty places that set a
+     - the browser tab's title: every page ends it with the product's name ("Campaigns · Marketing.ai") and the
+       first one is "Marketing.ai · Minfy"; a watcher on <title> swaps the name, so the forty places that set a
        title are untouched;
      - `--brand-blue` on <html>, the one token every link, focus ring, active item and badge reads (and the tab's
        icon, which is drawn in the same colour), plus the one colour that is a fixed tint of it in ui/index.html (the
@@ -38,7 +38,7 @@ import { userText } from "./labels.js";
 
 /** Today's product: what a deployment that set nothing gets, and what a malformed answer falls back to. */
 export const DEFAULT_BRAND = Object.freeze({
-  name: "Campaign Manager.ai",
+  name: "Marketing.ai",
   logo_url: "",
   logo_alt: "Minfy",
   color: "#1E57BD",
