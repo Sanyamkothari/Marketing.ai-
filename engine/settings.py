@@ -472,11 +472,11 @@ class Settings(BaseModel):
     )
 
     # --- Plan M M174 (the new shell, DEC-1604) -----------------------------------------------------
-    # Added field only, defaulted to today's UI. It changes what the browser draws, nothing the API
+    # Defaults to the sidebar (`campaigns`); `classic` keeps the old top bar. It changes what the browser draws, nothing the API
     # does: `GET /auth/me` hands it to the UI, which draws the five-place sidebar and sends old links to
     # their new homes when it is `campaigns`, and today's top bar, unchanged, when it is `classic`.
     ui_layout: UiLayout = Field(
-        default="classic",
+        default="campaigns",
         description="`classic` (today's top bar) or `campaigns` (the five-place sidebar). Presentation only.",
     )
 

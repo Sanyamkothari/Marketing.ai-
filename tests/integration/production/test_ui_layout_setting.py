@@ -3,7 +3,7 @@
 The setting is presentation only: it decides which shell the browser draws (today's top bar, or the
 five-place sidebar of Plan M §3) and nothing the API does. It reaches the browser on the call the UI
 already makes at start-up, `GET /auth/me`, so drawing the shell costs no extra request. The default is
-`classic`, so a deployment that never mentions it is byte-for-byte what it was before M174.
+`campaigns` (the sidebar); `classic` keeps the old top bar for a deployment that asks for it.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ from tests.integration.production.access_support import bearer, local_app, make_
 pytestmark = pytest.mark.integration
 
 
-def test_the_setting_defaults_to_the_classic_layout() -> None:
-    assert Settings().ui_layout == "classic"
-    assert Settings.from_env({}).ui_layout == "classic"
+def test_the_setting_defaults_to_the_campaigns_layout() -> None:
+    assert Settings().ui_layout == "campaigns"
+    assert Settings.from_env({}).ui_layout == "campaigns"
     assert ENV_VARS["ui_layout"] == "MARKETING_AI_UI_LAYOUT"
 
 
@@ -57,12 +57,12 @@ def test_auth_me_hands_the_layout_to_every_signed_in_role(tmp_path: Path) -> Non
             assert response.json()["ui_layout"] == "campaigns", role
 
 
-def test_the_default_answer_says_classic(tmp_path: Path) -> None:
-    """With nothing set, the UI is told `classic` and draws exactly today's shell."""
+def test_the_default_answer_says_campaigns(tmp_path: Path) -> None:
+    """With nothing set, the UI is told `campaigns` and draws the sidebar shell."""
     app = local_app(tmp_path, auth_mode="off")
     with TestClient(app) as client:
         body = client.get("/auth/me").json()
-    assert body["ui_layout"] == "classic"
+    assert body["ui_layout"] == "campaigns"
     # M180 (DEC-1610) added `preferences` (null with sign-in off, but sent); M182 added `brand`; M247 added
     # `data_doctor` (always true since the `data_doctor.unified` switch was removed): all additive.
     keys = {"principal", "auth_mode", "permissions", "ui_layout", "preferences", "brand", "data_doctor", "organisation"}

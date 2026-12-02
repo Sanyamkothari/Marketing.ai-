@@ -1,6 +1,6 @@
 """Plan M M174 (DEC-1604): the new shell in a real browser, both layouts.
 
-The app runs under uvicorn twice, on an empty data directory: once with nothing set (`ui_layout` is `classic`) and
+The app runs under uvicorn twice, on an empty data directory: once with `MARKETING_AI_UI_LAYOUT=classic` and
 once with `MARKETING_AI_UI_LAYOUT=campaigns`. The setting reaches the browser the way it does in production, on
 the real `GET /auth/me`. Every other GET the pages make is answered from the recorded Hillstrom demo
 (`tests/fixtures/ui_demo/api.json`, M170) when the recording has it, so the screenshots show a filled product
@@ -117,7 +117,7 @@ def _serve(workdir: Path, layout: str | None) -> Iterator[str]:
 
 @pytest.fixture(scope="module")
 def classic_server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
-    yield from _serve(tmp_path_factory.mktemp("m174-classic"), None)
+    yield from _serve(tmp_path_factory.mktemp("m174-classic"), "classic")
 
 
 @pytest.fixture(scope="module")

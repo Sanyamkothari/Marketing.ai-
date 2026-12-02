@@ -159,7 +159,7 @@ function planCard() {
     ["Plan hash", hash],
   ]);
   return `<section class="card"><h3>What is due <span class="sort-note">(checked ${esc(fmtStamp(plan.planned_at))})</span></h3>
-    <div class="card-body"><p class="pb-lead">${esc(answer)}</p><p class="pb-desc">${esc(detail)} Each use case's retention setting decides the date: ${esc(
+    <div class="card-body"><p class="pb-lead">${esc(answer)}</p><p class="pb-desc">${esc(detail)} Each goal's retention setting decides the date: ${esc(
       meaning.charAt(0).toLowerCase() + meaning.slice(1),
     )}</p><div class="pb-row-actions">${again}</div>${tech}</div>
     ${items.length ? itemsTable(items) : ""}${skippedList(plan.skipped)}${applyBlock(items)}</section>`;
