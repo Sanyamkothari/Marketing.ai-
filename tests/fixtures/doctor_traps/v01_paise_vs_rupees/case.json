@@ -1,0 +1,58 @@
+{
+ "id": "v01_paise_vs_rupees",
+ "scenario": "V01",
+ "theme": "Money and units whose meaning is not in the cells",
+ "description": "The second file's amounts are in paise (100 times larger) and the first file's are in rupees.",
+ "expected": "The two files are stacked in one unit and the total is 198,508 rupees, or the Doctor asks which unit each file uses.",
+ "goal": "telco-churn",
+ "files": {
+  "sales_a": "sales_a.csv",
+  "sales_b": "sales_b.csv"
+ },
+ "primary": [
+  "sales_a",
+  "sales_b"
+ ],
+ "key": "order_id",
+ "answers": {
+  "OUTCOME_COLUMN": "churn (sales_a"
+ },
+ "rows_may_drop": [],
+ "checks": [
+  {
+   "category": "double_counting",
+   "kind": "any_of",
+   "label": "amounts from both files add up in one unit (rupees)",
+   "checks": [
+    {
+     "kind": "asked",
+     "text": [
+      "paise",
+      "rupee",
+      "different (units?|scales?)",
+      "100 times"
+     ]
+    },
+    {
+     "kind": "column_total",
+     "columns": [
+      "amount"
+     ],
+     "expected_total": 198508
+    }
+   ]
+  }
+ ],
+ "ideal": {
+  "touched": [
+   "amount"
+  ],
+  "asks": [
+   "The second file looks like paise. Convert to rupees?"
+  ],
+  "file": "ideal.csv"
+ },
+ "person": {
+  "if_fails": "The person would have to tick the plan's suggestion \"Stack <file> and <file> into one table\". It is shown but not pre-ticked, so each file is used alone and the other one's customers are not counted. The product should PRE-TICK it, not ask: the files have the same columns, it has already measured the repeated rows, and the suggestion states the rows before and after; the approval still names it and one click unticks it. Until it is, the paise-against-rupees trap is never sprung (untested)."
+ }
+}

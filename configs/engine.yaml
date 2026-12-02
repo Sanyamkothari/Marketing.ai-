@@ -1,0 +1,423 @@
+# configs/engine.yaml
+# Global defaults for every use case. A use-case file overrides only what differs.
+# Merge order: engine.yaml:defaults -> configs/use_cases/<id>.yaml -> run overrides -> run_config.json
+# `catalog` is read by engine/config.py for labels, mappings and validation; it is not part of the merge.
+
+schema_version: 1                       # int; bumped on any breaking change of this document's shape
+
+# ---------------------------------------------------------------------------
+# campaign_speeds: minutes of model search for the Quick / Balanced / Thorough choice on Start.
+# It replaces defaults.model_search.time_limit_minutes (and a use case's own) unless the run sets one.
+# ---------------------------------------------------------------------------
+campaign_speeds:
+  quick: 5
+  balanced: 15
+  thorough: 40
+
+# ---------------------------------------------------------------------------
+# model_reuse: next month, Start offers "Use last month's model" or "Learn again on the new data".
+# The hint suggests learning again when the model is older than max_age_days, the outcome rate moved by more than
+# max_rate_ratio times, or the columns changed since the last approved file.
+# ---------------------------------------------------------------------------
+model_reuse:
+  max_age_days: 45
+  max_rate_ratio: 1.5
+
+# ---------------------------------------------------------------------------
+# catalog: engine-level constants. NOT merged into use cases, NOT overridable.
+# ---------------------------------------------------------------------------
+catalog:
+
+  model_families:                       # id -> {autogluon_key, label, requires}; candidates/pools must be subsets
+    XGBoost:            {autogluon_key: XGB,      label: "XGBoost",             requires: []}
+    LightGBM:           {autogluon_key: GBM,      label: "LightGBM",            requires: []}
+    RandomForest:       {autogluon_key: RF,       label: "Random Forest",       requires: []}
+    LogisticRegression: {autogluon_key: LR,       label: "Logistic Regression", requires: []}
+    CatBoost:           {autogluon_key: CAT,      label: "CatBoost",            requires: []}
+    NeuralNet:          {autogluon_key: NN_TORCH, label: "Neural network",      requires: [torch]}   # optional "nn" extra (DEC-011)
+
+  strategy_presets:                     # model_search.strategy -> AutoGluon presets (plan §6.3 train)
+    fast:       medium_quality          # str
+    balanced:   good_quality            # str
+    exhaustive: best_quality            # str
+    foundation: extreme_quality         # str; opt-in, never a default (DEC-1410): the commercial-safe tabular foundation model preset
+
+  metrics:                              # id -> {label, autogluon_name, problem_types, greater_is_better}
+    roc_auc:   {label: "ROC-AUC",   autogluon_name: roc_auc,                 problem_types: [binary_classification], greater_is_better: true}
+    pr_auc:    {label: "PR-AUC",    autogluon_name: average_precision,       problem_types: [binary_classification], greater_is_better: true}
+    f1:        {label: "F1 score",  autogluon_name: f1,                      problem_types: [binary_classification], greater_is_better: true}
+    recall:    {label: "Recall",    autogluon_name: recall,                  problem_types: [binary_classification], greater_is_better: true}
+    precision: {label: "Precision", autogluon_name: precision,               problem_types: [binary_classification], greater_is_better: true}
+    rmse:      {label: "RMSE",      autogluon_name: root_mean_squared_error, problem_types: [regression],            greater_is_better: false}
+    mae:       {label: "MAE",       autogluon_name: mean_absolute_error,     problem_types: [regression],            greater_is_better: false}
+    auuc:      {label: "AUUC",      autogluon_name: auuc,                    problem_types: [uplift],                greater_is_better: true}    # Phase 3b (DEC-601): area between the uplift curve and random targeting; computed by engine/uplift/metrics.py, never by AutoGluon
+
+  problem_types:                        # id -> {label (prototype PTYPES verbatim), enabled in Phase 1}
+    binary_classification: {label: "Classification (yes / no)",          enabled: true}
+    regression:            {label: "Regression (a number)",              enabled: true}
+    forecasting:           {label: "Forecasting (a number over time)",   enabled: false}   # plan §12: later
+    clustering:            {label: "Clustering (no target)",             enabled: false}   # plan §12: later
+    uplift:                {label: "Uplift (who changes because of your action)", enabled: false}  # Phase 3b (DEC-601, DEC-608): needs a randomly assigned treatment column; not a Phase 1 Setup choice - uplift runs start at #/uplift (POST /uplift/runs), whose checks run before the run does
+
+  ai_types:                             # id -> {marker on the overview, stars, label} (prototype TYPES verbatim)
+    predictive: {marker: "P", stars: "★",      label: "Predictive AI"}
+    generative: {marker: "G", stars: "★★",     label: "Generative AI"}
+    hybrid:     {marker: "H", stars: "★ + ★★", label: "Hybrid"}
+
+  automl_choice:                        # the step-3 first option; value is a sentinel, never a display string
+    value: "__automl__"                 # str
+    label: "Best model, picked automatically (recommended)"  # str (prototype AUTO)
+
+  column_name_patterns:                 # case-insensitive regexes used by ingest/profile detection (M2)
+    time_like: "date|time|month|week|day|_ts$|_at$"                  # plan §4.2 verbatim
+    leakage:              "^(churn|converted|outcome)|(^|_)(cancel(l?ed|l?ation)?|closure|closed_reason|refund(ed|s)?|termination|terminated|attrition|retention|retained|propensity|likelihood|churn_risk|risk_score|exited|exit_(date|reason)|(cancel|churn|exit|closure|leave)_reason)(_|$)"   # plan §6.3 LEAKAGE_SUSPECTED name patterns churn*, converted*, outcome*, plus words that name something recorded after an outcome; checked on every column
+    leakage_after_target: "_date$"                       # plan §6.3 "*_date after target": checked only on columns placed after the target column in the header (DEC-037)
+
+# ---------------------------------------------------------------------------
+# defaults: merged UNDER every use-case file. Same shape as a use-case file
+# minus the identity fields (id, name, description, lifecycle_stage).
+# ---------------------------------------------------------------------------
+defaults:
+
+  ai_type: predictive                   # enum: predictive | generative | hybrid
+  problem_type: binary_classification   # enum: catalog.problem_types ids; forecasting/clustering load but are not trainable; a run override re-derives model_search.metric_choices (DEC-039)
+  entity: customer                      # str; noun in copy and messages ("one row per {entity}")
+
+  target:                               # non-UI (plan §5)
+    column: null                        # str | null; REQUIRED (non-null) when ai_type != generative
+    positive_label: null                # str | int | bool | null; auto-detected when null
+    definition: ""                      # str; Data page "Definition"
+    label_source: ""                    # str; Data page "Label source"
+
+  primary_key_hints: [customer_id, cust_id, account_id, id]        # list[str]; profile PK detection order (M2)
+  time_column_hints: [snapshot_date, as_of_date, event_date, date] # list[str]; time-column detection order (M2)
+
+  validation:                           # data limits + validation switches (plan §4.1, §6.3)
+    min_rows: 1000                      # int >= 1; ROWS_TOO_FEW below this (plan §4.1)
+    min_positive: 200                   # int >= 1; TARGET_TOO_FEW_POSITIVES below this. Plan §4.1 wins over prototype 500 (DEC-004)  [UI 1]
+    max_file_size_mb: 2048              # int >= 1; plan §4.1 "Max 2 GB"
+    imbalance_warn_min_rate: 0.01       # float 0..1; TARGET_IMBALANCE_SEVERE below this
+    imbalance_warn_max_rate: 0.99       # float 0..1; TARGET_IMBALANCE_SEVERE above this
+    high_null_column_rate: 0.60         # float 0..1; HIGH_NULL_COLUMN above this
+    leakage_check: true                 # bool; run LEAKAGE_SUSPECTED  [UI 1 "Check for target leakage"]
+    leakage_auc_threshold: 0.98         # float 0.5..1; single-feature AUC that triggers LEAKAGE_SUSPECTED
+    acknowledged: []                    # list[str]; run-only, e.g. ["LEAKAGE_SUSPECTED:converted_flag"] (plan §8)
+
+  prepare:                              # [UI 1] Data preparation
+    missing_values: auto                # enum: auto | fill | drop_rows
+    outliers: clip                      # enum: clip | remove_rows | keep   (clip = 1st-99th percentile)
+    pii_handling: redact                # enum: redact | drop_columns | keep
+    deduplicate: true                   # bool; drop exact-duplicate rows
+    exclude_columns: []                 # list[str]; user-excluded feature columns (also plan §8 override path)
+
+  split:                                # [UI 2] Data split
+    type: random_stratified             # enum: random_stratified | time_based
+    validation_fraction: 0.15           # float 0.05..0.40 step 0.05; UI shows *100 as "%" (DEC-005)
+    test_fraction: 0.15                 # float 0.05..0.40 step 0.05; UI shows *100 as "%" (DEC-005)
+    time_column: null                   # str | null; needed when type == time_based, may be picked at run time (DEC-023)
+    group_column: null                  # str | null; GroupShuffleSplit key
+
+  features:                             # [UI 3] Feature engineering
+    auto_feature_engineering: true      # bool
+    categorical_encoding: auto          # enum: auto | one_hot | target | ordinal
+    numeric_scaling: auto               # enum: auto | standard | min_max | none
+    text_columns: ignore                # enum: ignore | tfidf | embeddings
+    selection: importance               # enum: importance | correlation_filter | pca | none
+    max_features: 100                   # int 10..500 step 10
+
+  model_search:                         # [UI 4] Model search ("metric" renders in UI 5 as "Optimise for")
+    metric: roc_auc                     # enum: catalog.metrics ids; must be in metric_choices
+    metric_choices: [roc_auc, pr_auc, f1, recall, precision]   # list[enum]; ordered choices of "Optimise for" (DEC-019)
+    strategy: balanced                  # enum: fast | balanced | exhaustive
+    candidate_pool: [XGBoost, LightGBM, RandomForest, LogisticRegression]  # list[enum catalog.model_families]; offered in the grid, in this order
+    candidates: [XGBoost, LightGBM, RandomForest, LogisticRegression]      # list[enum]; ticked by default; non-empty subset of candidate_pool
+    ensemble: true                      # bool; false -> num_bag_folds=0, num_stack_levels=0, fit_weighted_ensemble=False
+    tuning_trials: 50                   # int 5..500 step 10
+    time_limit_minutes: 30              # int 1..240 step 1; 1 is what plan §10's integration run overrides to (DEC-036)
+    folds: 5                            # int 2..10 step 1  -> AutoGluon num_bag_folds (plan §6.3 `folds`)
+    imbalance: auto                     # enum: auto | class_weights | oversampling | none
+    use_gpu: true                       # bool; enable MPS/CUDA acceleration for supported models when available
+
+  evaluation:                           # [UI 5] Evaluation & explainability
+    calibration: isotonic               # enum: isotonic | platt | none
+    threshold:                          # DEC-006
+      mode: auto                        # enum: auto | fixed | manual  (auto = maximise the metric on validation, DEC-094; fixed = 0.5)
+      value: 0.50                       # float 0.01..0.99 step 0.01; used only when mode == manual; must be 0.50 when mode == fixed
+      max_flagged_rate: 0.30            # float 0.01..1 | null (config-only); auto falls back (THRESHOLD_FALLBACK) to the best cut flagging at most this share (the top decile only when no cut qualifies)
+    shap: true                          # bool; per-row SHAP reasons
+    reasons_per_row: 3                  # int 1..5 step 1
+    fairness_column: null               # str | null; report-only, never blocks
+    champion_min_improvement_pct: 1.0   # float 0..20 step 0.5; test-score gain (same metric) needed to replace the champion
+
+  actions:                              # [UI 6] Actions & output
+    score_field: propensity             # str; score column name in scores.csv
+    bands:                              # list[Band]; strictly descending min_score, last must be 0.0, unique names (DEC-008)
+      - {name: High,   min_score: 0.80, action: "Act now"}    # name: str, min_score: float 0..1, action: str
+      - {name: Medium, min_score: 0.50, action: "Monitor"}
+      - {name: Low,    min_score: 0.00, action: "No action"}
+    suppression:
+      suppress_opted_out: true          # bool
+      opt_out_column: marketing_opt_in  # str | null; rows where falsey are suppressed (config-only)
+      suppress_recently_contacted: true # bool
+      recently_contacted_column: last_contacted_at   # str | null (config-only)
+      recently_contacted_days: 14       # int 1..90 step 1
+    control_group_fraction: 0.10        # float 0..0.50 step 0.01; UI shows *100 as "%" (DEC-005); seeded by run_id
+    contacts_customers: true            # bool; false for operational use cases: no "Measure the campaign" step (Plan H, DEC-1130)
+    holdout:                            # Plan J M92 (DEC-1302); config-only, never per run
+      scope: run                        # enum: run (a new control group each run, control_group_fraction) | use_case | universal
+                                        # use_case/universal also need `fraction: 0 < f <= 0.50` and MARKETING_AI_HOLDOUT_SALT
+    explore_fraction: 0.0               # float 0..0.10; share of eligible customers outside the target treated anyway (config-only)
+
+  monitoring:                           # [UI 7] Monitoring & retraining
+    drift_psi_threshold: 0.20           # float 0.05..1.00 step 0.05
+    retraining: on_drift                # enum: manual | on_drift | weekly | monthly
+    performance_alert_drop_pct: 5       # int 1..50 step 1
+
+  governance:                           # [UI 8] Governance & privacy
+    retention_days: 90                  # int 0..730 step 30; 0 = delete uploads right after the run
+    consent_column: null                # str | null; keep only rows where truthy
+    approval_required: true             # bool; champion waits for POST /models/{id}/approve
+    max_run_cost_usd: null              # float > 0 | null; Plan J M108: a run above this (USD, list price) needs confirming and is stopped at it (config-only)
+
+  output:                               # non-UI (plan §5)
+    kpi:
+      label: "Rows scored"              # str; headline KPI tile on the Output page
+      formula: "count_rows()"           # str; mini-grammar, §4.6 (DEC-007)
+
+  ui:                                   # Setup-screen copy (prototype verbatim); {entity} is substituted (DEC-022)
+    target_label: "What to predict (outcome column)"  # str; step-2 label (generative: "Reference answer column")
+    mode_labels:
+      train: "Train a model"            # str
+      score: "Score new data"           # str
+    mode_help:
+      train: "Upload historical data where the outcome is already known. The best model is trained and saved."
+      score: "Upload new records without the outcome. The saved model scores every row and recommends an action."
+    dataset_hint:
+      train: "One row per {entity}, including the outcome column. CSV or Parquet."
+      score: "One row per {entity}. CSV or Parquet."
+    columns_hint:
+      train: "The ID column identifies each row and is never used to predict. The outcome column is what the model learns to predict."
+      score: "The ID column identifies each row so scores can be joined back to your systems."
+    run_button:
+      train: "Run training"             # str
+      score: "Score data"               # str
+    pages:                              # H1 titles of the Data / Model / Output pages (prototype UC d/m/o)
+      data: "Input data"                # str
+      model: "Model"                    # str
+      output: "Output"                  # str
+
+  template:                             # plan §4.3; every use case supplies the full column list
+    columns: []                         # list[TemplateColumn] {name, role, type, description, examples[5]}; §3
+
+  generative:                           # Phase 3a. Inert until `kind` names a flow; the predictive
+                                        # stages never read a leaf of this block (DEC-200).
+    kind: none                          # enum: none | rag_assistant | root_cause_summary | campaign_copy
+
+    llm:                                # non-UI; the client every generative flow calls through
+      backend: fake                     # enum: fake | bedrock; `fake` so the screens run without credentials (DEC-203)
+      region: ap-south-1                # str; data residency, not a default anyone should inherit silently
+      generation_model_id: ""           # str; per deployment. A model id is never written in code (DEC-204)
+      judge_model_id: ""                # str; the guardrail judges; may be the same id as above
+      embedding_model_id: ""            # str; used by the index build and by every question
+      temperature: 0.20                 # float 0..1; low, because every flow wants the same answer twice
+      max_output_tokens: 800            # int 1..8192
+      data_agent_max_output_tokens: 16384  # int 1..32768; the answer allowance of one Product AI call (a Guided setup or Data Quality Manager step, the explain narrator, the campaign planner), which may reason before it replies. A ceiling, not a charge: only the tokens the model writes are paid for, thinking included
+      reasoning_effort: null            # low | medium | high | null; how long a reasoning model thinks before it writes (null: not sent). Lower it when answers come back empty because thinking used the allowance
+      timeout_s: 180                    # int 1..600; a thinking model takes minutes to answer, and the larger allowance above needs the longer wait
+      max_retries: 2                    # int 0..5; transport retries, not regenerations
+
+    budget:                             # non-UI; what one run is allowed to spend (plan §6)
+      max_cost_usd_per_run: 2.00        # float >= 0; refused once exceeded, with partial artefacts
+      max_calls_per_run: 500            # int >= 1; the ceiling that still holds when a price is unknown
+      cache: true                       # bool; reuse an identical (prompt, input, model, temperature)
+
+    rag:                                # how a question is answered from documents
+      chunk_tokens: 500                 # int 50..2000; target size of one chunk
+      chunk_overlap: 0.15               # float 0..0.5; share of a chunk repeated from the one before
+      top_k: 6                          # int 1..50; chunks retrieved per question
+      min_similarity: 0.25              # float 0..1; below this nothing is retrieved and the answer is a refusal
+      mmr_lambda: 0.70                  # float 0..1; 1 is pure relevance, 0 is pure diversity
+      bm25_weight: 0.25                 # float 0..1; share of the ranking given to keyword (BM25) matches; 0 is pure vector search. The floor stays on the vector score
+      rerank: none                      # enum: none | local; `local` re-orders passages that passed the floor with a cross-encoder (BAAI/bge-reranker-base, needs the local-embeddings extra) before MMR
+      answer_language: auto             # enum: auto | en | hi ...; `auto` echoes the question's language
+      refusal_message: "I don't have that information in the documents I've been given. Please contact support."
+
+    knowledge_base:                     # what may be uploaded and indexed
+      accepted_types: [pdf, docx, md, txt, html, htm]   # list[enum]; anything else is refused at upload
+      max_docs: 200                     # int >= 1
+      max_mb: 200                       # int >= 1; the whole knowledge base, not one file
+
+    reference_set:                      # the Q&A file an index is graded against. Named for what it is:
+                                        # `evaluation` above is the model's, and one word cannot mean both.
+      question_column: question         # str
+      reference_column: reference_answer    # str
+      refusal_column: expect_refusal    # str; rows whose answer should be the refusal message
+      pass_threshold: 0.75              # float 0..1; share of questions that must pass
+
+    root_cause:                         # the root-cause summary written over a finished run. Named for the
+                                        # capability, never for the use case that uses it (plan §2.1, principle 1)
+      segment_by: band                  # enum: band | top_reason
+      max_segments: 6                   # int 1..20
+      reasons_per_segment: 5            # int 1..20; strongest aggregated reasons put in the evidence pack
+      complaint_samples_per_segment: 20 # int 0..100; 0 means summaries are built from reasons alone
+      complaint_text_column: null       # str | null; free-text column of the run's own dataset
+      tone: neutral_business            # str; passed to the prompt verbatim
+      require_human_review: false       # bool; a summary is read, not sent (DEC-205)
+
+    campaign_copy:                      # the copy written over a finished scoring run. Named in full because
+                                        # a pydantic field called `copy` shadows BaseModel.copy() (DEC-201)
+      variants_per_band: 2              # int 1..4; labelled A, B, C, D in that order
+      channels: [email, sms, whatsapp]  # list[enum]; a channel with no prompt file is refused
+      bands_to_write: [High, Medium]    # list[str]; names must be actions.bands names
+      allowed_fields: [first_name, plan_type, tenure_months, last_offer, band]   # list[str]; the ONLY placeholders
+      banned_claims: []                 # list[str]; added to guardrails.yaml's global list
+      tone: warm_concise                # str; passed to the prompt verbatim
+      brand_name: ""                    # str; who the message is from. Empty is refused rather than invented
+      require_human_review: true        # bool; true means nothing leaves the review queue on its own
+      limits:                           # hard ceilings, checked on the template AND on every rendered message
+        sms_chars: 160                  # int >= 1
+        whatsapp_chars: 1024            # int >= 1
+        email_subject_chars: 60         # int >= 1
+        email_body_words: 150           # int >= 1
+      required_lines:                   # the line each channel must end with; email's is a placeholder name
+        sms: "Reply STOP to opt out"    # str
+        whatsapp: "Reply STOP to opt out"   # str
+        email: "unsubscribe_link"       # str
+      sms_sender: two_way               # enum: two_way | one_way; one_way if the SMS sender ID cannot receive replies
+                                        # (India's DLT): the SMS line becomes an {{opt_out_link}} field, "Reply STOP" is blocked
+  # --- Phase 2: turning a client's raw tables into the shape above -----------
+  # `standard_schema`, `suggested_features` and `label` are per-use-case and default to empty/null:
+  # a use case that has not been onboarded yet still trains from a prepared file exactly as before.
+
+  standard_schema:                      # Phase 2 §4.2; what one row per entity should look like, in OUR names
+    entity_key: entity_key              # str; the column every source joins on after mapping
+    snapshot_column: snapshot_date      # str; the as-of date a row's features are computed at; never a feature
+    columns: []                         # list[StandardColumn] {name, type, required, aliases[], description, value_aliases{}, range, derivable}
+
+  suggested_features: []                # list[FeatureDef]; §5.1. Named features that win over the generated library below
+
+  label: null                           # LabelDefinition | null; §5.2. null = the Phase 1 rule, `target.column` must be in the file
+
+  onboarding:                           # §5.3; every default of the onboarding pipeline, overridable per use case
+    mapping:
+      auto_accept_confidence: 0.85      # float 0..1; at or above this a suggestion is shown accepted (still editable)
+      suggest_confidence: 0.50          # float 0..1; below this the column is left unmapped; must be <= auto_accept_confidence
+      max_value_levels_for_value_mapping: 50   # int >= 1; a categorical with more levels than this gets no value-map UI
+    features:
+      default_windows_days: [30, 90, 180]      # list[int > 0]; the windows the "Add feature" form offers
+      max_features: 300                 # int >= 1; TOO_MANY_FEATURES above this
+      drop_if_null_fraction_above: 0.98 # float 0..1; FEATURE_ALL_NULL above this, and the feature is dropped
+      library:                          # §5.1's cross-use-case default library, generated for every mapped event role
+        enabled: true                   # bool; false offers only the use case's own suggested_features
+        windows_days: [7, 30, 90, 180, 365]    # list[int > 0]
+        functions: [count, sum, mean, latest, days_since_last]   # list[enum AggFunction]; ratio/derive cannot be generated
+    snapshots:                          # §6.4; also the shape of a saved snapshot_spec.json
+      mode: periodic                    # enum: single | periodic
+      frequency: monthly                # enum: weekly | monthly
+      start: null                       # date | null; defaults to min(event_time) + min_history_days
+      end: null                         # date | null; defaults to max(event_time) - horizon_days
+      max_snapshots: 12                 # int 1..120; the most recent N are kept
+      min_history_days: 90              # int >= 0; the first snapshot must have at least this much history behind it
+      inclusive_snapshot_time: true     # bool; an event at exactly T counts as "before T"
+      agent_editable: false             # literal false; plan §14 - an agent may never move the measurement
+    labels:
+      drop_censored: true               # bool; drop snapshots whose outcome window runs past the end of the data
+    limits:
+      max_source_rows: 50000000         # int >= 1; SOURCE_TOO_LARGE above this
+      max_sources: 10                   # int >= 1; TOO_MANY_SOURCES above this
+
+  uplift:                               # Phase 3b (plan B §6). Read only when problem_type is uplift (DEC-601)
+    learner: x_learner                  # enum: s_learner | t_learner | x_learner
+    base_model: autogluon_fast          # enum: autogluon_fast | lightgbm
+    treatment_column: null              # str | null; 1 = received the action, 0 = held out, RANDOMLY assigned
+    treatment_column_hints: [treatment, treated, contacted, is_treated]   # list[str]; detection order when treatment_column is null
+    treatment_date_column: null         # str | null; enables OUTCOME_WINDOW_IMMATURE and FEATURE_AFTER_TREATMENT
+    campaign_id_column: null            # str | null; never a feature
+    outcome_window_days: null           # int 1..3650 | null; days after the treatment date the outcome is measured over
+    min_arm_rows: 1000                  # int >= 1; TREATMENT_ARM_TOO_SMALL below this in either arm
+    min_arm_positives: 50               # int >= 1; TREATMENT_ARM_TOO_SMALL below this in either arm
+    randomness_auc_max: 0.60            # float 0.5..1; TREATMENT_NOT_RANDOM when features predict treatment better than this
+    bootstrap_samples: 200              # int 10..5000; resamples behind every uplift confidence interval
+    test_fraction: 0.30                 # float 0.1..0.5; hold-out share the uplift metrics are measured on
+    time_limit_minutes: 10              # int 1..240; AutoGluon budget across all base models (autogluon_fast only)
+    drift_treated_share_tolerance: 0.05 # float 0..0.5; uplift_drift.json flags a scoring file whose treated share differs from training's by more than this (absolute; M53)
+    segments:                           # agent_editable: true (plan B §12)
+      persuadable_min_uplift: 0.02      # float; predicted uplift at or above this = persuadable
+      sleeping_dog_max_uplift: -0.01    # float; predicted uplift at or below this = sleeping dog (never treated)
+      sure_thing_min_probability: null  # float 0..1 | null; between the cuts, P(outcome | not treated) at or above this = sure thing; null = the training base rate
+    policy:                             # agent_editable: true (plan B §12)
+      budget_contacts: null             # int >= 1 | null; most customers to contact; null = every persuadable
+      cost_per_contact: null            # float >= 0 | null
+      value_per_conversion: null        # float >= 0 | null; with cost, stops where expected value per contact < cost
+    evidence:                           # Plan J M96: costly approval evidence, all off; each switch refits the model per fold (LightGBM base model only)
+      fold_auuc: false                  # bool; refit the model on `folds` folds and report each fold's AUUC (UPLIFT_UNSTABLE_ACROSS_FOLDS)
+      risk_comparison: false            # bool; write risk_comparison.json: uplift top-N against risk top-N at equal budget, cross-fitted
+      folds: 5                          # int 3..10; cross-fitting folds
+      top_share: 0.2                    # float 0..1; share of each fold both rankings contact in risk_comparison.json
+      propensity_column: null           # str | null; recorded per-row P(treated) (M92's treatment_probability); never a feature; null = the treated share
+      rollout_verdict: false            # bool; Plan K M137: add a one-sided "safe to roll out" verdict to risk_comparison.json (needs risk_comparison)
+      rollout_confidence: 0.95          # float 0.80..0.995; one-sided confidence of the verdict's bounds
+
+  agent:                                # Plan G §8.1. The Guided-setup helper of each use case (DEC-1003); not overridable per run
+    enabled: true                       # bool; the Guided setup tab appears only when this is true and the use case trains a model
+    display_name: null                  # str | null; null = "<use case name> helper"
+    goal: null                          # str | null; one plain sentence; null = target.definition
+    knowledge: []                       # list[str]; <= 20 short plain-language facts the rules and the prompt may rely on
+    column_hints:                       # extra name hints for roles the profile does not detect (case-insensitive)
+      target_synonyms: []               # list[str]; names the outcome column may go by in a client's file
+      consent: [marketing_opt_in, opt_in, consent, consented]
+      opt_out: [opt_out, opted_out, unsubscribed, do_not_contact]
+      recently_contacted: [last_contacted_at, last_contacted, last_contact_date]
+    levels: [clean, derive]             # list[enum clean | derive | reshape]; how far a recipe may change the data (G8)
+                                        # reshape (combine many rows per customer, M76) is enabled per use case where
+                                        # files are event logs (retail-win-back), never here: elsewhere a repeating ID is a stop
+    max_conversion_failure_pct: 5.0     # float 0..50; a format fix failing on more of a column than this becomes a question
+    tick_uncertain: false               # bool; whether suggestions marked "check" start ticked
+    max_llm_calls_per_session: 40       # int 1..500; the chat's model-call budget for one upload
+    max_tool_steps_per_turn: 12         # int 1..20; tool calls the helper may make before it must reply
+    ai_data_access: masked_data         # enum masked_data | summaries_only; what the chat model sees of cells: masked values, or only their shape (`Aaaaa 9999`)
+    always_hide_columns: []             # list[str]; columns (case-insensitive) whose values the chat model never sees, whatever the profile says
+
+  # ---- PLAN-O (Data Quality Manager) — append only below this line ----
+  data_doctor:                          # Plan O (DEC-1800). The one Data Quality Manager agent; not overridable per run
+    ai_limits:                          # the most the Doctor's AI may use on one case; when used up the Doctor carries on with its rules alone
+      max_tokens_per_case: 2000000      # int >= 1; tokens read plus written
+      max_calls_per_case: 200           # int >= 1; calls to the AI service
+      max_chat_steps: 12                # int 1..30; actions (looks, changes, questions) the chat may take to answer one message
+    limits:                             # every number the Doctor's AI or a gate obeys that a prompt may state; hard floors (rows, positives, leakage, consent) are not here
+      turn:
+        review_steps: 12                # int 1..30; actions the review may take in one visit
+        strikes: 2                      # int 1..10; bad replies before the AI stops
+        chat_reply_chars: 2000          # int 200..8000; longest chat reply
+        guided_reply_chars: 800         # int 200..8000; longest Guided setup reply
+        summary_chars: 800              # int 100..4000; longest review summary
+        effect_chars: 160               # int 40..1000; longest "what this choice does" sentence
+        question_chars: 400             # int 100..2000; longest question or doubt text
+        description_chars: 300          # int 50..2000; longest query description
+        history_turns: 12               # int 1..100; earlier chat messages the model reads
+        state_items: 40                 # int 1..500; latest changes of the case the model reads
+        state_questions: 12             # int 1..200; questions of the case the model reads
+        state_doubts: 5                 # int 1..100; doubts of the case the model reads
+        made_columns: 20                # int 1..200; columns of a query's table the model is shown
+        reloaded_looks: 6               # int 1..50; looks of earlier turns the model may cite again
+        short_chars: 220                # int 40..2000; longest piece of text the case state shows
+        prompt_chars: 200000            # int 5000..400000; longest prompt that is sent
+      asks:
+        blocking: 3                     # int 0..20; blocking questions in one review
+        quick: 2                        # int 0..10; quick questions in one message
+        quick_options_min: 2            # int 2..6; fewest options of a quick question
+        quick_options_max: 4            # int 2..6; most options of a quick question
+        doubts: 5                       # int 0..50; doubts in one review
+        requests: 3                     # int 0..20; requests for more data in one review
+        request_columns: 8              # int 1..50; columns one request may name
+      trial:                            # engine-wide; a use case's own trial/gates are not read
+        sample_rows: 1000               # int 1..1000000; rows of the Sample a plan is checked on
+        dry_run_rows: 100000            # int 1..10000000; rows of each file a query is tried on
+      gates:
+        retries: 2                      # int 0..10; tries of a failing step before a person is asked
+        loss_stop_pct: 5.0              # float 0..5 (tighten only); share of customers a plan may lose without a yes
+        rate_stop_points: 1.0           # float 0..1 (tighten only); points the outcome rate may move without a yes
+        approve_drop_share: 0.02        # float 0..0.02 (tighten only); share of rows a join, stack or removal may drop without a yes
+        change_warn_pct: 30.0           # float 0..100; share of a column a value fix may change before a warning
+        change_refuse_pct: 60.0         # float 0..60 (tighten only); share of a column a value fix may change before it is refused
+  # ---- END PLAN-O ----

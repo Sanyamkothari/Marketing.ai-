@@ -1,0 +1,54 @@
+[
+  {
+    "action": "upload",
+    "file": "wide_monthly",
+    "use_case": "customer-spend"
+  },
+  {
+    "action": "consent"
+  },
+  {
+    "action": "visit",
+    "name": "first_look"
+  },
+  {
+    "action": "goal",
+    "goal_id": "customer-spend",
+    "name": "goal"
+  },
+  {
+    "action": "answer",
+    "match": "unpivot",
+    "option": "another year",
+    "name": "unpivot_year",
+    "value": "2023"
+  },
+  {
+    "action": "answer",
+    "match": "names the customer",
+    "option": "customer_id",
+    "name": "unpivot"
+  },
+  {
+    "action": "answer",
+    "match": "true as of",
+    "option": "type a date",
+    "value": "2023-09-01",
+    "name": "as_of"
+  },
+  {
+    "action": "decide",
+    "match": "spend in the 90 days after the snapshot",
+    "name": "spend_yes"
+  },
+  {
+    "action": "answer",
+    "match": "which column says whether",
+    "option": "spend_next_90d",
+    "name": "outcome"
+  },
+  {
+    "action": "approve",
+    "name": "approved"
+  }
+]

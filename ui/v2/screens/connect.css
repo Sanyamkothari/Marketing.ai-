@@ -1,0 +1,553 @@
+/* Connect screen (screens/connect.js). "Bring your data in" across the page (a row per platform, then files,
+   databases and what comes next), then two columns on the 12-column grid, 7 + 5: what is connected, what the Data
+   Doctor fixed and sending health on the left; what it asks and how messages go out on the right. Hairline cards, rules between rows, numbers right-aligned in tabular figures, status always a word as well
+   as a colour. Tokens and components come from styles.css (DESIGN.md section 9). */
+
+.cn-grid {
+  margin-bottom: 0;
+}
+
+.cn-col > .card {
+  margin-bottom: 0;
+}
+
+/* On a phone the two columns melt into one list, in the order the screen chose for its state (cn-o1...). */
+@media (max-width: 719px) {
+  .cn-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  .cn-col {
+    display: contents;
+  }
+
+  /* Every card spans the column, however short its words (the grid itself aligns its items to the start). */
+  .cn-col > .card {
+    align-self: stretch;
+  }
+
+  .cn-o1 { order: 1; }
+  .cn-o2 { order: 2; }
+  .cn-o3 { order: 3; }
+  .cn-o4 { order: 4; }
+  .cn-o5 { order: 5; }
+  .cn-o6 { order: 6; }
+}
+
+.cn-sub {
+  margin: 20px 0 8px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+}
+
+/* ---- what is connected ----------------------------------------------------------------------------------- */
+.cn-totals {
+  margin-bottom: 16px;
+}
+
+.cn-totals .kpi-value {
+  margin: 0;
+}
+
+.cn-connected .notice {
+  margin-bottom: 16px;
+}
+
+.cn-source-kind {
+  font-weight: 500;
+}
+
+/* One source: a single line under the totals (the table is for several). */
+.cn-from {
+  margin: 0;
+  color: var(--muted);
+}
+
+.cn-from .cn-source-kind {
+  color: var(--text);
+}
+
+.cn-from-when {
+  color: var(--muted);
+}
+
+.cn-source-name {
+  color: var(--faint);
+  font-size: var(--fs-small);
+}
+
+/* ---- bring your data in: one row per way in ------------------------------------------------------------- */
+/* Platform rows: the name and one line on the left, the status pill, then one button, each row on a hairline.
+   On a phone the line wraps under the name, and the pill and the button share the row under it. */
+.cn-tools {
+  margin-bottom: var(--gap);
+}
+
+.cn-tools .notice {
+  margin-bottom: 12px;
+}
+
+.cn-platforms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cn-platform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 160px;
+  grid-template-areas:
+    "main status actions"
+    "setup setup setup"
+    "panel panel panel";
+  align-items: center;
+  column-gap: var(--gap);
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.cn-platform:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.cn-p-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.cn-p-status {
+  grid-area: status;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cn-p-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cn-p-name {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+}
+
+.cn-p-line {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.cn-p-account {
+  color: var(--text);
+}
+
+/* The only loud state: access stopped working. A red rule on the left of the row, the critical pill, Reconnect. */
+.cn-platform.is-loud {
+  border-left: 2px solid var(--negative);
+  padding-left: 12px;
+}
+
+.cn-p-setup {
+  grid-area: setup;
+  margin-top: 8px;
+}
+
+.cn-p-setup[hidden],
+.cn-p-panel[hidden],
+.cn-p-actions .btn[hidden] {
+  display: none;
+}
+
+.cn-p-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.cn-steps {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.cn-steps li {
+  margin: 4px 0 0;
+}
+
+.cn-steps[hidden] {
+  display: none;
+}
+
+.cn-p-panel {
+  grid-area: panel;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.cn-p-form .form-row {
+  max-width: 640px;
+}
+
+.cn-p-form .form-actions {
+  margin-top: 12px;
+}
+
+.cn-p-form .field-error {
+  margin-top: 8px;
+}
+
+.cn-streams,
+.cn-p-problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cn-stream {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cn-stream-name {
+  font-weight: 500;
+}
+
+.cn-stream-words {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  text-align: right;
+}
+
+.cn-p-problems li {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.cn-p-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* What comes next: quiet, nothing to click. */
+.cn-soon-row {
+  grid-template-areas: "main main main";
+}
+
+.cn-soon-row .cn-p-name {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.cn-soon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.cn-soon-item {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+@media (max-width: 719px) {
+  .cn-platform {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main main"
+      "status actions"
+      "setup setup"
+      "panel panel";
+  }
+
+  /* Margins, not a row gap: the setup and details rows are often empty and must not leave gaps. */
+  .cn-p-status,
+  .cn-p-actions {
+    margin-top: 10px;
+  }
+
+  .cn-p-status {
+    justify-content: flex-start;
+  }
+
+  .cn-p-actions .btn {
+    min-height: var(--touch);
+  }
+
+  .cn-p-status:empty {
+    display: none;
+  }
+
+  .cn-way {
+    grid-template-areas:
+      "main main"
+      "actions actions";
+  }
+
+  .cn-way .cn-p-actions {
+    justify-content: stretch;
+  }
+
+  .cn-way .cn-p-actions .btn {
+    width: 100%;
+  }
+
+  .cn-soon-row {
+    grid-template-areas: "main main";
+  }
+
+  .cn-stream {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cn-stream-words {
+    text-align: left;
+  }
+}
+
+.cn-where {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.cn-where strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---- what the Data Quality Manager fixed -------------------------------------------------------------------------- */
+.cn-fix-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cn-fix-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cn-fix-list li:first-child {
+  padding-top: 0;
+}
+
+.cn-fix-rows {
+  flex: none;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.cn-problems {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.cn-problems li::marker {
+  color: var(--faint);
+}
+
+/* ---- it asks before changing anything -------------------------------------------------------------------- */
+.cn-promise {
+  margin: 0 0 12px;
+}
+
+.cn-promise strong {
+  font-weight: 600;
+}
+
+.cn-questions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.cn-question {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cn-question p {
+  margin: 0;
+}
+
+.cn-question-text {
+  font-weight: 500;
+}
+
+.cn-question-meta {
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+/* ---- how messages go out --------------------------------------------------------------------------------- */
+.cn-channel-groups {
+  display: grid;
+  gap: 20px;
+}
+
+.cn-channel-group .cn-sub {
+  margin: 0 0 2px;
+}
+
+.cn-channel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cn-channel {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cn-channel:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cn-channel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cn-channel-name {
+  font-weight: 500;
+}
+
+/* ---- sending health -------------------------------------------------------------------------------------- */
+.cn-health-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.cn-health-line {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The last line ends the card: no rule under it (the card's own edge is the rule). */
+.cn-health-line:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cn-health-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.cn-health-label {
+  font-weight: 500;
+}
+
+.cn-health-value {
+  flex: none;
+  font-size: var(--fs-section);
+  line-height: 24px;
+  font-weight: 600;
+}
+
+/* It paused itself: a hairline box with one small red mark on its title, not a red fill. */
+.cn-self-paused {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+
+.cn-self-paused .cn-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.cn-self-paused .cn-sub::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--negative);
+  flex: none;
+}
+
+.cn-paused-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cn-paused-list li {
+  margin: 4px 0 0;
+}
+
+.cn-when {
+  color: var(--faint);
+  font-size: var(--fs-small);
+}
+
+.cn-next {
+  margin: var(--pad) 0 0;
+  font-weight: 500;
+}
+
+@media (max-width: 719px) {
+  .cn-channel {
+    min-height: var(--touch);
+  }
+
+  /* A phone: each card's buttons stack at full width, the primary first, all one size. */
+  .cn-grid .card-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cn-grid .card-actions .btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,882 @@
+/* Proof (screens/proof.js) and Operator (screens/operator.js). index.html links this file for every screen, so
+   every rule is scoped to `.ap-proof` or `.ap-operator`. The frame is the design system's (styles.css: .card,
+   .kpis, .grid, .pill, .notice, .empty, .error-box, .btn, tables); only what those screens add lives here, in the
+   section-2 tokens, so light and dark follow styles.css. A verdict is never colour alone: the words are always
+   there, the coloured mark is decoration. */
+
+/* feed.css sets a looser line height on its pages; these two follow the design system's 14/20. */
+.ap-proof,
+.ap-operator {
+  line-height: var(--lh-body);
+  color: var(--text);
+}
+
+/* Small print under a full-width card stays at a reading measure. */
+.ap-proof .card > p.meta {
+  max-width: 110ch;
+}
+
+.ap-proof .card > :last-child,
+.ap-operator .card > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- card titles with their (i) --------------------------------------------------------------------------- */
+
+.ap-proof .pf-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* ---- the verdict, before any number ------------------------------------------------------------------------- */
+
+.ap-proof .pf-verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ap-proof .pf-verdict-lg {
+  font-size: var(--fs-title);
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+
+.ap-proof .pf-verdict-sm {
+  font-size: var(--fs-section);
+  line-height: 24px;
+}
+
+.ap-proof .pf-verdict-mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.ap-proof .pf-verdict-sm .pf-verdict-mark {
+  width: 8px;
+  height: 8px;
+}
+
+.ap-proof .pf-tone-good .pf-verdict-mark {
+  background: var(--positive);
+}
+
+.ap-proof .pf-tone-warn .pf-verdict-mark {
+  background: var(--warning);
+}
+
+.ap-proof .pf-tone-bad .pf-verdict-mark {
+  background: var(--negative);
+}
+
+.ap-proof .pf-verdict-text {
+  max-width: 72ch;
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.ap-proof .pf-verdict-text:last-child {
+  margin-bottom: 0;
+}
+
+/* The one sentence under the verdict: the money leads at the KPI size, its range and the comparison follow. */
+.ap-proof .pf-lede {
+  max-width: 80ch;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: var(--fs-section);
+  line-height: 24px;
+}
+
+.ap-proof .pf-lede-num {
+  margin-right: 2px;
+  color: var(--text);
+  font-size: var(--fs-kpi);
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ap-proof .pf-lede-range {
+  color: var(--text);
+}
+
+.ap-proof .pf-lede-early {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  margin-bottom: 20px;
+}
+
+.ap-proof .pf-unsure {
+  color: var(--warning);
+}
+
+/* ---- KPI strips inside a card ------------------------------------------------------------------------------- */
+/* Inside a card the strip is open: no box of its own (a box in a box reads as a card in a card), cells split by
+   hairlines, and the first value sits on the card's own left edge. */
+.ap-proof .card .kpis {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  gap: 0;
+  overflow: visible;
+}
+
+.ap-proof .card .kpi {
+  background: none;
+  padding: 0 var(--card-pad);
+  border-left: 1px solid var(--border);
+}
+
+.ap-proof .card .kpi:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ap-proof .card .kpi:last-child {
+  padding-right: 0;
+}
+
+/* The answer leads at 28 (the lead sentence's money); the figures that support it sit at 24. */
+.ap-proof .pf-hero-strip .kpi-value:not(.is-missing),
+.ap-proof .pf-groups .kpi-value:not(.is-missing),
+.ap-proof .pf-rule .kpi-value:not(.is-missing),
+.ap-proof .pf-forecast-side .kpi-value:not(.is-missing) {
+  font-size: var(--fs-title);
+  line-height: 32px;
+}
+
+/* ---- figures next to their chart ---------------------------------------------------------------------------- */
+
+.ap-proof .pf-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap) var(--pad);
+  align-items: start;
+  margin: 0 0 var(--gap);
+}
+
+.ap-proof .pf-figure .kpis {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  /* The chart keeps its natural 480px and ends on the card's right edge; the figures take the rest. */
+  .ap-proof .pf-figure-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    column-gap: 40px;
+  }
+}
+
+.ap-proof .pf-chart {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The chart's description opens on hover, focus or tap; the focus ring follows the chart. */
+.ap-proof .pf-chart .ap-chart.has-info {
+  display: block;
+  cursor: help;
+  border-radius: var(--radius-control);
+}
+
+/* The dotted underline is for words; on the chart it would underline every label in it. */
+.ap-proof .pf-chart .ap-chart.has-info:not(.btn):not(.info-dot):not(.pill):not(a):not(label) {
+  text-decoration: none;
+}
+
+.ap-proof .pf-chart .ap-chart.has-info:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* The chart: one hue (the accent) for the estimate, ink for its range, a dashed grey zero. */
+.ap-proof .ap-chart {
+  margin: 0;
+}
+
+.ap-proof .ap-chart text {
+  fill: var(--muted);
+  font-size: 14px;
+}
+
+.ap-proof .ap-chart .ap-chart-label {
+  fill: var(--text);
+  font-weight: 500;
+}
+
+.ap-proof .ap-chart .ap-chart-note {
+  fill: var(--faint);
+  font-size: 12px;
+}
+
+/* Square bars: a rounded end would sit on the zero line. */
+.ap-proof .ap-bar {
+  fill: var(--accent);
+  rx: 0;
+}
+
+.ap-proof .ap-bar-neg {
+  fill: var(--negative);
+}
+
+.ap-proof .ap-err {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.ap-proof .ap-zero {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* A halo in the card's colour keeps a value readable wherever it sits on the axis. */
+.ap-proof .ap-chart .pf-chart-note {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* ---- how it is measured: one folded block at the bottom --------------------------------------------------- */
+
+.ap-proof .pf-method {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.ap-proof .pf-method .pf-details {
+  margin: 0;
+}
+
+.ap-proof .pf-method-body {
+  padding: 12px 0 12px;
+  color: var(--muted);
+}
+
+.ap-proof .pf-method-body .kpis {
+  margin: 0 0 16px;
+}
+
+.ap-proof .pf-notes {
+  margin-top: 16px;
+}
+
+.ap-proof .pf-notes-title {
+  margin: 0 0 4px;
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+}
+
+.ap-proof .pf-notes .meta {
+  margin: 0 0 4px;
+}
+
+.ap-proof .pf-details,
+.ap-operator .op-json {
+  margin-top: 4px;
+}
+
+.ap-proof .pf-details > summary,
+.ap-operator .op-json > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ap-proof .pf-details > summary::-webkit-details-marker,
+.ap-operator .op-json > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A small chevron drawn with two borders: right when closed, down when open. */
+.ap-proof .pf-details > summary::before,
+.ap-operator .op-json > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  margin-right: 2px;
+}
+
+.ap-proof .pf-details[open] > summary::before,
+.ap-operator .op-json[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-proof .pf-details > summary::before,
+  .ap-operator .op-json > summary::before {
+    transition: transform var(--t-hover) var(--ease-out);
+  }
+}
+
+.ap-proof .pf-bullets {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  max-width: 96ch;
+}
+
+.ap-proof .pf-bullets li + li {
+  margin-top: 4px;
+}
+
+/* ---- what to do next ---------------------------------------------------------------------------------------- */
+
+.ap-proof .pf-advice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap) var(--pad);
+}
+
+.ap-proof .pf-advice-body {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.ap-proof .pf-advice .card-title {
+  margin: 0 0 4px;
+}
+
+.ap-proof .pf-advice-text {
+  margin: 0;
+  max-width: 96ch;
+  color: var(--muted);
+}
+
+.ap-proof .pf-advice-action .btn {
+  text-decoration: none;
+  white-space: normal;
+  text-align: center;
+}
+
+.ap-proof .pf-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+}
+
+.ap-proof .pf-advice-good .pf-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--positive);
+}
+
+/* ---- the forecast ------------------------------------------------------------------------------------------- */
+
+.ap-proof .pf-lede-small {
+  margin: 0 0 var(--gap);
+  color: var(--muted);
+  max-width: 96ch;
+}
+
+/* Beside the simple rule the card is narrow: the forecast takes the whole first row, the two counts share the
+   second. */
+.ap-proof .pf-forecast-side .kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ap-proof .pf-forecast-side .kpis > .kpi:first-child {
+  grid-column: 1 / -1;
+}
+
+/* The phone rule spans an odd last cell; here the first one already does, so the last two share a row. */
+.ap-proof .pf-forecast-side .kpis > .kpi:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+.ap-proof .pf-forecast-side .kpis > .kpi:first-child {
+  padding: 0 0 16px;
+}
+
+.ap-proof .pf-forecast-side .kpis > .kpi:nth-child(2) {
+  padding: 16px var(--card-pad) 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+
+.ap-proof .pf-forecast-side .kpis > .kpi:nth-child(3) {
+  padding: 16px 0 0 var(--card-pad);
+  border-top: 1px solid var(--border);
+}
+
+
+/* On a wide screen the side card has room for its three figures in one row, so it stands as tall as the simple
+   rule beside it instead of twice as tall. */
+@media (min-width: 1200px) {
+  .ap-proof .pf-forecast-side .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ap-proof .pf-forecast-side .kpis > .kpi:first-child {
+    grid-column: auto;
+    padding: 0 16px 0 0;
+  }
+
+  .ap-proof .pf-forecast-side .kpis > .kpi:nth-child(2) {
+    padding: 0 16px;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .ap-proof .pf-forecast-side .kpis > .kpi:nth-child(3) {
+    padding: 0 0 0 16px;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Cards side by side share one height, so a short card never leaves a hole beside a tall one. */
+.ap-proof .pf-grid {
+  align-items: stretch;
+}
+
+/* ---- the product fact (general guidance, not this shop's number) -------------------------------------------- */
+
+.ap-proof .pf-fact p {
+  max-width: 72ch;
+  margin: 0;
+}
+
+.ap-proof .pf-fact p + p {
+  margin-top: 8px;
+}
+
+/* ---- the shareable text ------------------------------------------------------------------------------------- */
+
+.ap-proof .pf-share .card-head {
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.ap-proof .pf-share .card-title label {
+  cursor: default;
+}
+
+.ap-proof .pf-share-text > summary {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.ap-proof .pf-share-text > summary:hover {
+  color: var(--text);
+}
+
+.ap-proof .pf-share-text[open] > summary {
+  margin-bottom: 8px;
+}
+
+.ap-proof .pf-summary {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  height: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  resize: vertical;
+  field-sizing: content;
+  max-height: 124px;
+}
+
+/* ---- loading ------------------------------------------------------------------------------------------------ */
+
+.ap-proof .pf-lines {
+  max-width: 72ch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+/* ---- phones ------------------------------------------------------------------------------------------------- */
+
+@media (max-width: 719px) {
+  /* Two columns of open cells: a hairline between the columns, and one above every row after the first. */
+  .ap-proof .card .kpi,
+  .ap-proof .card .kpi:last-child {
+    padding: 0 0 12px;
+  }
+
+  .ap-proof .card .kpi:nth-child(even) {
+    padding-left: 16px;
+  }
+
+  .ap-proof .card .kpi:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .ap-proof .card .kpi:nth-child(n + 3) {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ap-proof .card .kpis {
+    margin-bottom: 4px;
+  }
+
+  .ap-proof .pf-forecast-side .kpis > .kpi:nth-child(2) {
+    padding: 12px 16px 12px 0;
+    border-left: 0;
+  }
+
+  .ap-proof .pf-forecast-side .kpis > .kpi:nth-child(3) {
+    padding: 12px 0 12px 16px;
+    border-left: 1px solid var(--border);
+  }
+
+  .ap-proof .pf-advice-action,
+  .ap-proof .pf-advice-action .btn {
+    width: 100%;
+  }
+
+  .ap-proof .pf-details > summary,
+  .ap-operator .op-json > summary {
+    min-height: var(--touch);
+  }
+
+  /* The chart shrinks to the card (about 0.7 of its 480-unit viewBox); bigger text in viewBox units keeps it
+     near 11px. */
+  .ap-proof .ap-chart text {
+    font-size: 17px;
+  }
+
+  .ap-proof .ap-chart .ap-chart-note {
+    font-size: 16px;
+  }
+}
+
+/* One figure (the simple rule). */
+.ap-proof .pf-single {
+  max-width: 320px;
+}
+
+/* ---- Operator (screens/operator.js) ------------------------------------------------------------------------- */
+/* A power tool for the team: the same quiet frame, denser tables, raw JSON in grey wells. */
+
+.ap-operator .op-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 0 var(--gap);
+}
+
+.ap-operator .op-field {
+  flex: 1 1 160px;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.ap-operator .op-field-narrow {
+  flex: 0 1 132px;
+}
+
+.ap-operator .op-field-wide {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.ap-operator .op-label {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+}
+
+.ap-operator .op-field input,
+.ap-operator .op-field select {
+  width: 100%;
+}
+
+.ap-operator .op-out {
+  min-height: 0;
+}
+
+/* An empty output (no lookup yet) takes no room, so the form is the card's last child and the card ends on it. */
+.ap-operator .op-out:empty {
+  display: none;
+}
+
+.ap-operator .op-filters:has(+ .op-out:empty:last-child) {
+  margin-bottom: 0;
+}
+
+/* The goal's own fields in one row of label and value pairs. */
+.ap-operator .op-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0 0 var(--gap);
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ap-operator .op-facts dt {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+}
+
+.ap-operator .op-facts dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Raw JSON: one row per block with a rule between, the JSON in a grey well when open. */
+.ap-operator .op-json-list {
+  border-top: 1px solid var(--rule);
+}
+
+.ap-operator .op-json {
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ap-operator .op-json > summary {
+  display: flex;
+  min-height: 40px;
+}
+
+.ap-operator .op-json > summary .meta {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.ap-operator .op-json-body {
+  position: relative;
+  padding: 0 0 12px;
+}
+
+.ap-operator .op-json-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.ap-operator .op-pre {
+  margin: 0;
+  padding: 12px 120px 12px 12px;
+  max-height: 400px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  line-height: 18px;
+  /* Long JSON lines wrap inside the well instead of scrolling it sideways; indentation is kept. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ap-operator .op-note {
+  margin: 8px 0 0;
+}
+
+.ap-operator .op-detail:not(:empty) {
+  margin-top: var(--gap);
+}
+
+/* On a phone: "Show all" under the first 50 decisions, on the list's left edge. */
+.ap-operator .op-more:not(:empty) {
+  margin: 0 0 var(--gap);
+}
+
+/* The tables: dense, every short cell on one line, only the reason wraps; the wrapper scrolls sideways. */
+.ap-operator .op-table-wrap {
+  margin: 0 0 var(--gap);
+}
+
+/* 200 rows would push the customer lookup thousands of pixels down: on a wide screen the table scrolls inside
+   its card, its header stays in view, and a rule closes the scrolled area. */
+@media (min-width: 640px) {
+  .ap-operator .op-table-wrap {
+    max-height: min(640px, 70vh);
+    overflow: auto;
+    border-bottom: 1px solid var(--border);
+    overscroll-behavior: contain;
+  }
+
+  .ap-operator .op-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+
+  /* The header's rule, drawn on the cell so it stays with the header while the rows scroll under it. */
+  .ap-operator .op-table thead th::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .ap-operator .op-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.ap-operator .op-table {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ap-operator .op-table th,
+.ap-operator .op-table td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.ap-operator .op-table th:first-child,
+.ap-operator .op-table td:first-child {
+  padding-left: 0;
+}
+
+.ap-operator .op-table th:last-child,
+.ap-operator .op-table td:last-child {
+  padding-right: 0;
+}
+
+/* Two-word headers ("Attention price") may wrap, so the table fits a desktop card with its JSON buttons. */
+.ap-operator .op-table th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.ap-operator .op-table td {
+  padding-top: 10px;
+  padding-bottom: 9px;
+}
+
+.ap-operator .op-table .mono,
+.ap-operator .op-id {
+  font-size: var(--fs-small);
+}
+
+.ap-operator .op-nowrap {
+  white-space: nowrap;
+}
+
+.ap-operator .op-reason {
+  min-width: 200px;
+  color: var(--muted);
+}
+
+.ap-operator .op-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.ap-operator .op-raw {
+  text-align: right;
+  padding-top: 5px;
+  padding-bottom: 4px;
+}
+
+.ap-operator .op-id {
+  text-decoration: underline;
+  text-decoration-color: var(--control);
+  text-underline-offset: 3px;
+}
+
+.ap-operator .op-summary {
+  margin: 0 0 12px;
+  font-weight: 500;
+}
+
+.ap-operator .op-loading {
+  padding: 8px 0;
+}
+
+@media (max-width: 639px) {
+  .ap-operator .op-field-narrow,
+  .ap-operator .op-field-wide {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+
+  .ap-operator .op-filters .btn {
+    flex: 1 1 100%;
+  }
+
+  .ap-operator .op-reason {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .ap-operator .op-table th,
+  .ap-operator .op-table td,
+  .ap-operator .op-raw {
+    padding: 0;
+  }
+
+  .ap-operator .op-table tr {
+    gap: 4px 12px;
+  }
+
+  /* A mono value (an id, the policy) keeps its label in the text face. */
+  .ap-operator .op-table td[data-label]::before {
+    font-family: var(--font);
+  }
+
+  .ap-operator .op-table td.is-key[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--faint);
+    font-size: var(--fs-small);
+    font-weight: 400;
+  }
+
+  .ap-operator .op-raw {
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .ap-operator .op-raw .btn {
+    padding-left: 0;
+  }
+
+  .ap-operator .op-pre {
+    padding-right: 12px;
+    padding-top: 48px;
+  }
+}

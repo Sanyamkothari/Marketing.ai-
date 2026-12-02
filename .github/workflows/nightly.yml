@@ -1,0 +1,211 @@
+# Satisfies the second half of plan §10: "integration tests may be marked slow."
+#
+# The permission plan §10 grants to mark the AutoGluon integration tests @slow is only safe if
+# something still runs them; otherwise "may be marked slow" quietly becomes "may be skipped forever"
+# and the golden checks (ROC-AUC above the logistic baseline and above 0.7) stop guarding the
+# pipeline. This workflow is that something: the same install as CI, then `make test-all` — the fast
+# suite plus the full train flow on the synthetic Targeted Advertisement data and the score flow that
+# follows it. `test-all` excludes exactly two markers, @bedrock and @aws, because those bill a real
+# account; see the Makefile for why that filter cannot live in pyproject's `addopts`.
+#
+# It runs nightly rather than per-push so that a real training run, dependency rot in AutoGluon's
+# own transitive pins, or a golden check drifting below its threshold surfaces within a day, while
+# pull requests keep the minutes-long feedback loop that ci.yml gives them.
+
+name: Nightly (full suite)
+
+on:
+  schedule:
+    # 03:00 UTC: off-peak for GitHub's shared runners, so a scheduled job is less likely to sit in
+    # the queue. Note that GitHub only runs `schedule` on the default branch — a change to this file
+    # on a feature branch is exercised through workflow_dispatch below, never by the cron.
+    #
+    # OWNER ACTION REQUIRED (Plan A M39): on 2026-09-23 the repository's default branch is NOT
+    # `main`, so this cron fires only while this file is on whichever branch is the default, and
+    # nothing guarantees `main` a nightly run. Switch the default branch to `main` (Settings ->
+    # General -> Default branch); no workflow can do that for itself. Until then the checkout `ref`
+    # below still makes a scheduled run test `main` - it just may never be scheduled.
+    - cron: "0 3 * * *"
+  workflow_dispatch:                    # manual runs: before a milestone sign-off, or to re-check a fix
+    inputs:
+      library:
+        description: "Also run the public dataset library's tests (library/tests: five small trainings)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# The nightly is a statement about `main`, the branch every phase merges into (protocol §1), so the
+# cron checks out `main` by name rather than trusting whichever branch happens to be the default. A
+# manual run tests the branch it was started on: that is how a change to this file, or a fix still on
+# a branch, is tried before it merges.
+env:
+  NIGHTLY_REF: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
+
+jobs:
+  test-all:
+    name: full suite (includes @slow)
+    runs-on: ubuntu-latest
+    # The slow suite trains real models and takes ~15 minutes, and the whole fast suite (frozen tests
+    # included) runs here too; 120 leaves room for a cold cache (the AutoGluon install) and a slow
+    # runner, while still killing a training run that has hung rather than letting it hold a runner
+    # for six hours.
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.NIGHTLY_REF }}
+
+      # Identical to ci.yml on purpose: the nightly must fail because of the slow tests, never
+      # because it installed the project differently from the gate that let the change through.
+      # No matrix — pyproject pins >=3.11,<3.12.
+      - name: Set up Python 3.11
+        id: python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-freeze.txt
+
+      # Same key shape as ci.yml, so the nightly reuses the entry CI already warmed for this commit
+      # instead of paying for the AutoGluon install a second time. The patch version is in the key
+      # because a restored venv points at the exact interpreter that built it.
+      - name: Cache the venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'requirements-freeze.txt') }}
+
+      - name: make setup
+        run: make setup
+
+      # Node and the jsdom suites' packages: the tests of frozen features (@frozen, left out of
+      # ci.yml's `make test`) and `make prototype-test` below drive them.
+      - name: Set up node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/**/package-lock.json
+
+      - name: npm ci in every jsdom suite
+        run: |
+          locks=$(find tests -name package-lock.json -not -path '*/node_modules/*' | sort)
+          test -n "$locks" || { echo "no package-lock.json under tests/"; exit 1; }
+          for lock in $locks; do
+            (cd "$(dirname "$lock")" && npm ci --no-audit --no-fund) || exit 1
+          done
+
+      # `make test-all` is everything ci.yml runs, plus the @frozen tests (features the v1 plan froze)
+      # and the @slow AutoGluon train and score integration tests - minus @bedrock and @aws, the two
+      # markers that spend money. Adding AWS credentials to this job therefore does not start billing
+      # anyone; running a paid suite here would need an explicit `pytest -m bedrock` step, which is
+      # the point. The frozen tests run only here, so it uses every core like ci.yml and a missing
+      # node or jsdom fails rather than skips.
+      - name: make test-all
+        run: make test-all
+        env:
+          PYTEST_ADDOPTS: -n auto --dist loadgroup
+          REQUIRE_JSDOM: "1"
+
+      # Moved here from ci.yml: the prototype is not part of v1, so a push does not wait for it.
+      - name: make prototype-test
+        run: make prototype-test
+
+  # --- Plan A M39: the public dataset library -------------------------------------------------
+  # `library/tests` trains a real model on each committed `sample.csv` (`strategy: fast`, a one-minute
+  # budget each) to prove the library's datasets still train with no engine change. It sits outside
+  # pyproject's `testpaths`, so `make test-all` above never collects it, and it is opt-in here rather
+  # than part of every nightly because it adds five trainings (the sixth dataset, criteo-uplift, is
+  # checked but deliberately never trained) for a claim that only changes when the engine or a
+  # library config does.
+  #
+  # Two ways in, and nothing else runs it: set the repository variable NIGHTLY_LIBRARY_TESTS to
+  # `true` (Settings -> Secrets and variables -> Actions -> Variables) to add it to every scheduled
+  # run, or tick "library" when starting this workflow by hand. It needs no network beyond the
+  # install: every sample is committed, and a missing one skips with the `fetch.py` to run.
+  library:
+    name: library datasets (opt-in)
+    if: >-
+      (github.event_name == 'schedule' && vars.NIGHTLY_LIBRARY_TESTS == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.library)
+    runs-on: ubuntu-latest
+    # A few minutes on a developer machine (library/README.md). A shared runner is slower and may
+    # start from a cold venv cache; 45 still kills a training run that has hung.
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.NIGHTLY_REF }}
+
+      # The same install as the job above and as ci.yml, for the same reason: the library must fail
+      # because of the library, never because it was installed differently.
+      - name: Set up Python 3.11
+        id: python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-freeze.txt
+
+      - name: Cache the venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'requirements-freeze.txt') }}
+
+      - name: make setup
+        run: make setup
+
+      # `make library-test` keeps the filter `make test-all` uses: @slow is in (every library test
+      # trains), the two paid markers are out.
+      - name: make library-test
+        run: make library-test
+
+  # --- Plan J M90: the statistical suite -------------------------------------------------------
+  # `tests/statistical` simulates thousands of experiments to show that our 95% intervals cover 95%,
+  # that the false-positive rate is 5% at zero effect and that the planner delivers its power (M95).
+  # It cannot run in `make test` or `make test-all`, and those targets may not be changed (protocol
+  # §4), so `tests/statistical/conftest.py` leaves its files uncollected unless
+  # MARKETING_AI_STATISTICAL=1, and `make test-statistical` sets it. This job is the only thing that
+  # does, every night and on a manual run. It trains nothing, so it needs no AutoGluon beyond what
+  # `make setup` installs for every job.
+  statistical:
+    name: statistical suite (Plan J)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.NIGHTLY_REF }}
+
+      # The same install as the jobs above, for the same reason.
+      - name: Set up Python 3.11
+        id: python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-freeze.txt
+
+      - name: Cache the venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'requirements-freeze.txt') }}
+
+      - name: make setup
+        run: make setup
+
+      - name: make test-statistical
+        run: make test-statistical

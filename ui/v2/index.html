@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Autonomy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D1F20'/%3E%3Cpath d='M10 23 16 9l6 14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./screens/shell.css">
+    <link rel="stylesheet" href="./screens/connect.css">
+    <link rel="stylesheet" href="./screens/goal.css">
+    <link rel="stylesheet" href="./screens/plan.css">
+    <link rel="stylesheet" href="./screens/live.css">
+    <link rel="stylesheet" href="./screens/proof.css">
+    <link rel="stylesheet" href="./screens/onboarding.css">
+  </head>
+  <body>
+    <a id="skip-link" class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar-row">
+        <a class="wordmark" href="#/goal" aria-label="Autonomy, home">
+          <span class="wordmark-mark" aria-hidden="true">A</span>
+          <span class="wordmark-text">Autonomy</span>
+        </a>
+        <div class="goal-switcher">
+          <label for="goal-select" class="visually-hidden">Current goal</label>
+          <select id="goal-select" disabled>
+            <option>Loading goals…</option>
+          </select>
+        </div>
+        <div class="goal-badges">
+          <a id="autonomy-badge" class="autonomy-badge" href="#/plan" hidden></a>
+          <a id="selfpause-badge" class="selfpause-badge" href="#/live" hidden></a>
+        </div>
+        <div class="topbar-actions">
+          <a id="batch-link" class="inbox-link batch-link" href="#/live" hidden style="display: none">
+            <span class="topbar-label" aria-hidden="true">To approve</span>
+            <span id="batch-count" class="count count-accent"></span>
+          </a>
+          <a id="inbox-link" class="inbox-link" href="#/live" aria-label="Alerts inbox">
+            <span aria-hidden="true">Inbox</span>
+            <span id="inbox-count" class="count" hidden></span>
+          </a>
+          <button id="pause-button" type="button" class="btn btn-primary pause-big" aria-describedby="pause-scope" disabled>Pause</button>
+          <span id="pause-scope" class="info-tip" role="tooltip" hidden>Stops all sending</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Screens">
+        <ol id="nav-list" class="nav-list"></ol>
+        <a id="start-link" class="start-link" href="#/start">Getting started</a>
+        <a id="operator-link" class="operator-link" href="#/operator">Operator mode</a>
+      </nav>
+      <div id="goal-note" class="goal-note" hidden></div>
+    </header>
+    <div id="mode-banner" class="mode-banner" role="status" hidden></div>
+    <main id="main" class="main" tabindex="-1">
+      <noscript><p>Autonomy needs JavaScript to run.</p></noscript>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+customer_id,snapshot_date,preferred_channel,channel_clicks_30d,email_opens_30d,sms_replies_30d,marketing_opt_in,last_contacted_at,channel_engaged
+C-10482,2026-08-01,whatsapp,5,6,0,true,2026-07-20,1
+C-22917,2026-08-01,email,1,0,2,true,2026-06-02,0
+C-31055,2026-08-01,sms,12,3,1,false,,1
+C-40219,2026-08-08,email,0,1,0,true,2026-07-29,0
+C-51884,2026-08-08,whatsapp,4,9,3,true,2026-05-14,1

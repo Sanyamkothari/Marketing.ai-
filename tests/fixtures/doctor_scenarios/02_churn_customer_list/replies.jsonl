@@ -1,0 +1,3 @@
+{"action": "describe_outcome", "file": "F1", "args": {"column": "Churn"}}
+{"action": "propose_goal", "args": {"goal_id": "telco-churn", "reason": "Churn is a yes/no column on 1,500 subscribers, 745 of them a yes, so Telco Customer Churn fits."}, "reply": "I checked the file: 1,500 subscribers, each with a different customerID, and Churn is a yes/no column with 745 yes. Telco Customer Churn fits it, so I suggest that goal; please confirm it. Nothing is applied until you approve."}
+{"action":"reply","text":"The plan fits Telco Customer Churn: customerID names each row and Churn is the outcome. The only open question is how long training may take; the Balanced option (about 7 min) is the recommended one. Nothing is applied until you approve once."}

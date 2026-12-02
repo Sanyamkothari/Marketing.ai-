@@ -1,0 +1,398 @@
+"""Replay a prescription at training and at scoring, for files and built datasets (Plan O M243, DEC-1813).
+
+The design §9.3. An approved prescription runs on new files - next month's training file, a scoring file, a scheduled
+firing's - in a fixed order. The run paths (`engine.doctor.prescription_runs`) call the parts of it they need:
+
+1. **intake** - each file was read as approved (the same sheet, header row, intake on or off); new words read as empty
+   are noted. :func:`check_files` (steps 1-3, on the raw files, before anything is prepared).
+2. **locale** - the files still read as the approved locale profile says (number marks, date order, number and
+   yes/no words, ...); M241's `detect_locale` on the frozen profile.
+3. **currency** - every money column is still in the currencies the money basis (M242) froze; a `convert_currency`
+   step replays with its frozen rate, date and source and is never proposed again.
+4. **recipes** - each file slot's `DataRecipe`, under the levels and limit it was approved with (:func:`run_part_recipe`,
+   which is `materialize.replay_recipe`); a `map_boolean` step's frozen spellings are checked first, so a new
+   spelling is asked rather than failed quietly under the limit. Each prepared file is checked against its slot's
+   column contract (`prescription_runs.check_prepared`).
+5. **build** - none to replay: the goal's table is made once, when the files are combined
+   (`engine.doctor.combine_run`), and comes back as a file of the case.
+6. **outcome** (training only) - the approved definition (M239) by its hash: a column's frozen value map, or the
+   builder's label for an outcome from events. :func:`replay_after_build` (steps 6-8, on the prepared or built rows).
+7. **post-build recipe** - for training **and** scoring (closing [INV] §8: a built dataset trains with it).
+8. **contract** - the final prepared file against the prescription's contract.
+
+**It stops and asks; it never re-learns.** A changed column, a new value, a new currency or a different locale raises
+:class:`~engine.doctor.prescription.PrescriptionError` - `PRESCRIPTION_DRIFT`, `CURRENCY_FOREIGN` or `CURRENCY_MIXED`,
+or the step's own `RECIPE_*` or `OUTCOME_*` code - carrying what it found and the one question it asks. A change that
+breaks nothing is a warning with a question. Nothing here writes a prescription, learns a contract, proposes a step or
+calls an AI service: what was approved is what replays, or nothing does.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any, Literal
+
+import pandas as pd
+
+from engine.agent.contracts import DataRecipe, RecipeReceipt
+from engine.agent.recipe import RecipeError
+from engine.config import StrictBase
+from engine.doctor.materialize import ApprovedSettingsError, check_approved_settings, step_drift
+from engine.doctor.outcome_definition import OutcomeError, OutcomeReceipt, apply_outcome_values
+from engine.doctor.prescription import (
+    PRESCRIPTION_DRIFT,
+    FilePart,
+    IntakeDecision,
+    Prescription,
+    PrescriptionError,
+)
+from engine.doctor.prescription_contract import (
+    DataContract,
+    DriftFinding,
+    check_contract,
+    drift_question,
+)
+from engine.intake.contracts import IntakeReport
+
+if TYPE_CHECKING:
+    from engine.agent.reshape import LeakCheck
+    from engine.config import UseCaseConfig
+
+__all__ = [
+    "Mode",
+    "PartReceipt",
+    "PreparedReplay",
+    "ReplayFile",
+    "changes_rows",
+    "check_files",
+    "drift_stop",
+    "replay_after_build",
+    "replay_on_prepared",
+    "run_part_recipe",
+    "step_drift",
+    "training_goal",
+]
+
+Mode = Literal["train", "score"]
+PartName = Literal["intake", "locale", "currency", "recipe", "outcome", "post_build", "contract"]
+
+
+@dataclass(frozen=True)
+class ReplayFile:
+    """One new file, by the slot of the prescription it fills (several for a stacked source, oldest first)."""
+
+    slot: str
+    frame: pd.DataFrame
+    intake: IntakeReport | None = None
+    upload_id: str | None = None
+
+
+class PartReceipt(StrictBase):
+    """What the replay did with one part."""
+
+    part: PartName
+    slot: str | None = None
+    status: Literal["replayed", "checked", "skipped"]
+    detail: str = ""
+    rows_in: int | None = None
+    rows_out: int | None = None
+
+
+@dataclass
+class _Trail:
+    parts: list[PartReceipt] = field(default_factory=list)
+    warnings: list[DriftFinding] = field(default_factory=list)
+    recipes: list[RecipeReceipt] = field(default_factory=list)
+
+    def add(self, part: PartName, status: Literal["replayed", "checked", "skipped"], **extra: Any) -> None:
+        self.parts.append(PartReceipt(part=part, status=status, **extra))
+
+    def findings(self, found: Sequence[DriftFinding], *, part: str) -> None:
+        """Warnings are kept; the first stop ends the replay with `PRESCRIPTION_DRIFT`."""
+        stops = [f for f in found if f.stops]
+        if stops:
+            raise PrescriptionError(PRESCRIPTION_DRIFT, stops[0].summary, findings=found, part=part)
+        self.warnings.extend(found)
+
+
+def drift_stop(
+    detector: Any,
+    summary: str,
+    question: str,
+    *,
+    part: str,
+    slot: str | None = None,
+    column: str | None = None,
+    code: str = PRESCRIPTION_DRIFT,
+    examples: Sequence[str] = (),
+) -> PrescriptionError:
+    finding = DriftFinding(
+        detector=detector,
+        stops=True,
+        slot=slot,
+        column=column,
+        summary=summary,
+        question=drift_question(detector, question, stops=True, slot=slot, column=column, examples=examples),
+    )
+    return PrescriptionError(code, summary, findings=(finding,), part=part)
+
+
+# ---------------------------------------------------------------------------
+# Raw files: intake, locale, currency
+# ---------------------------------------------------------------------------
+def _check_intake(part: FilePart, file: ReplayFile, trail: _Trail) -> None:
+    if part.intake is None or file.intake is None:
+        trail.add("intake", "skipped", slot=part.slot, detail="no intake decision to compare")
+        return
+    now = IntakeDecision.from_report(file.intake)
+    frozen, found = part.intake.decisions(), now.decisions()
+    changed = sorted(k for k in frozen if frozen[k] != found.get(k))
+    if changed:
+        words = ", ".join(changed)
+        raise drift_stop(
+            "INTAKE_CHANGED",
+            f"The file for '{part.slot}' is read differently from the approved one ({words}).",
+            f"The file for '{part.slot}' is laid out differently from the approved one ({words}). Is it the same "
+            "kind of file?",
+            part="intake",
+            slot=part.slot,
+        )
+    new_words = {
+        column: sorted(set(words) - set(part.intake.missing_words.get(column, ())))
+        for column, words in now.missing_words.items()
+    }
+    new_words = {c: w for c, w in new_words.items() if w}
+    if new_words:
+        count = sum(len(w) for w in new_words.values())
+        trail.warnings.append(
+            DriftFinding(
+                detector="INTAKE_CHANGED",
+                stops=False,
+                slot=part.slot,
+                column=next(iter(sorted(new_words))),
+                summary=f"{count} word{'s' if count != 1 else ''} meaning 'no value' are new in this file.",
+                question=drift_question(
+                    "INTAKE_CHANGED",
+                    f"{count} new word{'s' if count != 1 else ''} in this file were read as empty. Is that right?",
+                    stops=False,
+                    slot=part.slot,
+                    examples=[w for words in new_words.values() for w in words],
+                ),
+            )
+        )
+    trail.add("intake", "checked", slot=part.slot)
+
+
+def _check_settings(prescription: Prescription, by_slot: Mapping[str, pd.DataFrame], trail: _Trail) -> None:
+    """The approved locale profile and money basis on the raw files: :func:`check_approved_settings`, the check every
+    stored-recipe replay makes with what its recipe carries."""
+    locale = prescription.locale
+    profile = None if locale is None else locale.profile
+    basis = None if locale is None else locale.money_basis
+    if basis is not None and not basis.columns:
+        basis = None
+    try:
+        checked = check_approved_settings(by_slot, profile=profile, basis=basis)
+    except ApprovedSettingsError as exc:
+        raise step_drift(exc, None, part="recipe") from exc
+    if locale is not None and profile is not None:
+        trail.add("locale", "checked", detail=f"profile {str(locale.profile_hash)[:19]}")
+    else:
+        trail.add("locale", "skipped", detail="no locale profile in the prescription")
+    if basis is not None and "currency" in checked:
+        trail.add("currency", "checked", detail=f"basis {basis.basis_hash[:19]}")
+    else:
+        trail.add("currency", "skipped", detail="no money basis in the prescription")
+
+
+def check_files(prescription: Prescription, files: Sequence[ReplayFile]) -> tuple[DriftFinding, ...]:
+    """The raw-file checks (intake, locale, currency) on `files`; raises on a stop, returns the warnings."""
+    own = _Trail()
+    by_slot = _frames_by_slot(files)
+    for file in files:
+        part = prescription.file(file.slot)
+        if part is not None:
+            _check_intake(part, file, own)
+    _check_settings(prescription, by_slot, own)
+    return tuple(own.warnings)
+
+
+def _frames_by_slot(files: Sequence[ReplayFile]) -> dict[str, pd.DataFrame]:
+    grouped: dict[str, list[pd.DataFrame]] = {}
+    for file in files:
+        grouped.setdefault(file.slot, []).append(file.frame)
+    return {
+        slot: frames[0] if len(frames) == 1 else pd.concat(frames, ignore_index=True)
+        for slot, frames in grouped.items()
+    }
+
+
+# ---------------------------------------------------------------------------
+# Recipes
+# ---------------------------------------------------------------------------
+def run_part_recipe(
+    recipe: DataRecipe,
+    frame: pd.DataFrame,
+    *,
+    config: UseCaseConfig | None,
+    upload_id: str,
+    leak_check: LeakCheck | None,
+    contract: DataContract | None = None,
+    slot: str | None = None,
+    part: PartName = "recipe",
+    tables: Mapping[str, pd.DataFrame] | None = None,
+) -> Any:
+    """One recipe, exactly as a saved recipe runs today (`materialize.replay_recipe`), with the levels and limit it
+    was approved with. A step that fails on a column the contract knows is `PRESCRIPTION_DRIFT` (the column changed);
+    otherwise the step's own code."""
+    from engine.agent.dataset_recipe import recipe_levels
+    from engine.doctor.materialize import replay_recipe
+
+    levels, max_failure_pct = recipe_levels(recipe, config)
+    try:
+        return replay_recipe(  # under the guards: a stop raises RECIPE_GUARD_STOP, never a silent score
+            frame,
+            recipe,
+            levels=levels,
+            max_failure_pct=max_failure_pct,
+            upload_id=upload_id,
+            leak_check=leak_check,
+            tables=tables,
+        )
+    except RecipeError as exc:
+        raise step_drift(exc, contract, part=part, slot=slot) from exc
+
+
+def _leak(mode: Mode) -> LeakCheck:
+    return "full" if mode == "train" else "narrow"
+
+
+# ---------------------------------------------------------------------------
+# After the build: outcome, post-build recipe, contract
+# ---------------------------------------------------------------------------
+def replay_on_prepared(
+    prescription: Prescription,
+    frame: pd.DataFrame,
+    *,
+    mode: Mode,
+    goal_id: str | None = None,
+    config: UseCaseConfig | None = None,
+    upload_id: str = "prescription",
+    trail: _Trail | None = None,
+    tables: Mapping[str, pd.DataFrame] | None = None,
+) -> tuple[pd.DataFrame, OutcomeReceipt | None, tuple[DriftFinding, ...]]:
+    """Steps 6-8 on a prepared file (the built dataset, or the one prepared file): the outcome (training only), the
+    post-build recipe, the contract. Raises on a stop; returns the rows, the outcome's receipt and the warnings.
+    """
+    own = trail if trail is not None else _Trail()
+    outcome_receipt: OutcomeReceipt | None = None
+    section = prescription.section(goal_id)
+    outcome = None if section is None else section.outcome
+    if mode == "score" or outcome is None:
+        own.add("outcome", "skipped", detail="scoring" if mode == "score" else "no outcome definition")
+    elif outcome.definition.kind == "column_values":
+        if outcome.approval is None:
+            raise PrescriptionError(
+                "OUTCOME_NOT_APPROVED", "The outcome in this prescription has no approval.", part="outcome"
+            )
+        try:
+            frame, outcome_receipt = apply_outcome_values(frame, outcome.definition, outcome.approval)
+        except OutcomeError as exc:
+            raise PrescriptionError(exc.code, exc.message, part="outcome") from exc
+        own.add(
+            "outcome",
+            "replayed",
+            detail=f"definition {outcome.definition.definition_hash[:16]}",
+            rows_in=outcome_receipt.rows_in,
+            rows_out=outcome_receipt.rows_out,
+        )
+    else:
+        own.add(
+            "outcome",
+            "skipped",
+            detail="measured by the builder from the approved definition",
+        )
+    if prescription.post_build is not None:
+        rows_in = len(frame)
+        run = run_part_recipe(
+            prescription.post_build,
+            frame,
+            config=config,
+            upload_id=upload_id,
+            leak_check=_leak(mode),
+            contract=prescription.contract,
+            part="post_build",
+            tables=tables,
+        )
+        own.recipes.append(run.receipt)
+        frame = run.frame
+        own.add("post_build", "replayed", rows_in=rows_in, rows_out=len(frame))
+    else:
+        own.add("post_build", "skipped", detail="no post-build recipe")
+    if prescription.contract is not None:
+        own.findings(check_contract(frame, prescription.contract, mode=mode), part="contract")
+        own.add("contract", "checked")
+    return frame, outcome_receipt, tuple(own.warnings)
+
+
+@dataclass(frozen=True)
+class PreparedReplay:
+    """Steps 6-8 on a prepared file, as the run paths use them: the rows, what the outcome and the post-build recipe
+    did, the warnings, and the parts replayed."""
+
+    frame: pd.DataFrame
+    outcome: OutcomeReceipt | None
+    post_build: RecipeReceipt | None
+    warnings: tuple[DriftFinding, ...]
+    replayed: tuple[str, ...]
+
+
+def training_goal(prescription: Prescription, use_case_id: str | None) -> str | None:
+    """The goal section a training run of `use_case_id` follows: its own section, else the active one (None)."""
+    if use_case_id is not None and prescription.section(use_case_id) is not None:
+        return use_case_id
+    return None
+
+
+def changes_rows(prescription: Prescription, *, mode: Mode, goal_id: str | None = None) -> bool:
+    """Whether steps 6-8 change the rows of a prepared file (a post-build recipe, or - training only - an outcome
+    from a column's values); when not, only the contract is checked."""
+    if prescription.post_build is not None:
+        return True
+    if mode == "score":
+        return False
+    section = prescription.section(goal_id)
+    outcome = None if section is None else section.outcome
+    return outcome is not None and outcome.definition.kind == "column_values"
+
+
+def replay_after_build(
+    prescription: Prescription,
+    frame: pd.DataFrame,
+    *,
+    mode: Mode,
+    goal_id: str | None = None,
+    config: UseCaseConfig | None = None,
+    upload_id: str = "prescription",
+    tables: Mapping[str, pd.DataFrame] | None = None,
+) -> PreparedReplay:
+    """:func:`replay_on_prepared` for a run: the outcome (training only), the post-build recipe and the contract on
+    every row of a built dataset or a prepared file. `tables` are the other prepared files a `sql_query` step may
+    read (`prescription.case_tables`). Raises `PrescriptionError` on a stop."""
+    trail = _Trail()
+    rows, outcome, warnings = replay_on_prepared(
+        prescription,
+        frame,
+        mode=mode,
+        goal_id=goal_id,
+        config=config,
+        upload_id=upload_id,
+        trail=trail,
+        tables=tables,
+    )
+    receipt = trail.recipes[-1] if prescription.post_build is not None and trail.recipes else None
+    replayed = tuple(dict.fromkeys(p.part for p in trail.parts if p.status != "skipped"))
+    return PreparedReplay(
+        frame=rows, outcome=outcome, post_build=receipt, warnings=warnings, replayed=replayed
+    )

@@ -1,0 +1,723 @@
+/* The Live, Proof and Operator screens (live.js, proof.js, operator.js load this file themselves).
+
+   The shared `ap-` classes those screens are built from, drawn with the design system's tokens (styles.css,
+   DESIGN.md section 2): white cards on the page ground with 1px hairlines and no shadow, 24/16/14/12 type, the
+   near-black primary button, pale pills, tabular figures. Light and dark both follow the tokens. The old `--ap-*`
+   names are aliases in styles.css, so proof.css can keep reading them. Live's own parts are in live.css (`lv-`).
+   Status colours always come with a word, never colour alone. */
+
+/* ---- page frame -------------------------------------------------------------------------------- */
+
+.ap-page {
+  color: var(--text);
+  max-width: calc(var(--canvas) + 2 * var(--pad));
+  margin: 0 auto;
+  padding: var(--pad);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  box-sizing: border-box;
+}
+/* Inside the app shell, .main already gives the page its gutter and width; a second padding pushed these
+   screens 16px in from the top bar and the other screens, and cost a phone 24px of width. */
+.main .ap-page {
+  max-width: none;
+  padding: 0;
+}
+.ap-page *,
+.ap-page *::before,
+.ap-page *::after {
+  box-sizing: border-box;
+}
+.ap-head {
+  margin-bottom: var(--pad);
+}
+.ap-h1 {
+  font-size: var(--fs-title);
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.ap-h2 {
+  font-size: var(--fs-section);
+  line-height: 24px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.ap-h3 {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+.ap-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+.ap-muted {
+  color: var(--muted);
+}
+.ap-small {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.ap-mono {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+}
+.ap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* An error inside the block that failed: a small red mark and the words, not a red fill. */
+.ap-error {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  margin: 0;
+}
+.ap-error::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--negative);
+  transform: translateY(-1px);
+}
+.ap-warn-text {
+  color: var(--warning);
+}
+.ap-plain {
+  margin: 0;
+  padding-left: 18px;
+}
+.ap-plain li::marker {
+  color: var(--faint);
+}
+
+.ap-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  padding: var(--card-pad);
+  margin-bottom: var(--gap);
+  min-width: 0;
+}
+.ap-card p {
+  margin: 0 0 8px;
+}
+.ap-card p:last-child {
+  margin-bottom: 0;
+}
+
+.ap-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--gap);
+}
+@media (min-width: 900px) {
+  .ap-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* ---- controls: the same shapes as .btn and the fields in styles.css ---------------------------- */
+
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ap-btn:hover {
+  background: var(--raised);
+}
+.ap-btn:disabled {
+  color: var(--faint);
+  background: var(--raised);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+.ap-btn[aria-busy="true"] {
+  cursor: progress;
+}
+.ap-btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.ap-btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.ap-btn-danger {
+  background: var(--surface);
+  border-color: var(--negative);
+  color: var(--negative);
+}
+.ap-btn-danger:hover {
+  background: var(--pill-negative-bg);
+}
+.ap-btn-quiet {
+  background: transparent;
+  border-color: transparent;
+}
+.ap-btn-quiet:hover {
+  background: var(--raised);
+}
+.ap-btn-sm {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: var(--fs-small);
+}
+.ap-link {
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--control);
+  text-underline-offset: 3px;
+}
+.ap-link:hover {
+  text-decoration-color: currentColor;
+}
+.ap-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.ap-input {
+  font: inherit;
+  min-height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+.ap-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: var(--gap);
+}
+.ap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.ap-field-label {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---- pills: pale tint, dark ink of the same hue, 12/500 ---------------------------------------- */
+
+.ap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  padding: 0 8px;
+  border-radius: var(--radius-chip);
+  border: 0;
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+  white-space: nowrap;
+}
+.ap-chip-quiet {
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+}
+.ap-status-active {
+  background: var(--pill-positive-bg);
+  color: var(--pill-positive-ink);
+}
+.ap-status-paused,
+.ap-chip-paused {
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
+}
+.ap-chip.ap-status-active::before,
+.ap-chip.ap-status-paused::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---- the briefing and the feed (Proof and Operator reuse the list and fold shapes) -------------- */
+
+.ap-headline {
+  font-size: var(--fs-section);
+  line-height: 24px;
+  font-weight: 600;
+}
+.ap-brief-sec + .ap-brief-sec {
+  border-top: 1px solid var(--rule);
+}
+
+.ap-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-feed-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.ap-feed-item:first-child {
+  border-top: 0;
+}
+.ap-feed-item p {
+  margin: 2px 0 0;
+}
+.ap-what {
+  font-weight: 500;
+}
+.ap-why {
+  overflow-wrap: anywhere;
+}
+.ap-why-label {
+  font-weight: 500;
+}
+.ap-feed-nothing .ap-what {
+  color: var(--muted);
+}
+
+/* A fold (left alone, decided batches, raw JSON, the options it weighed): a quiet row with a chevron. */
+.ap-left-alone,
+.ap-json,
+.ap-bids {
+  margin-top: 12px;
+}
+.ap-left-alone > summary,
+.ap-json > summary,
+.ap-bids > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height);
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--text);
+  list-style: none;
+  border-radius: var(--radius-control);
+}
+.ap-left-alone > summary::-webkit-details-marker,
+.ap-json > summary::-webkit-details-marker,
+.ap-bids > summary::-webkit-details-marker {
+  display: none;
+}
+.ap-left-alone > summary::before,
+.ap-json > summary::before,
+.ap-bids > summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  margin: 0 4px 0 2px;
+}
+.ap-left-alone[open] > summary::before,
+.ap-json[open] > summary::before,
+.ap-bids[open] > summary::before {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.ap-left-alone > summary:hover,
+.ap-json > summary:hover,
+.ap-bids > summary:hover {
+  color: var(--muted);
+}
+
+/* ---- tiles (Proof's figures): one container split by hairlines, like .kpis ---------------------- */
+
+.ap-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin: 0 0 var(--gap);
+}
+.ap-tile {
+  background: var(--surface);
+  padding: 16px;
+  min-width: 0;
+}
+.ap-tile dt {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--muted);
+  font-weight: 500;
+}
+.ap-tile dd {
+  margin: 4px 0 0;
+}
+.ap-tile dd.ap-muted,
+.ap-tile dd.ap-small {
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.ap-tile-value {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ap-tile-bad .ap-tile-value {
+  color: var(--negative);
+}
+.ap-tile-flag {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--negative);
+}
+
+/* ---- customer side panel: the one floating surface here, so it has the float shadow ------------ */
+
+.ap-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  z-index: 40;
+}
+.ap-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  background: var(--surface);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-float);
+}
+.ap-panel:focus {
+  outline: none;
+}
+.ap-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px 10px var(--pad);
+  border-bottom: 1px solid var(--border);
+}
+.ap-panel-head .ap-h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ap-panel-body {
+  overflow-y: auto;
+  padding: 4px var(--pad) var(--pad);
+}
+.ap-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.ap-facts > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 42%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ap-facts > div:last-child {
+  border-bottom: 0;
+}
+.ap-facts dt {
+  color: var(--muted);
+}
+.ap-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ap-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--border);
+}
+.ap-tl-item {
+  position: relative;
+  padding: 0 0 16px 4px;
+}
+.ap-tl-item:last-child {
+  padding-bottom: 0;
+}
+.ap-tl-item::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--control);
+}
+.ap-tl-decision::before {
+  background: var(--muted);
+  border-color: var(--muted);
+}
+.ap-tl-item p {
+  margin: 2px 0 0;
+}
+.ap-tl-when {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.ap-bids ol {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* ---- proof chart: one hue for the bars, neutrals for the rest --------------------------------- */
+
+/* The chart is drawn in a 480-unit viewBox; at most 480px wide its text is the size the CSS says. */
+.ap-chart {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 4px 0 8px;
+}
+.ap-chart text {
+  font-family: inherit;
+  font-size: 14px;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ap-chart .ap-chart-note {
+  font-size: 12px;
+  fill: var(--muted);
+}
+.ap-chart .ap-chart-label {
+  font-weight: 500;
+}
+/* Value notes start where the bars start, which is the zero line when nothing is negative; nudge them off it. */
+.ap-chart .ap-chart-note:not([text-anchor]) {
+  transform: translateX(6px);
+}
+.ap-bar {
+  fill: var(--accent);
+}
+.ap-bar-neg {
+  fill: var(--negative);
+}
+.ap-err {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.ap-zero {
+  stroke: var(--control);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.ap-summary {
+  font: inherit;
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  resize: vertical;
+}
+
+/* ---- operator: a dense table, 12px grey sentence-case headers, hairline rows ------------------- */
+
+.ap-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  margin-bottom: 8px;
+}
+.ap-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.ap-table th,
+.ap-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.ap-table th {
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom-color: var(--border);
+  position: sticky;
+  top: 0;
+}
+/* Short cells (time, ids, channel and offer, policy names) read badly broken over lines; only the reason
+   wraps, and on a narrow screen the table scrolls sideways inside .ap-table-wrap instead. Two-word headers
+   ("Attention price", "Exp. net") may wrap: with every cell on one line, whole headers made the decisions
+   table about 30px wider than a desktop card and cut off its JSON buttons. */
+.ap-table td {
+  white-space: nowrap;
+}
+.ap-table td.ap-reason {
+  white-space: normal;
+}
+.ap-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ap-nowrap {
+  white-space: nowrap;
+}
+.ap-reason {
+  min-width: 240px;
+}
+.ap-json {
+  border-top: 1px solid var(--rule);
+  padding: 4px 0;
+}
+.ap-pre {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  line-height: 18px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre;
+}
+
+@media (max-width: 719px) {
+  .ap-page {
+    padding: var(--pad);
+  }
+  .ap-btn {
+    min-height: var(--touch);
+  }
+  .ap-btn-sm {
+    min-height: 36px;
+  }
+  .ap-input {
+    min-height: var(--touch);
+  }
+  .ap-left-alone > summary,
+  .ap-json > summary,
+  .ap-bids > summary {
+    min-height: var(--touch);
+  }
+  .ap-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* The chart shrinks to the card (about 0.7 of its 480-unit viewBox), which made its text about 9px.
+     Bigger text in viewBox units keeps it near 11px; the longest labels still fit their columns. */
+  .ap-chart text {
+    font-size: 17px;
+  }
+  .ap-chart .ap-chart-note {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-btn,
+  .ap-link {
+    transition:
+      background-color var(--t-hover) var(--ease-out),
+      border-color var(--t-hover) var(--ease-out),
+      color var(--t-hover) var(--ease-out),
+      text-decoration-color var(--t-hover) var(--ease-out);
+  }
+  .ap-panel {
+    animation: ap-slide var(--t-ui) var(--ease-out);
+  }
+  .ap-backdrop {
+    animation: ap-fade var(--t-ui) var(--ease-out);
+  }
+  @keyframes ap-slide {
+    from {
+      transform: translateX(16px);
+      opacity: 0;
+    }
+  }
+  @keyframes ap-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

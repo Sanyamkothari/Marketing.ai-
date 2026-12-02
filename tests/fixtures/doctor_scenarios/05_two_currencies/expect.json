@@ -1,0 +1,78 @@
+{
+  "after": {
+    "first_look": {
+      "state": [
+        "ask"
+      ],
+      "files": {
+        "two_currencies.csv": 1500
+      },
+      "verdict": "needs_answers",
+      "open_blocking": [
+        "CURRENCY_MIXED"
+      ],
+      "can_approve": false,
+      "approvals": "unchanged",
+      "none_accepted_by_ai": true
+    },
+    "goal": {
+      "open_blocking": [
+        "CURRENCY_MIXED"
+      ],
+      "can_approve": false,
+      "approvals": "unchanged",
+      "no_item_has": [
+        [
+          "sum("
+        ]
+      ]
+    },
+    "euros_only": {
+      "answers": {
+        "CURRENCY_MIXED": "c1"
+      },
+      "open_blocking": []
+    },
+    "approved": {
+      "approvals": 1,
+      "none_accepted_by_ai": true
+    },
+    "euros_only#spend_outcome": {
+      "kept_items": [
+        {
+          "has": [
+            "sum(",
+            "eur"
+          ]
+        }
+      ]
+    },
+    "approved#spend_outcome": {
+      "kept_items": [
+        {
+          "has": [
+            "sum(",
+            "eur"
+          ]
+        }
+      ],
+      "verdict": "ready"
+    }
+  },
+  "final": {
+    "verdict": "ready",
+    "kept_items": [
+      {
+        "has": [
+          "sum(",
+          "eur"
+        ]
+      }
+    ]
+  },
+  "xfail": {
+    "euros_only#spend_outcome": "AI-first Stage 3: Customer Spend has no recipe that builds its outcome, and this file has no date to count 'spend in the 90 days after the snapshot' from. The AI says so and the plan keeps asking for the column; reading `amount` as that spend is the person's meaning, not a guess to make.",
+    "approved#spend_outcome": "AI-first Stage 3: Customer Spend has no recipe that builds its outcome, and this file has no date to count 'spend in the 90 days after the snapshot' from. The AI says so and the plan keeps asking for the column; reading `amount` as that spend is the person's meaning, not a guess to make.",
+    "final": "AI-first Stage 3: Customer Spend has no recipe that builds its outcome, and this file has no date to count 'spend in the 90 days after the snapshot' from. The AI says so and the plan keeps asking for the column; reading `amount` as that spend is the person's meaning, not a guess to make."
+  }
+}

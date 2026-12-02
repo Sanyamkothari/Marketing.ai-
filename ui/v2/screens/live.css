@@ -1,0 +1,959 @@
+/* Live screen (live.js): "What happened, and what needs me?"
+
+   The page is built from the design system (styles.css: .page-head, .grid/.span-8/.span-4, .card, .card-head,
+   .kpis, .pill, .list, .error-box, .skeleton); this file holds what is Live's own, every class starting with
+   `lv-`. Only the section-2 tokens are used, so light and dark follow on their own. The biggest block is
+   "Yesterday": the pitch's sentence, two big numbers, why it left people alone, and what came of it. The side
+   column is the inbox, health against the plan's limits, and what it learned. Status colour always comes with
+   a word. Sizes are 24 (title), 28 (KPI), 16 (card titles, the sentence), 14 (body) and 12 (labels). */
+
+/* ---- header ---------------------------------------------------------------------------------------- */
+/* The one page head (components.js pageHead): "Live", the status pill(s) on the title row, the goal's words under
+   it, and the goal's own Pause on the right. What the status and Pause mean are their descriptions. */
+
+.lv-head {
+  align-items: flex-start;
+}
+
+/* Words (DESIGN.md section 6): a card title can carry a quiet (i); a description can hold several lines. */
+.lv-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+.lv-tip-line {
+  display: block;
+}
+.lv-tip-line + .lv-tip-line {
+  margin-top: 4px;
+}
+.info-tip .lv-combo {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.info-tip .lv-alone-why {
+  margin: 0;
+}
+
+/* ---- "it paused itself" --------------------------------------------------------------------------- */
+/* Some sending paused (a channel): the calm amber notice. The whole goal stopped: a pale red panel, still words
+   first, no left bar and no icon in a circle. */
+
+.lv-selfpause-slot:empty {
+  display: none;
+}
+.lv-selfpause {
+  margin: 0 0 var(--gap);
+  padding: 12px 16px;
+  border: 1px solid var(--notice-border);
+  border-radius: var(--radius-card);
+  background: var(--notice-bg);
+  color: var(--notice-ink);
+  font-size: 13px;
+  line-height: 18px;
+}
+.lv-selfpause-goal {
+  border-color: color-mix(in srgb, var(--negative) 30%, var(--surface));
+  background: var(--pill-negative-bg);
+  color: var(--pill-negative-ink);
+}
+.lv-selfpause-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  color: inherit;
+}
+/* A small pause glyph drawn in CSS: two bars in the banner's ink. */
+.lv-selfpause-icon {
+  flex: none;
+  width: 8px;
+  height: 10px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+}
+.lv-selfpause-why {
+  margin: 6px 0 0 18px;
+  font-weight: 500;
+}
+.lv-selfpause-list {
+  list-style: none;
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+.lv-selfpause-list li {
+  display: flex;
+  gap: 12px;
+  padding: 2px 0;
+}
+.lv-selfpause-when {
+  flex: none;
+  min-width: 92px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.lv-selfpause-scope {
+  opacity: 0.85;
+}
+/* The (i) on the banner takes the banner's own ink. */
+.lv-selfpause .info-dot {
+  color: inherit;
+  border-color: currentColor;
+  opacity: 0.8;
+}
+
+/* ---- the frame: two stacks of 8 + 4 columns, cards keep their own height ----------------------------- */
+
+.lv-grid {
+  margin-bottom: 0;
+}
+/* A phone: one column in the order of the questions (live.js builds the two stacks; here they dissolve). */
+@media (max-width: 719px) {
+  .lv-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--gap);
+  }
+  .lv-grid > .lv-main,
+  .lv-grid > .lv-side {
+    display: contents;
+  }
+  .lv-grid .lv-batch-slot {
+    order: 1;
+  }
+  .lv-grid .lv-today {
+    order: 2;
+  }
+  .lv-grid .lv-inbox-card {
+    order: 3;
+  }
+  .lv-grid .lv-health-card {
+    order: 4;
+  }
+  .lv-grid .lv-feed-card {
+    order: 5;
+  }
+  .lv-grid .lv-learned-card {
+    order: 6;
+  }
+  .lv-grid .lv-briefing {
+    order: 7;
+  }
+}
+/* Sentences break evenly instead of leaving one word on the last line. */
+.lv-page p,
+.lv-page li {
+  text-wrap: pretty;
+}
+.lv-grid .card {
+  margin-bottom: 0;
+}
+.lv-batch-slot:empty {
+  display: none;
+}
+.lv-card > .card-head {
+  margin-bottom: 16px;
+}
+.lv-card .card-meta {
+  font-variant-numeric: tabular-nums;
+}
+.lv-card .card-meta:empty {
+  display: none;
+}
+.lv-body > :last-child {
+  margin-bottom: 0;
+}
+.lv-skeleton .skeleton:first-of-type {
+  margin-top: 0;
+}
+.lv-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.lv-error {
+  margin: 0 0 12px;
+}
+.lv-error:last-child {
+  margin-bottom: 0;
+}
+/* The title and the API's reason read as one sentence, with the small red mark inline before it. */
+.lv-error .empty-title {
+  display: block;
+  margin: 0;
+}
+.lv-error .empty-title::before {
+  display: inline-block;
+  vertical-align: middle;
+  margin: -2px 8px 0 0;
+}
+.lv-error-why {
+  font-weight: 400;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.lv-foot {
+  margin: 12px 0 0;
+  max-width: 80ch;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.lv-foot a {
+  color: var(--muted);
+}
+.lv-subhead {
+  margin: 0 0 8px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+}
+.lv-meta {
+  margin: 2px 0 0;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+/* ---- yesterday: the biggest block --------------------------------------------------------------------- */
+
+/* The day's answer in one sentence: the size of a card title but regular weight, so the bold "Yesterday" above
+   it stays the heading and the sentence reads as the lead. */
+.lv-say {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--fs-section);
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.lv-today .lv-say {
+  margin-bottom: 16px;
+}
+/* The two counts in the sentence are its figures: set heavier, with tabular digits. */
+.lv-say-n {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Only an overdue check is a line on the card (the usual times are the meta's description). */
+.lv-checked {
+  margin: -8px 0 16px;
+  max-width: 80ch;
+  color: var(--warning);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.lv-today .kpis {
+  margin: 0;
+}
+.lv-block {
+  margin-top: var(--pad);
+}
+
+/* Why it left people alone: one row per reason, the words, a thin bar, the count on the right. */
+.lv-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.lv-reason {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(80px, 1fr) 72px;
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.lv-reason-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lv-reason-bar {
+  align-self: center;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--active);
+  overflow: hidden;
+}
+.lv-reason-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.lv-reason-n {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What came of it: one strip of four. A money figure keeps its range right under it. */
+.lv-stats .kpi-value {
+  font-variant-numeric: tabular-nums;
+}
+.lv-kpi-of {
+  display: block;
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* "Not sure yet" is an answer in words, so it is set as words, at the height of a figure. */
+.kpi-value.lv-unsure {
+  font-size: var(--fs-section);
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.lv-budget {
+  display: block;
+  height: 4px;
+  margin: 8px 0 0;
+  border-radius: 2px;
+  background: var(--active);
+  overflow: hidden;
+}
+.lv-budget-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.lv-stats .kpi-note {
+  overflow-wrap: anywhere;
+}
+
+/* ---- batches waiting for approval ------------------------------------------------------------------------- */
+
+.lv-batch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--gap);
+}
+.lv-batch-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.lv-batch-text p {
+  margin: 0;
+}
+.lv-batch-summary {
+  overflow-wrap: anywhere;
+}
+.lv-batch-facts {
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.lv-batch-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.lv-batch-done .pill {
+  margin-right: 4px;
+}
+
+/* ---- the feed ------------------------------------------------------------------------------------------ */
+
+.lv-feed-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--pad);
+  margin-bottom: 4px;
+}
+.lv-feed-tools .lv-subhead {
+  margin: 0;
+}
+.lv-find {
+  flex: 0 1 280px;
+  min-width: 0;
+  margin: 0;
+}
+.lv-find-row {
+  display: flex;
+  gap: 8px;
+}
+.lv-find-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* One line per decision: the person | the action and the short reason | what happened. */
+.lv-feed > .lv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr) max-content;
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+.lv-feed > .lv-row:first-child {
+  border-top: 0;
+}
+.lv-row-who {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lv-row-what {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.lv-row-act {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 10px;
+}
+.lv-row-what .lv-action {
+  min-width: 128px;
+}
+.lv-row-what .lv-why {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Twenty dotted lines would be noise: the reason's underline shows when its row is hovered or it has focus. */
+.lv-row .lv-why.has-info:not(.btn):not(.info-dot):not(.pill):not(a):not(label) {
+  text-decoration-color: transparent;
+}
+.lv-row:hover .lv-why.has-info:not(.btn):not(.info-dot):not(.pill):not(a):not(label),
+.lv-row .lv-why.has-info:not(.btn):not(.info-dot):not(.pill):not(a):not(label):focus-visible {
+  text-decoration-color: var(--control);
+}
+.lv-row-status {
+  flex: none;
+  justify-self: end;
+}
+/* The status in a long list: a 6px dot in the tone's colour, the word in grey, no fill. */
+.lv-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lv-mark::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--control);
+}
+.lv-mark-short {
+  display: none;
+}
+.lv-mark-good::before {
+  background: var(--positive);
+}
+.lv-mark-warn::before {
+  background: var(--warning);
+}
+.lv-mark-bad::before {
+  background: var(--negative);
+}
+.lv-mark-bad {
+  color: var(--negative);
+}
+.lv-who {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.lv-who:hover {
+  text-decoration-color: var(--control);
+}
+.lv-who-id {
+  font-variant-numeric: tabular-nums;
+}
+.lv-id {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--faint);
+}
+.lv-action {
+  font-weight: 400;
+  color: var(--muted);
+}
+.lv-panel .lv-why {
+  margin: 4px 0 0;
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+.lv-combo {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  overflow-wrap: anywhere;
+}
+.lv-alone-why {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+.lv-thumb {
+  flex: none;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--raised);
+  /* An image that cannot load keeps its grey square; its alt text stays for screen readers only. */
+  color: transparent;
+  overflow: hidden;
+  font-size: 0;
+}
+.lv-more {
+  margin-top: 8px;
+}
+.lv-page .lv-fold {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+
+/* ---- the side column: inbox, health, learned -------------------------------------------------------------- */
+
+.lv-alert {
+  padding: 12px 0;
+}
+.lv-inbox > .lv-alert:first-child {
+  padding-top: 0;
+}
+.lv-alert-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lv-alert-when {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* "Auto-paused" is a fact about the alert, not a second alarm: neutral, beside the severity. */
+.lv-alert .pill.ap-chip-paused {
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+}
+.lv-alert-msg {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* The exceptions-only inbox (GET /v2/inbox): each item its kind, one sentence, and its one button under it. */
+.lv-inbox-actions {
+  margin-top: 8px;
+}
+
+/* "Turn on Autopilot?": the earned offer at the top of the main column, its numbers in one open strip. Until it is
+   earned the slot takes no room, so the column's top edge stays level with the inbox beside it. */
+.lv-offer-slot:empty {
+  display: none;
+}
+.lv-offer .lv-offer-kpis {
+  margin: 4px 0 12px;
+}
+.lv-offer-sentence {
+  margin: 0;
+  max-width: 72ch;
+}
+.lv-offer-actions {
+  margin-top: 16px;
+}
+
+/* A self-pause the banner above already names: one quiet line, its words in the description. */
+.lv-alert-msg.lv-alert-named {
+  color: var(--muted);
+}
+
+/* Health: a figure list against the plan's limits, label left and value right, the limit underneath. */
+.lv-metrics {
+  margin: 0;
+}
+.lv-metric.ap-tile,
+.lv-metric.lv-metric-stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  background: none;
+  border-bottom: 1px solid var(--rule);
+}
+.lv-metric:first-child {
+  padding-top: 0;
+}
+.lv-metric:last-child {
+  border-bottom: 0;
+}
+.lv-metrics .lv-metric dt {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  color: var(--text);
+}
+.lv-metrics .lv-metric dd {
+  margin: 0;
+}
+.lv-metric.ap-tile {
+  padding: 8px 0;
+}
+.lv-metric.lv-metric-stop {
+  padding: 8px 0;
+}
+/* A stop's state is a word ("On", "Not running yet"), set quieter than a figure. */
+.lv-metric .lv-metric-value.lv-metric-word {
+  color: var(--muted);
+  font-weight: 400;
+}
+.lv-metric .lv-metric-value {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.lv-metric .lv-metric-value.is-missing {
+  color: var(--faint);
+  font-weight: 400;
+}
+.lv-metric-bad .lv-metric-value {
+  color: var(--negative);
+}
+.lv-metric-flag {
+  grid-column: 1 / -1;
+  margin-top: 4px !important;
+}
+.lv-learned > li {
+  padding: 10px 0;
+}
+.lv-learned > li:first-child {
+  padding-top: 0;
+}
+
+/* ---- the full briefing ---------------------------------------------------------------------------------- */
+
+/* It sits in the side column: one row per section, like the health list above it (each section's words are the
+   row's description). The headline shows only when there is no Yesterday card (live.js). */
+.lv-headline {
+  margin: 0 0 4px;
+  max-width: 72ch;
+  font-weight: 500;
+}
+.lv-headline-range {
+  margin: 0 0 12px;
+}
+.lv-brief-secs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lv-brief-secs > .lv-brief-sec,
+.lv-brief-secs > .lv-brief-sec + .lv-brief-sec {
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.lv-brief-secs > .lv-brief-sec:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.lv-brief-title {
+  color: var(--text);
+}
+/* One figure per line, set under its label so every row has the same rhythm in the narrow side column. The ": "
+   between them stays in the text (it reads "Label: figure" to a screen reader and in a copied line) but is not
+   drawn. The figure keeps its range on its own line, never broken inside "$1,846 ($697 to $3,115)". */
+.lv-brief-sep {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.lv-brief-fig,
+.lv-brief-fig.num {
+  display: block;
+  margin-top: 2px;
+  text-align: left;
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lv-brief-fig.lv-brief-unsure {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ---- the customer panel ------------------------------------------------------------------------------ */
+
+.lv-panel-title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-section);
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.lv-panel-title .lv-id {
+  margin-left: 4px;
+}
+.lv-panel-close {
+  flex: none;
+}
+.lv-panel-body .lv-skeleton {
+  margin-top: 20px;
+}
+.lv-panel-sec {
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+}
+.lv-panel-sec:first-child {
+  border-top: 0;
+}
+.lv-panel-sec:last-child {
+  padding-bottom: 0;
+}
+.lv-panel-h {
+  margin: 0 0 12px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+}
+.lv-know {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.lv-know-label {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+}
+.lv-know-text {
+  display: block;
+  overflow-wrap: anywhere;
+}
+/* Label left, value right: a little under half for the label, so "Messages (last 7 / 30 days)" keeps one line. */
+.lv-panel .lv-facts > div {
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  align-items: baseline;
+  gap: 16px;
+}
+.lv-facts > div {
+  padding: 8px 0;
+}
+.lv-facts dd.is-missing {
+  color: var(--faint);
+}
+.lv-facts > div:first-child {
+  padding-top: 0;
+}
+.lv-facts dd {
+  text-align: right;
+}
+.lv-channels > li {
+  padding: 8px 0;
+}
+.lv-channels > li:first-child {
+  padding-top: 0;
+}
+.lv-channel-facts {
+  color: var(--muted);
+}
+.lv-tl-head {
+  margin-top: 2px;
+}
+.lv-tl-head .pill {
+  margin-left: 2px;
+}
+.lv-tl-event {
+  color: var(--muted);
+}
+.lv-bids {
+  margin-top: 4px;
+}
+.lv-bid-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.lv-bid {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  line-height: 18px;
+}
+.lv-bid-name {
+  color: var(--text);
+  font-weight: 500;
+}
+.lv-bid-chosen .lv-bid-name {
+  font-weight: 600;
+}
+.lv-verdict {
+  color: var(--text);
+}
+.lv-verdict.pill {
+  vertical-align: baseline;
+}
+
+/* ---- narrow screens --------------------------------------------------------------------------------------- */
+
+@media (max-width: 719px) {
+  .lv-head .page-actions,
+  .lv-head .page-actions .lv-pause-btn {
+    width: 100%;
+  }
+  /* Words and count on one line, the bar under them. */
+  .lv-reason {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+  .lv-reason-words {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .lv-reason-n {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .lv-reason-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .lv-find {
+    flex: 1 1 100%;
+  }
+  /* A row on a phone: the person, the action and what happened on line 1; the short reason has line 2 to itself,
+     so it reads whole instead of ending in an ellipsis. The id stays in the name's label and the side panel. */
+  .lv-feed > .lv-row {
+    grid-template-columns: auto minmax(0, 1fr) max-content;
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+  .lv-row-who {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 40vw;
+  }
+  .lv-row-who .lv-id,
+  .lv-row-what .lv-thumb {
+    display: none;
+  }
+  .lv-row-what {
+    display: contents;
+  }
+  .lv-row-act {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .lv-row-act > .pill {
+    margin-left: 8px;
+  }
+  .lv-row-what .lv-action {
+    min-width: 0;
+  }
+  .lv-row .lv-why {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lv-row-status {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .lv-mark-has-short .lv-mark-short {
+    display: inline;
+  }
+  .lv-mark-has-short .lv-mark-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .lv-batch {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lv-batch-actions .btn {
+    flex: 1 1 0;
+  }
+  .lv-selfpause-list li {
+    flex-direction: column;
+    gap: 0;
+  }
+  .lv-selfpause-why,
+  .lv-selfpause-list {
+    margin-left: 0;
+  }
+  .ap-panel-body {
+    padding: 4px var(--pad) var(--pad);
+  }
+  /* The panel's facts stay label left, value right on a phone; there is room. */
+  .lv-panel .lv-facts > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+}

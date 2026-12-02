@@ -1,0 +1,54 @@
+id: next-best-channel
+name: Next Best Channel
+description: Predicts the best communication channel (Email, SMS, or WhatsApp) for each customer based on past responsiveness.
+lifecycle_stage: Service
+
+target:
+  column: channel_engaged
+  positive_label: 1
+  definition: Customer engaged with the recommended channel within 7 days
+  label_source: Channel delivery and response logs
+
+primary_key_hints: [customer_id, user_id, id]
+
+model_search:
+  metric_choices: [roc_auc, recall, pr_auc, f1]
+  candidate_pool: [LightGBM, XGBoost, RandomForest, LogisticRegression]
+  candidates: [LightGBM, XGBoost, RandomForest, LogisticRegression]
+
+actions:
+  score_field: channel_prob
+  bands:
+    - {name: High,   min_score: 0.80, action: "Send via preferred channel"}
+    - {name: Medium, min_score: 0.50, action: "Send via secondary channel"}
+    - {name: Low,    min_score: 0.00, action: "Fallback to default channel"}
+
+output:
+  kpi:
+    label: "Routed customers"
+    formula: 'count_where_band_in(["High","Medium"])'
+
+ui:
+  pages:
+    data: "Customer channel preferences"
+    model: "Channel Preference Model"
+    output: "Channel Assignment / Contact Matrix"
+
+agent:                                  # this use case's Guided-setup helper
+  goal: "Find, for each customer, whether the channel they answer most (e-mail, SMS or WhatsApp) will get a response."
+  knowledge:
+    - "The outcome is engagement with the recommended channel within 7 days of the message."
+    - "preferred_channel and the 30-day counts describe the customer before the snapshot date."
+    - "Responses after the snapshot date contain the answer and must not be used as inputs."
+
+template:
+  columns:
+    - {name: customer_id,       role: primary_key, type: string,  description: "Unique customer identifier. Never used as a feature.",                 examples: ["C-10482","C-22917","C-31055","C-40219","C-51884"]}
+    - {name: snapshot_date,     role: time,        type: date,    description: "Date the features describe the customer as of.",                       examples: ["2026-08-01","2026-08-01","2026-08-01","2026-08-08","2026-08-08"]}
+    - {name: preferred_channel, role: feature,     type: string,  description: "Most responsive channel historically",                                 examples: ["whatsapp","email","sms","email","whatsapp"]}
+    - {name: channel_clicks_30d,role: feature,     type: integer, description: "Clicks on channel in last 30 days",                                    examples: ["5","1","12","0","4"]}
+    - {name: email_opens_30d,   role: feature,     type: integer, description: "E-mails opened in the last 30 days",                                   examples: ["6","0","3","1","9"]}
+    - {name: sms_replies_30d,   role: feature,     type: integer, description: "Text messages replied to in the last 30 days",                         examples: ["0","2","1","0","3"]}
+    - {name: marketing_opt_in,  role: consent,     type: boolean, description: "Customer agreed to marketing contact. Rows that are false are suppressed.", examples: ["true","true","false","true","true"]}
+    - {name: last_contacted_at, role: contact,     type: date,    description: "Date of the last marketing contact (blank if never)",                 examples: ["2026-07-20","2026-06-02","","2026-07-29","2026-05-14"]}
+    - {name: channel_engaged,   role: target,      type: integer, description: "Target: 1 if customer engaged with channel, else 0.",                  examples: ["1","0","1","0","1"]}

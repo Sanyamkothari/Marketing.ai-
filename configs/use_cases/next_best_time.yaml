@@ -1,0 +1,53 @@
+id: next-best-time
+name: Next Best Time
+description: Predicts when each customer is most likely to open and engage with messages, so sends arrive at their peak reading hours.
+lifecycle_stage: Service
+
+target:
+  column: engaged_in_hour
+  positive_label: 1
+  definition: Opened, clicked or purchased within the target hour window
+  label_source: Interaction and messaging logs
+
+primary_key_hints: [customer_id, user_id, id]
+
+model_search:
+  metric_choices: [roc_auc, recall, pr_auc, f1]
+  candidate_pool: [LightGBM, XGBoost, RandomForest, LogisticRegression]
+  candidates: [LightGBM, XGBoost, RandomForest, LogisticRegression]
+
+actions:
+  score_field: engagement_prob
+  bands:
+    - {name: High,   min_score: 0.80, action: "Send during prime engagement window"}
+    - {name: Medium, min_score: 0.50, action: "Send during standard window"}
+    - {name: Low,    min_score: 0.00, action: "Hold for next cycle"}
+
+output:
+  kpi:
+    label: "Optimized sends"
+    formula: 'count_where_band_in(["High","Medium"])'
+
+ui:
+  pages:
+    data: "Customer messaging logs"
+    model: "Send Time Optimization Model"
+    output: "Timing Schedule / Send Windows"
+
+agent:                                  # this use case's Guided-setup helper
+  goal: "Find, for each customer, whether a message sent in their usual best hour gets a response."
+  knowledge:
+    - "The outcome is an open or click within the target hour after the message is sent."
+    - "best_hour is the customer's historical peak hour (0-23), worked out from messages before the snapshot date."
+    - "Opens and clicks after the snapshot date contain the answer and must not be used as inputs."
+
+template:
+  columns:
+    - {name: customer_id,       role: primary_key, type: string,  description: "Unique customer identifier. Never used as a feature.",                 examples: ["C-10482","C-22917","C-31055","C-40219","C-51884"]}
+    - {name: snapshot_date,     role: time,        type: date,    description: "Date the features describe the customer as of.",                       examples: ["2026-08-01","2026-08-01","2026-08-01","2026-08-08","2026-08-08"]}
+    - {name: best_hour,         role: feature,     type: integer, description: "Historical peak engagement hour (0-23)",                               examples: ["9","14","20","11","18"]}
+    - {name: opens_last_30d,    role: feature,     type: integer, description: "Total message opens in the last 30 days",                              examples: ["8","2","15","0","6"]}
+    - {name: clicks_last_30d,   role: feature,     type: integer, description: "Total link clicks in the last 30 days",                                examples: ["3","0","5","0","2"]}
+    - {name: marketing_opt_in,  role: consent,     type: boolean, description: "Customer agreed to marketing contact. Rows that are false are suppressed.", examples: ["true","true","false","true","true"]}
+    - {name: last_contacted_at, role: contact,     type: date,    description: "Date of the last marketing contact (blank if never)",                 examples: ["2026-07-20","2026-06-02","","2026-07-29","2026-05-14"]}
+    - {name: engaged_in_hour,   role: target,      type: integer, description: "Target: 1 if customer engaged in the target window, else 0.",          examples: ["1","0","1","0","1"]}

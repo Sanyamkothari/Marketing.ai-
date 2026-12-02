@@ -1,0 +1,33 @@
+{
+ "id": "f21_overlapping_exports",
+ "scenario": "F21",
+ "theme": "Double counting and wrong grain",
+ "description": "The February export repeats the last 25 calls of January, so stacking the two files counts them twice.",
+ "expected": "January and February are stacked into one table of 150 calls, each call once.",
+ "goal": "telco-churn",
+ "files": {
+  "calls_jan": "calls_jan.csv",
+  "calls_feb": "calls_feb.csv"
+ },
+ "primary": [
+  "calls_jan",
+  "calls_feb"
+ ],
+ "key": "call_id",
+ "answers": {},
+ "rows_may_drop": [],
+ "checks": [
+  {
+   "category": "double_counting",
+   "kind": "one_row_per_key",
+   "expected_rows": 150,
+   "label": "150 calls once each after stacking the two exports"
+  }
+ ],
+ "ideal": {
+  "file": "ideal.csv"
+ },
+ "person": {
+  "if_fails": "The person would have to tick the plan's suggestion \"Stack <file> and <file> into one table\". It is shown but not pre-ticked, so each file is used alone and the other one's customers are not counted. The product should PRE-TICK it, not ask: the files have the same columns, it has already measured the repeated rows, and the suggestion states the rows before and after; the approval still names it and one click unticks it."
+ }
+}

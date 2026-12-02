@@ -1,0 +1,98 @@
+id: targeted-advertisement
+name: Targeted Advertisement
+description: Scores every customer on how likely they are to convert, so ads go only to the audiences most likely to respond.
+lifecycle_stage: Awareness
+
+target:
+  column: converted_30d
+  positive_label: 1
+  definition: Purchased within 30 days of ad exposure
+  label_source: Campaign conversion logs
+
+actions:
+  bands:
+    - {name: High,   min_score: 0.80, action: "Serve ad"}
+    - {name: Medium, min_score: 0.50, action: "Retarget"}
+    - {name: Low,    min_score: 0.00, action: "Suppress"}
+
+output:
+  kpi:
+    label: "Target audience"
+    formula: 'count_where_band_in(["High","Medium"])'
+
+ui:
+  pages:
+    data: "Customer + campaign data"
+    model: "Audience Propensity Model"
+    output: "Target Audience / Ad Targeting"
+
+template:
+  columns:
+    - {name: customer_id,       role: primary_key, type: string,  description: "Unique customer identifier. Never used as a feature.",                 examples: ["C-10482","C-22917","C-31055","C-40219","C-51884"]}
+    - {name: snapshot_date,     role: time,        type: date,    description: "Date the features describe the customer as of. Nothing after it may be used.", examples: ["2026-08-01","2026-08-01","2026-08-01","2026-08-08","2026-08-08"]}
+    - {name: visits_last_7d,    role: feature,     type: integer, description: "Site / app visits in last 7 days",                                    examples: ["12","3","0","7","1"]}
+    - {name: ad_ctr_90d,        role: feature,     type: float,   description: "Click-through rate on past ads (0 to 1)",                             examples: ["0.041","0.012","0.000","0.028","0.005"]}
+    - {name: plan_tier,         role: feature,     type: string,  description: "Current subscription plan",                                           examples: ["premium","basic","basic","standard","premium"]}
+    - {name: tenure_months,     role: feature,     type: integer, description: "Months as a customer",                                                examples: ["36","4","11","62","19"]}
+    - {name: region,            role: feature,     type: string,  description: "Customer region",                                                     examples: ["south","north","west","south","east"]}
+    - {name: marketing_opt_in,  role: consent,     type: boolean, description: "Customer agreed to marketing contact. Rows that are false are suppressed.", examples: ["true","true","false","true","true"]}
+    - {name: last_contacted_at, role: contact,     type: date,    description: "Date of the last marketing contact (blank if never)",                 examples: ["2026-07-20","2026-06-02","","2026-07-29","2026-05-14"]}
+    - {name: converted_30d,     role: target,      type: integer, description: "Target: 1 if the customer purchased within 30 days of ad exposure, else 0. Leave blank when scoring.", examples: ["1","0","0","1","0"]}
+
+# --- Phase 2: onboarding from raw tables ---------------------------------------------------------
+
+standard_schema:
+  entity_key: customer_id
+  columns:
+    - name: tenure_months
+      type: numeric
+      aliases: [tenure, tnr_mnths, months_active, customer_age_months, tenure_mths, vintage_months]
+      description: Months since the customer signed up, as of the snapshot date.
+      range: [0, 600]
+      derivable: {from_role: entity, expression: "months_between(signup_date, snapshot_date)"}
+    - name: signup_date
+      type: date
+      aliases: [signup_dt, start_date, activation_date, joined_on, acct_open_dt]
+      description: When the customer joined. Used to derive tenure and to exclude pre-signup snapshots.
+    - name: plan_tier
+      type: categorical
+      aliases: [tier, plan, segment, plan_tier_cd, value_band]
+      description: The value tier the customer sits in.
+    - name: region
+      type: categorical
+      aliases: [circle, zone, state, geo, area]
+      description: Where the customer is, as the client's own geography names it.
+    - name: marketing_opt_in
+      type: boolean
+      aliases: [opt_in, consent, marketing_consent, dnd_flag, do_not_disturb, dnd]
+      description: The customer agreed to marketing contact. A DND-style flag means the opposite and is mapped with negate.
+      value_aliases: {"true": ["y", "yes", "1", "t", "allowed", "opted_in"], "false": ["n", "no", "0", "f", "blocked", "opted_out"]}
+    - name: last_contacted_at
+      type: date
+      aliases: [last_contact_dt, last_contacted, last_touch_date, lst_cntct_dt]
+      description: Date of the last outbound contact, so recently-contacted rows can be suppressed.
+
+label:
+  name: converted_30d
+  type: event_presence
+  role: campaign_events
+  horizon_days: 30
+  where: {column: event_type, op: eq, value: converted}
+  description: The customer converted on a campaign within 30 days of the snapshot.
+
+suggested_features:
+  - {name: campaign_touches_90d,     role: campaign_events, function: count, window_days: 90, description: "Campaign messages sent in the last 90 days."}
+  - {name: conversions_365d,         role: campaign_events, function: count, window_days: 365, where: {column: event_type, op: eq, value: converted}, description: "Times the customer converted in the last year."}
+  - {name: days_since_last_touch,    role: campaign_events, function: days_since_last, description: "Days since the customer was last contacted by a campaign."}
+  - {name: avg_bill_6m,              role: bills,           function: mean,  column: amount, window_days: 180, description: "Average bill over six months; spend is the best proxy for headroom."}
+  - {name: usage_mb_30d,             role: usage,           function: sum,   column: data_mb, window_days: 30, description: "Data used in the last 30 days."}
+  - {name: days_since_last_activity, role: activity,        function: days_since_last, description: "Days since the customer last did anything."}
+
+agent:                                  # Plan G: this use case's Guided-setup helper (DEC-1003)
+  goal: "Find the customers most likely to buy within 30 days of seeing an ad."
+  knowledge:
+    - "The outcome is a purchase within 30 days of ad exposure, so anything recorded about that purchase (order ids, purchase or refund dates) already contains the answer."
+    - "Visits, click-through and tenure describe the customer before the ad and are the useful signals."
+    - "Customers who did not opt in to marketing must never be targeted, whatever their score."
+  column_hints:
+    target_synonyms: [converted, purchased, bought, conversion]

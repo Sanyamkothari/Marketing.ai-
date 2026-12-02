@@ -1,0 +1,94 @@
+# configs/privacy.yaml
+# India DPDP engineering controls (Phase 4b M48). Read by engine/privacy/config.py.
+#
+# NOT LEGAL ADVICE. These are engineering controls that support compliance with the Digital Personal
+# Data Protection Act 2023 and the DPDP Rules; Minfy's legal or compliance team must review the
+# purposes, the mapping and the erasure mode before a client relies on them.
+#
+# Engine data, like configs/roles.yaml: never merged into a use case. The engine never names a use
+# case (plan section 2.1, principle 1), so the ONLY place a use case is tied to a purpose is the
+# `use_case_purposes` table below. Only a use case that does not contact customers
+# (actions.contacts_customers: false) may be left out: it then has no consent purpose and its scoring
+# runs behave exactly as they did in Phase 1. Leaving out any other use case makes this file refuse to
+# load with CONSENT_PURPOSE_MISSING (Plan J M91).
+
+schema_version: 1
+
+purposes:                               # the purposes a consent record may be given for
+  marketing_communication:
+    label: Marketing communication
+    description: Contacting a customer with offers, campaigns or retention messages.
+  account_servicing:
+    label: Account servicing
+    description: Reminders and notices about a customer's own account, such as a payment falling due.
+  measurement_comparison_groups:        # Plan K M131 (DEC-1323). No use case is mapped to it: it is recorded and exported only.
+    label: Measurement with comparison groups
+    description: Using customers' data, including customers deliberately not contacted, to measure the effect of messages with randomised comparison groups.
+
+use_case_purposes:                      # use-case id -> purpose; a use case listed here is gated by the
+  targeted-advertisement: marketing_communication   # consent ledger whenever one exists for the run's
+  win-back-campaign: marketing_communication        # client and this purpose (DEC-731)
+  telco-churn: marketing_communication
+  rca: marketing_communication
+  payment-propensity: account_servicing
+  retail-win-back: marketing_communication
+  bank-term-deposit: marketing_communication
+  insurance-cross-sell: marketing_communication
+  card-default-propensity: account_servicing
+  hillstrom-email: marketing_communication       # Plan J M110: the public e-mail test (library/hillstrom-email)
+  customer-spend: account_servicing              # account care and loyalty offers by predicted spend
+  next-best-channel: marketing_communication
+  next-best-time: marketing_communication
+  # Every use case with actions.contacts_customers true MUST be listed (CONSENT_PURPOSE_MISSING at load).
+
+retention:
+  # Run artefacts that hold one row per customer. Deleted once the run is older than the use case's
+  # governance.retention_days. Models, run.json, manifests and aggregate reports are kept (DEC-736).
+  row_level_run_artefacts:
+    - scores.csv
+    - scores.parquet
+    - row_explanations.parquet
+    - copy_messages.csv
+    - holdout_assignment.parquet        # Plan J M92: key, holdout member, explore, explore probability
+    - treat_list.csv                    # Plan J M98: customer key, flags, reasons, net value
+    - treat_list.parquet                # Plan J M98
+    - channel_contactability.parquet    # Plan J M99: key, contactable flag per configured channel
+    - arbitrated_treat_list.csv         # Plan J M101: one action per customer across use cases
+    - arbitrated_treat_list.parquet     # Plan J M101
+    - offer_choice.parquet              # Plan J M100: key, offer chosen, channel, net value, runner-up
+    - compliance_decisions.parquet      # Plan K M134: key, channel, allowed, reasons, refs, rule version
+    - variant_arms.parquet              # Plan K M140: key, the group the copy was written for, message arm
+  # Plan J M94: a campaign's files that hold one row per customer (`campaigns/<id>/`). Deleted once the
+  # campaign is older than its use case's governance.retention_days; its record and report are kept.
+  row_level_campaign_artefacts:
+    - assignment.parquet
+    - outcomes.parquet
+    - contact.parquet                   # Plan J M103: key and whether the customer was actually contacted
+  # Plan J M104 adds three campaign files that are NOT row-level and so are kept like the report: a campaign's
+  # segment_effects.json (counts, rates and ranges per band, segment and offer), suppression_proposals.json
+  # (the groups an Analyst approved leaving out next cycle, with who and when) and pilot_roi_inputs.json (the
+  # campaign's own value inputs, with the username that entered them). None holds a customer id; the Value
+  # Proof Pack reads only them and the other aggregate files, never a row-level one.
+  # Plan K M136 adds pooled_estimate.json (the campaign's Estimated figure: estimates, ranges and the ids of the
+  # comparable campaigns), also aggregate, holding no customer id, and kept with the report like the files above.
+  # Plan K M138 adds harm_alarm.json (the latest harm check and every alarm under the plan in force: counts,
+  # differences and the statistic, no customer id), also aggregate and kept with the report likewise.
+  # Aggregate reports that nevertheless carry a handful of example rows. They are kept, and the
+  # listed fields are emptied instead: a list becomes empty, anything else becomes null. A path is
+  # dotted; `*` stands for every element of a list.
+  sample_fields:
+    profile.json: [columns.*.sample_values, preview_rows]
+    scoring_summary.json: [sample_rows]
+  lifecycle:                            # S3 lifecycle rules: a backstop to the retention job (DEC-740)
+    rule_id_prefix: marketing-ai-retention-
+    grace_days: 7                       # the backstop fires this many days AFTER the job would have
+
+erasure:
+  mode: delete                          # delete | tombstone (DEC-742)
+  tombstone: "[erased]"                 # what a tombstoned identifier or masked cell becomes
+  consent_history: keep                 # keep | delete: the hashed consent ledger rows of an erased principal
+
+# Plan O M231 (DEC-1801): days a Data Quality Manager case's processing log is kept after its last change - the case
+# without row data, its timeline of decisions and approvals (with user ids) and its prescriptions. The data
+# itself follows its uploads' retention. DPDP Rule 8(3) asks for at least one year.
+processing_log_days: 365
