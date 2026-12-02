@@ -37,7 +37,7 @@ import { accessHtml, bindPrivacy, consentHtml, erasureHtml, loadPolicy, loadRegi
 import { bindRetention, loadPlan, retentionHtml } from "./retention.js";
 import { bindSchedule, bindSchedules, loadSchedule, loadSchedules, scheduleHtml, schedulesHtml } from "./schedules.js";
 import { can, currentMe, ensureMe, goToSignIn, onSession, reasonFor, sessionStatus, SIGNIN_ROUTE } from "./session.js";
-import { accountHtml, bindAccount, bindSignIn, ready, signInHtml } from "./signin.js";
+import { accountHtml, bindAccount, bindSignIn, ready, readySignIn, signInHtml } from "./signin.js";
 import { injectProductionStyles } from "./styles.js";
 import { bindUsers, loadUsers, usersHtml } from "./users.js";
 
@@ -83,7 +83,7 @@ const noScreen = (parts) =>
 const stillOn = (parts) => window.location.hash.replace(/^#\/?/, "").split("/")[0] === parts[0];
 
 async function renderSignIn(app, parts) {
-  await ready();
+  await readySignIn();
   if (!stillOn(parts)) return;
   const draw = () => paint(app, signInHtml(parts), () => bindSignIn(app, parts, draw));
   draw();

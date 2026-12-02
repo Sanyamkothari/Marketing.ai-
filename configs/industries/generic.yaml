@@ -28,6 +28,8 @@ stages:                                    # ordered; the overview renders them 
       - {id: order-fulfillment,  status: available}
       - {id: fault-prediction,   status: available}
       - {id: payment-propensity, status: available}
+      - {id: next-best-time,     status: available}
+      - {id: next-best-channel,  status: available}
   - id: churn
     name: Churn
     ai_type: hybrid

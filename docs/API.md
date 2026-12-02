@@ -22,6 +22,9 @@ Contract schema version: 1.
 | POST | `/auth/logout` | Sign out | - |
 | GET | `/auth/me` | Who am I, and what may I do | MeResponse |
 | PUT | `/auth/me/preferences` | Change your own display choices | PreferencesView |
+| POST | `/auth/request-account` | Ask for an account; an Admin lets you in | AccountRequestView |
+| GET | `/auth/setup` | Whether this installation still needs its organisation and first Admin | SetupStatusView |
+| POST | `/auth/setup` | Set up this installation: its organisation and first Admin | LoginResponse |
 | GET | `/campaign-runs` | Campaign runs, newest first | CampaignRunListResponse |
 | POST | `/campaign-runs` | Learn from the customers, score them, build the contact list and record the campaign | CampaignRunView |
 | GET | `/campaign-runs/model-offer` | Next month's Start: can last month's model score this prepared file, and which fits better | ModelOffer |
@@ -146,6 +149,7 @@ Contract schema version: 1.
 | GET | `/monitoring/alerts` | List alerts | AlertListResponse |
 | POST | `/monitoring/alerts/{alert_id}/acknowledge` | Acknowledge an alert | Alert |
 | GET | `/monitoring/missed-firings` | Scheduled runs that were missed, across schedules | FiringListResponse |
+| PUT | `/organisation` | Rename the organisation | OrganisationView |
 | GET | `/overview` | The Overview page: what needs attention, value proven to date, live campaigns, first-visit checklist | Overview |
 | GET | `/pilot/data-request` | The client-facing data request for the pilot's use cases | - |
 | GET | `/pilot/demo` | Whether demo mode is on, and what the seeded demo contains | PilotDemoResponse |

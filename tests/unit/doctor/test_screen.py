@@ -257,8 +257,8 @@ def test_a_goal_without_a_display_name_is_named_by_its_configured_name() -> None
         goal_display_name("targeted-advertisement", "Targeted Advertisement")
         == "Find customers likely to buy"
     )
-    assert goal_display_name("bank-term-deposit", "Term deposit sign-ups") == "Term deposit sign-ups"
-    assert goal_display_name("bank-term-deposit", None) == "bank-term-deposit"
+    assert goal_display_name("fault-prediction", "Fault prediction") == "Fault prediction"
+    assert goal_display_name("fault-prediction", None) == "fault-prediction"
 
 
 def test_who_may_give_the_own_yes_is_said_before_the_click(storage: LocalStorage, world: World) -> None:

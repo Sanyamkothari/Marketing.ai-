@@ -2,7 +2,6 @@ id: next-best-time
 name: Next Best Time
 description: Predicts when each customer is most likely to open and engage with messages, so sends arrive at their peak reading hours.
 lifecycle_stage: Service
-entity: customer
 
 target:
   column: engaged_in_hour
@@ -34,6 +33,13 @@ ui:
     data: "Customer messaging logs"
     model: "Send Time Optimization Model"
     output: "Timing Schedule / Send Windows"
+
+agent:                                  # this use case's Guided-setup helper
+  goal: "Find, for each customer, whether a message sent in their usual best hour gets a response."
+  knowledge:
+    - "The outcome is an open or click within the target hour after the message is sent."
+    - "best_hour is the customer's historical peak hour (0-23), worked out from messages before the snapshot date."
+    - "Opens and clicks after the snapshot date contain the answer and must not be used as inputs."
 
 template:
   columns:

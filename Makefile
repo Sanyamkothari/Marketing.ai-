@@ -188,6 +188,17 @@ aws-deploy: ## build, push and `cdk deploy` into ENV (needs credentials)
 aws-bootstrap: ## create the schema, seed the configs and verify the permissions of a deployment
 	$(BIN)/python -m scripts.aws_bootstrap --env $(ENV)
 
+# --- Floci: the dev deployment's shape on a pretend AWS, on this laptop (local/floci/README.md) ---
+.PHONY: floci-up floci-run floci-down
+floci-up: ## start Floci + Postgres, create the AWS pieces, migrate and check (no AWS account, no cost)
+	local/floci/up.sh
+
+floci-run: ## serve the app on :8002 with every setting read from Floci
+	local/floci/run.sh
+
+floci-down: ## stop the Floci Postgres (its data is kept; add -v to the compose command to wipe it)
+	docker compose -f local/floci/docker-compose.yml --profile floci down
+
 # Two interpreters, because the infrastructure has its own venv: `make setup` installs `.[dev]`,
 # which does not carry aws-cdk-lib, so collecting tests/infra with $(BIN) would fail on a checkout
 # that has never run `make infra-setup` (DEC-364). It is `infra-test` rather than a second pytest

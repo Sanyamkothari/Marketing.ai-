@@ -251,6 +251,11 @@ class DatabaseStack(Stack):
             # have a NAT gateway, or the `secretsmanager` interface endpoint that
             # `AppContext.validate` insists on when there is none.
             vpc_subnets=rotation_subnets,
+            # Without this, Secrets Manager rotates the moment the schedule is created - seconds
+            # after `ApplicationSecret` below has resolved the password - so the very first
+            # deployment's URL already carries a dead password and the API cannot connect. Found on
+            # the first real deployment (2026-11-30): rotated 8 s after the document was composed.
+            rotate_immediately_on_update=False,
         )
 
         # `unsafe_unwrap` is the right call and the name is a warning worth reading: it puts the

@@ -72,7 +72,11 @@ export const postLogin = (username, password) => request("/auth/login", json("PO
 
 /** Revokes this browser's session on the server. */
 /** The local demo's sign-in, or 404 when there is none (`GET /auth/demo-login`: local demo only). */
-export const getDemoLogin = () => request("/auth/demo-login");
+export const getDemoLogin = (as = null) =>
+  request(as ? `/auth/demo-login?as=${encodeURIComponent(as)}` : "/auth/demo-login");
+
+/** `POST /auth/request-account`: `{username, password, display_name?}`; the account waits, switched off, for an Admin. */
+export const postAccountRequest = (payload) => request("/auth/request-account", json("POST", payload));
 
 export const postLogout = () => request("/auth/logout", { method: "POST" });
 
@@ -82,6 +86,15 @@ export const getMe = () => request("/auth/me");
 // --- users (M46, Admin) -------------------------------------------------------------------------
 
 export const getUsers = () => request("/users");
+
+/** `PUT /organisation` (Admin): rename the organisation this installation belongs to; answers `{name}`. */
+export const putOrganisation = (name) => request("/organisation", json("PUT", { name }));
+
+/** `GET /auth/setup`: `{needed, available, reason, organisation}` - whether nobody has an account yet. */
+export const getSetup = () => request("/auth/setup");
+
+/** `POST /auth/setup`: `{organisation, username, password, display_name?}`; answers a sign-in like `postLogin`. */
+export const postSetup = (payload) => request("/auth/setup", json("POST", payload));
 
 /** `{username, password, display_name?, roles}`; answers the new `UserView`. */
 export const postUser = (payload) => request("/users", json("POST", payload));

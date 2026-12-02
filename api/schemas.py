@@ -873,6 +873,61 @@ class MeResponse(StrictBase):
         exclude_if=lambda value: value is None,
         description="True: the one Data Quality Manager screen is always on.",
     )
+    # Added field only: the organisation this installation belongs to, null when it was never named.
+    organisation: str | None = Field(
+        default=None,
+        description="The organisation's name, shown beside the person signed in; null when not set.",
+    )
+
+
+class SetupStatusView(StrictBase):
+    """`GET /auth/setup`: whether this installation still needs its organisation and first Admin."""
+
+    needed: bool = Field(description="True while sign-in is on and nobody has an account yet.")
+    available: bool = Field(
+        description="True when the setup form may be used from here: needed, not a production deployment, "
+        "and the browser is on the same machine as the server."
+    )
+    reason: str | None = Field(
+        default=None, description="Why the form cannot be used from here, when it cannot."
+    )
+    organisation: str | None = Field(default=None, description="The organisation's name, once it has one.")
+
+
+class SetupRequest(_SecretBase):
+    """Body of `POST /auth/setup`: the organisation and its first Admin."""
+
+    organisation: str = Field(min_length=1, max_length=200, description="The organisation's name.")
+    username: str = Field(min_length=3, max_length=64, description="The first Admin's username.")
+    password: str = Field(min_length=1, max_length=1024, description="At least 12 characters.")
+    display_name: str | None = Field(default=None, max_length=120)
+
+
+class AccountRequest(_SecretBase):
+    """Body of `POST /auth/request-account`: the account a person asks for."""
+
+    username: str = Field(min_length=3, max_length=64, description="The username wanted.")
+    password: str = Field(min_length=1, max_length=1024, description="At least 12 characters.")
+    display_name: str | None = Field(default=None, max_length=120)
+
+
+class AccountRequestView(StrictBase):
+    """`POST /auth/request-account`: the request was recorded; an Admin lets the person in."""
+
+    username: str
+    message: str
+
+
+class OrganisationView(StrictBase):
+    """The organisation this installation belongs to."""
+
+    name: str | None = Field(description="The organisation's name; null when it was never set.")
+
+
+class OrganisationUpdateRequest(StrictBase):
+    """Body of `PUT /organisation`."""
+
+    name: str = Field(min_length=1, max_length=200, description="The organisation's new name.")
 
 
 class LoginRequest(_SecretBase):

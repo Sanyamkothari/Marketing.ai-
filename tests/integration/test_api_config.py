@@ -432,6 +432,12 @@ def test_openapi_builds_and_documents_every_route(client: TestClient) -> None:
         "/auth/me",
         # Plan M M180: "Show technical details", remembered per signed-in person (DEC-1610)
         "/auth/me/preferences",
+        # Local demo sign-in: fills the sign-in form on this machine only (404 elsewhere)
+        "/auth/demo-login",
+        # First-run setup, asking for an account, and the organisation's name
+        "/auth/setup",
+        "/auth/request-account",
+        "/organisation",
         "/users",
         "/users/{user_id}",
         "/users/{user_id}/password",
@@ -481,6 +487,10 @@ def test_openapi_builds_and_documents_every_route(client: TestClient) -> None:
         "/campaigns/{campaign_id}",
         # v1: the Campaign Run - Start runs learn, score and list on the server
         "/campaign-runs",
+        # Custom goals: the person's words become a draft, it meets the data, they approve one sentence
+        "/goal-drafts",
+        "/goal-drafts/ground",
+        "/custom-goals",
         "/campaign-runs/model-offer",
         "/campaign-runs/{campaign_run_id}",
         "/campaign-runs/{campaign_run_id}/cancel",

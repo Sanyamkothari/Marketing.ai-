@@ -27,9 +27,10 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import threading
 from typing import Final
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 from api.access import (
@@ -45,22 +46,29 @@ from api.access_policy import RoutePolicy, all_policies, refusal_message, regist
 from api.deps import SettingsDep
 from api.routes.uploads import http_error
 from api.schemas import (
+    AccountRequest,
+    AccountRequestView,
     BrandView,
     ErrorResponse,
     LoginRequest,
     LoginResponse,
     MeResponse,
+    OrganisationUpdateRequest,
+    OrganisationView,
     PasswordChangeRequest,
     PermissionView,
     PreferencesUpdateRequest,
     PreferencesView,
     PrincipalView,
+    SetupRequest,
+    SetupStatusView,
     UserCreateRequest,
     UserListResponse,
     UserUpdateRequest,
     UserView,
 )
 from engine.access.identity import bearer_token
+from engine.access.organisation import OrganisationError, SqlOrganisationStore, clean_name
 from engine.access.preferences import SqlPreferenceStore
 from engine.access.roles import Principal, Role, effective_roles
 from engine.access.throttle import LockScope, account_key
@@ -92,6 +100,20 @@ POLICIES: Final[dict[tuple[str, str], RoutePolicy]] = {
         action="auth.preferences_update",
         object_type="user",
         purpose="change your own display choices",
+    ),
+    # First run: the organisation and its first Admin, from the browser, while nobody has an account (see `setup`).
+    ("GET", "/auth/setup"): RoutePolicy(
+        role=None, action="auth.setup_status", purpose="see whether this installation is set up"
+    ),
+    ("POST", "/auth/setup"): RoutePolicy(
+        role=None, action="auth.setup", object_type="user", purpose="set up this installation"
+    ),
+    # Anyone may ask for an account; it is created switched off, and only an Admin can let the person in.
+    ("POST", "/auth/request-account"): RoutePolicy(
+        role=None, action="auth.request_account", object_type="user", purpose="ask for an account"
+    ),
+    ("PUT", "/organisation"): RoutePolicy(
+        role=Role.ADMIN, action="organisation.update", purpose="rename the organisation"
     ),
     ("GET", "/users"): RoutePolicy(role=Role.ADMIN, action="users.list", purpose="see the users"),
     ("POST", "/users"): RoutePolicy(
@@ -291,6 +313,7 @@ def me(request: Request, principal: PrincipalDep, settings: SettingsDep) -> MeRe
             color=settings.brand_color,
         ),
         data_doctor=True,  # PLAN-O (M247): the one Data Quality Manager screen is always on
+        organisation=get_organisation_store(request).get_name(),
     )
 
 
@@ -499,10 +522,12 @@ DEMO_LOGIN_FILE: Final[str] = "demo-login.json"
 
 
 class DemoLoginView(BaseModel):
-    """The demo account the sign-in screen fills in."""
+    """The demo account the sign-in screen fills in, and which other demo roles it can sign in as."""
 
     username: str
     password: str
+    roles: list[str] = []
+    """The `as` values this demo offers (`admin`, `analyst`, ...): `demo-login.json`'s `accounts` keys."""
 
 
 def _from_this_machine(request: Request) -> bool:
@@ -520,13 +545,18 @@ def _from_this_machine(request: Request) -> bool:
     responses={404: {"model": ErrorResponse}},
     summary="The local demo's sign-in (local demo only)",
 )
-def demo_login(request: Request, settings: SettingsDep) -> DemoLoginView:
+def demo_login(
+    request: Request, settings: SettingsDep, as_role: str | None = Query(None, alias="as")
+) -> DemoLoginView:
     """The demo username and password the sign-in screen fills in, on a local demo only.
 
     Answers **404 `DEMO_LOGIN_OFF`** unless every one of these holds: sign-in is on (`auth_mode=local`), the
     deployment is not `prod`, the request comes straight from this machine (a loopback peer), and the data
     folder holds `demo-login.json`. The password is never written to the audit log or the page's code; it
     lives in that one git-ignored file, and it is a demo password - not one to use anywhere else.
+
+    `?as=admin` (or another key of the file's optional `accounts` map) answers that demo account instead, so a local
+    link such as `#/signin/as-admin` can sign straight in as the demo Admin; an unknown `as` is the same 404.
     """
     off = http_error(404, "DEMO_LOGIN_OFF", "There is no demo sign-in here.")
     if settings.auth_mode != "local" or settings.env == "prod" or not _from_this_machine(request):
@@ -534,6 +564,210 @@ def demo_login(request: Request, settings: SettingsDep) -> DemoLoginView:
     path = settings.data_dir / DEMO_LOGIN_FILE
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-        return DemoLoginView(username=str(raw["username"]), password=str(raw["password"]))
-    except (OSError, ValueError, KeyError, TypeError):
+        accounts = raw.get("accounts") or {}
+        roles = sorted(str(key) for key in accounts) if isinstance(accounts, dict) else []
+        chosen = raw if not as_role else accounts[as_role]
+        return DemoLoginView(username=str(chosen["username"]), password=str(chosen["password"]), roles=roles)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise off from None
+
+
+# ---------------------------------------------------------------------------
+# The organisation, and setting it up on first run
+# ---------------------------------------------------------------------------
+FIRST_ADMIN_ROLES: Final[frozenset[Role]] = frozenset({Role.ADMIN, Role.ANALYST, Role.APPROVER})
+"""What the person who sets an installation up holds: they add the team, and can run and approve campaigns
+until there is a team to share the work with. An Admin can take roles away from themselves later (the last
+Admin keeps Admin, DEC-712). Approving their own work still needs `allow_self_approval`, as for anyone."""
+
+SETUP_CREATED_BY: Final[str] = "system:setup"
+"""`created_by` of the first Admin made by `POST /auth/setup` (a shell-made one says `system:bootstrap`)."""
+
+_SHELL_COMMAND: Final[str] = "python -m scripts.create_user --username <name> --role admin"
+
+_SETUP_LOCK: Final[threading.Lock] = threading.Lock()
+"""One setup at a time in this process, so two first visitors cannot both become the first Admin."""
+
+
+def get_organisation_store(request: Request) -> SqlOrganisationStore:
+    """The organisation's name, on the platform database the user store uses (`engine.access.organisation`)."""
+    state = request.app.state
+    store = getattr(state, "organisation_store", None)
+    if not isinstance(store, SqlOrganisationStore):
+        store = SqlOrganisationStore(get_platform_engine(request))
+        state.organisation_store = store
+    return store
+
+
+def _setup_status(request: Request, settings: SettingsDep) -> SetupStatusView:
+    organisation = get_organisation_store(request).get_name()
+    if settings.auth_mode != "local" or get_user_store(request).list_users():
+        return SetupStatusView(needed=False, available=False, organisation=organisation)
+    reason: str | None = None
+    if settings.env == "prod":
+        reason = f"On a production deployment the first Admin is created from a shell: {_SHELL_COMMAND}."
+    elif not _from_this_machine(request):
+        reason = (
+            "Set this installation up from a browser on the server itself, "
+            f"or create the first Admin from a shell: {_SHELL_COMMAND}."
+        )
+    return SetupStatusView(needed=True, available=reason is None, reason=reason, organisation=organisation)
+
+
+@router.get(
+    "/auth/setup",
+    response_model=SetupStatusView,
+    summary="Whether this installation still needs its organisation and first Admin",
+)
+def setup_status(request: Request, settings: SettingsDep) -> SetupStatusView:
+    """`needed` is true while sign-in is on and nobody has an account; the sign-in screen then offers the setup form.
+
+    The answer names no user and holds nothing secret: only whether accounts exist, and the organisation's name.
+    """
+    return _setup_status(request, settings)
+
+
+@router.post(
+    "/auth/setup",
+    response_model=LoginResponse,
+    status_code=201,
+    responses=_ERRORS,
+    summary="Set up this installation: its organisation and first Admin",
+)
+def setup(body: SetupRequest, request: Request, settings: SettingsDep) -> LoginResponse:
+    """Name the organisation, create its first Admin, and sign that person in.
+
+    It works once, and only where a stranger cannot get there first: while there are no accounts at all, never on a
+    production deployment, and only from a browser on the server itself (a loopback peer; `X-Forwarded-For` is never
+    read). Anywhere else the first Admin is made from a shell with `scripts/create_user.py`, as before.
+
+    * **409 `SETUP_DONE`** once anybody has an account;
+    * **403 `SETUP_NOT_HERE`** on a production deployment or from another machine, with the shell command to use;
+    * **422 `ORGANISATION_NAME_INVALID`**, or the user store's own codes for the username and password.
+    """
+    with _SETUP_LOCK:
+        status = _setup_status(request, settings)
+        if not status.needed:
+            set_audit_context(request, outcome="denied", details={"reason_code": "SETUP_DONE"})
+            raise http_error(
+                409,
+                "SETUP_DONE",
+                "This installation is already set up. Sign in, or ask its Admin for an account.",
+            )
+        if not status.available:
+            set_audit_context(request, outcome="denied", details={"reason_code": "SETUP_NOT_HERE"})
+            raise http_error(403, "SETUP_NOT_HERE", status.reason or "Setup is not available from here.")
+        try:
+            name = clean_name(body.organisation)
+        except OrganisationError as exc:
+            set_audit_context(request, outcome="failed", details={"reason_code": exc.code})
+            raise http_error(422, exc.code, str(exc), path="organisation") from None
+        users = get_user_store(request)
+        try:
+            user = users.create_user(
+                body.username,
+                body.password,
+                roles=FIRST_ADMIN_ROLES,
+                created_by=SETUP_CREATED_BY,
+                display_name=body.display_name,
+            )
+        except AccessError as exc:
+            set_audit_context(request, outcome="failed", details={"reason_code": exc.code})
+            raise access_http(exc) from None
+        get_organisation_store(request).set_name(name)
+    issued = users.create_session(user.user_id)
+    principal = _as_principal(user)
+    view = principal_view(principal, display_name=user.display_name)
+    set_audit_context(
+        request,
+        actor=principal,
+        object_id=user.user_id,
+        after_hash=content_hash(view),
+        details={
+            "target_user_id": user.user_id,
+            "roles": _roles_detail(user.roles),
+            "setting": "organisation",
+        },
+    )
+    return LoginResponse(token=issued.token, expires_at=issued.expires_at, principal=view)
+
+
+@router.put(
+    "/organisation",
+    response_model=OrganisationView,
+    responses=_ERRORS,
+    summary="Rename the organisation",
+)
+def rename_organisation(body: OrganisationUpdateRequest, request: Request) -> OrganisationView:
+    """The organisation's new name, shown to everyone at their next page load. Admin only."""
+    set_audit_context(request, details={"setting": "organisation"})
+    try:
+        name = get_organisation_store(request).set_name(body.name)
+    except OrganisationError as exc:
+        set_audit_context(request, details={"reason_code": exc.code})
+        raise http_error(422, exc.code, str(exc), path="name") from None
+    return OrganisationView(name=name)
+
+
+# ---------------------------------------------------------------------------
+# Asking for an account
+# ---------------------------------------------------------------------------
+REQUESTED_BY: Final[str] = "self:request"
+"""`created_by` of an account somebody asked for themselves. With `disabled` it means "waiting for an Admin"."""
+
+MAX_PENDING_REQUESTS: Final[int] = 25
+"""How many unanswered requests may wait at once: a public form must not be a way to fill the user table."""
+
+REQUESTED_ROLES: Final[frozenset[Role]] = frozenset({Role.VIEWER})
+"""What a requested account holds until an Admin chooses its roles: reading only, and switched off besides."""
+
+
+def is_pending(user: UserRecord) -> bool:
+    """An account somebody asked for that no Admin has let in yet."""
+    return user.disabled and user.created_by == REQUESTED_BY
+
+
+@router.post(
+    "/auth/request-account",
+    response_model=AccountRequestView,
+    status_code=202,
+    responses=_ERRORS,
+    summary="Ask for an account; an Admin lets you in",
+)
+def request_account(body: AccountRequest, request: Request, settings: SettingsDep) -> AccountRequestView:
+    """Create the account switched off, as a Viewer. Nobody can sign in with it until an Admin enables it.
+
+    The Admin sees it under "Waiting for approval" on the Users screen and chooses its roles there. Answers
+    **409 `AUTH_OFF`** with sign-in off, **409 `SETUP_NEEDED`** before the installation is set up, **429
+    `TOO_MANY_REQUESTS`** while `MAX_PENDING_REQUESTS` are waiting, and the user store's codes otherwise.
+    """
+    if settings.auth_mode != "local":
+        raise http_error(
+            409, "AUTH_OFF", "Sign-in is switched off on this deployment: there are no accounts."
+        )
+    users = get_user_store(request)
+    everyone = users.list_users()
+    if not everyone:
+        raise http_error(409, "SETUP_NEEDED", "This installation is not set up yet: set it up first.")
+    if sum(1 for user in everyone if is_pending(user)) >= MAX_PENDING_REQUESTS:
+        set_audit_context(request, outcome="denied", details={"reason_code": "TOO_MANY_REQUESTS"})
+        raise http_error(
+            429, "TOO_MANY_REQUESTS", "Too many requests are waiting for an Admin. Ask your Admin directly."
+        )
+    try:
+        user = users.create_user(
+            body.username,
+            body.password,
+            roles=REQUESTED_ROLES,
+            created_by=REQUESTED_BY,
+            display_name=body.display_name,
+            disabled=True,
+        )
+    except AccessError as exc:
+        set_audit_context(request, outcome="failed", details={"reason_code": exc.code})
+        raise access_http(exc) from None
+    set_audit_context(request, object_id=user.user_id, details={"target_user_id": user.user_id})
+    return AccountRequestView(
+        username=user.username,
+        message="Your request was sent. An Admin will let you in; then sign in with this username and password.",
+    )

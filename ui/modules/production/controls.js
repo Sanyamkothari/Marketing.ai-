@@ -360,6 +360,7 @@ export const knownPeople = () =>
 
 const SYSTEM_NAMES = {
   "system:bootstrap": "Set up at install",
+  "system:setup": "Set up at install",
   "system:scheduler": "the scheduler",
   "local-operator": "the local operator",
   anonymous: "someone not signed in",

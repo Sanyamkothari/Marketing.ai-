@@ -94,7 +94,9 @@ export function userBarHtml(me, status) {
       who,
     )}</span>${role ? `<span class="um-role">${esc(role)}</span>` : ""}${chev}</button><div class="menu-pop right" id="tn-user" hidden><div class="mh">Signed in as <b>${esc(
       who,
-    )}</b>${role ? ` · ${esc(role)}` : ""}</div>${account}<div class="msep"></div><button type="button" id="pb-signout">Sign out</button></div></div>`;
+    )}</b>${role ? ` · ${esc(role)}` : ""}${
+      me.organisation ? `<br>in <b>${esc(me.organisation)}</b>` : ""
+    }</div>${account}<div class="msep"></div><button type="button" id="pb-signout">Sign out</button></div></div>`;
   }
   if (status === "misconfigured") {
     return chipTip(
@@ -185,6 +187,14 @@ button.pill.um-chip{border:0}
 .pb-center .actions{border-top:0;padding-top:4px;margin-top:0}
 .pb-center .actions .btn{width:100%}
 .pb-center details.tech{margin-top:16px}
+.pb-org-row{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.pb-org-row .sub{margin-right:8px}
+.pb-org-row p{margin:4px 0 0;font-size:13px}
+.pb-alt{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.pb-alt{display:flex;gap:16px;flex-wrap:wrap}
+.pb-link{font-size:13px;color:var(--brand-blue);text-decoration:underline}
+.pb-pending{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.pb-setup .pb-step{margin:16px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 `;
 
 function injectUserStyles(doc) {

@@ -288,7 +288,8 @@ class ObservabilityStack(Stack):
             return None
         if "widgets" not in document:
             raise ValueError(f"{DASHBOARD_FILE} must be a CloudWatch dashboard body with a 'widgets' array.")
-        body = self._fill(json.dumps({"widgets": document["widgets"]}))
+        widgets = [_with_region(widget, self.context.region) for widget in document["widgets"]]
+        body = self._fill(json.dumps({"widgets": widgets}))
         leftover = sorted(set(_PLACEHOLDER_PATTERN.findall(body)))
         if leftover:
             raise ValueError(
@@ -311,6 +312,20 @@ class ObservabilityStack(Stack):
         for key, value in self.context.alarm_threshold_values.items():
             filled = filled.replace("${" + key + "}", value)
         return filled
+
+
+def _with_region(widget: dict[str, Any], region: str) -> dict[str, Any]:
+    """`widget` with `properties.region` set when it is a metric widget that names none.
+
+    CloudWatch refuses a dashboard whose metric widget has no region (three validation errors per
+    widget), and the generated file is region-neutral on purpose: one file serves every deployment.
+    A region the file does name is kept.
+    """
+    if widget.get("type") != "metric":
+        return widget
+    properties = dict(widget.get("properties", {}))
+    properties.setdefault("region", region)
+    return {**widget, "properties": properties}
 
 
 def _read_json(path: Path) -> dict[str, Any] | None:

@@ -175,6 +175,7 @@ class UserStore(Protocol):
         roles: Iterable[Role],
         created_by: str,
         display_name: str | None = None,
+        disabled: bool = False,
     ) -> UserRecord: ...
 
     def get_user(self, user_id: str) -> UserRecord | None: ...
@@ -306,8 +307,12 @@ class SqlUserStore:
         roles: Iterable[Role],
         created_by: str,
         display_name: str | None = None,
+        disabled: bool = False,
     ) -> UserRecord:
-        """Create a user. `USERNAME_INVALID`, `USERNAME_TAKEN`, `PASSWORD_TOO_SHORT`, `ROLES_REQUIRED`."""
+        """Create a user. `USERNAME_INVALID`, `USERNAME_TAKEN`, `PASSWORD_TOO_SHORT`, `ROLES_REQUIRED`.
+
+        `disabled=True` creates it switched off (an account somebody asked for): it cannot sign in until enabled.
+        """
         name = username.strip()
         if not _USERNAME_RE.fullmatch(name):
             raise AccessError(
@@ -325,7 +330,7 @@ class SqlUserStore:
             username_key=name.casefold(),
             display_name=shown,
             roles=_roles_text(role_set),
-            disabled=False,
+            disabled=disabled,
             password_hash=hash_password(password, iterations=self._iterations),
             created_at=now,
             created_by=created_by,

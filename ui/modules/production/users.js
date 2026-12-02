@@ -21,7 +21,7 @@
 // your own password here needs your current one, exactly as `POST /users/{id}/password` requires.
 
 import { EM_DASH, SETTINGS_CRUMB, errorBox, esc, fmtDate, headActions, noticeCard } from "../../dom.js";
-import { getUsers, patchUser, postPassword, postUser } from "./api.js";
+import { getUsers, patchUser, postPassword, postUser, putOrganisation } from "./api.js";
 import { dangerConfirm, personName, refusal, rememberPeople, rowsTable, screenHead, spanRow } from "./controls.js";
 import { can, currentMe, loadMe, reasonFor, sessionStatus } from "./session.js";
 import { ROLE_LABEL, roleChips } from "./userbar.js";
@@ -49,6 +49,9 @@ const state = {
   rowError: null, // { userId, error }
   rowNotice: null, // { userId, text }
   busy: false,
+  orgEditing: false, // the organisation's name is being changed
+  orgError: null,
+  orgSaved: false,
 };
 
 /** The Admin screens' header: Configurations › <title> (Configurations lists them under Admin, Plan H M82). */
@@ -146,7 +149,7 @@ function actionsFor(user, own) {
 
 /** "24 Sept 2026 by admin-person", or "Set up at install" for the account the installer made. */
 function addedText(user) {
-  if (user.created_by === "system:bootstrap") return "Set up at install";
+  if (user.created_by === "system:bootstrap" || user.created_by === "system:setup") return "Set up at install";
   const when = fmtDate(user.created_at);
   const who = user.created_by ? personName(user.created_by) : null;
   return who ? `${when} by ${who}` : when;
@@ -170,6 +173,29 @@ function userRow(user, me) {
   };
 }
 
+/** Somebody asked for this account from the sign-in screen and no Admin has let them in yet. */
+export const isPending = (user) => Boolean(user.disabled) && user.created_by === "self:request";
+
+/**
+ * Requests from the sign-in screen's "Request an account": each waits, switched off, until an Admin ticks its
+ * roles and lets the person in (one `PATCH /users/{id}` with the roles and `disabled: false`).
+ */
+function pendingCard() {
+  const pending = (state.users || []).filter(isPending);
+  if (!pending.length || !can("PATCH", "/users/{user_id}")) return "";
+  const rows = pending
+    .map((user) => {
+      const id = esc(user.user_id);
+      const name = user.display_name && user.display_name !== user.username ? ` · ${esc(user.display_name)}` : "";
+      const error = state.rowError && state.rowError.userId === user.user_id ? errorBox(state.rowError.error) : "";
+      return `<form class="pb-stack pb-pending" data-form="approve" data-user="${id}"><p><b>${esc(user.username)}</b>${name} <span class="pb-small">asked ${esc(
+        fmtDate(user.created_at),
+      )}</span></p>${roleBoxes(`pb-approve-${id}`, ["viewer"])}<div class="pb-row-actions"><button type="submit" class="btn primary sm">Let in</button></div>${error}</form>`;
+    })
+    .join("");
+  return `<section class="card" id="pb-pending"><h3>Waiting for approval · ${pending.length}</h3><div class="card-body"><p class="pb-hint">These people asked for an account from the sign-in screen. Choose what each may do, then let them in. Until then they cannot sign in.</p>${rows}</div></section>`;
+}
+
 /** Active people first, then by username. */
 const byStatusThenName = (a, b) =>
   Number(Boolean(a.disabled)) - Number(Boolean(b.disabled)) || String(a.username).localeCompare(String(b.username));
@@ -187,8 +213,9 @@ function listCard(me) {
     return `<section class="card"><h3>People</h3><div class="empty-state"><p class="es-t">Nobody has an account yet.</p><p>Add the first person with the form below. Everyone you add signs in with their own username and password.</p></div>
       <div class="card-body"><details class="tech"><summary>For administrators</summary><p>An account can also be created on the server with <code>python -m scripts.create_user</code>.</p></details></div></section>`;
   }
-  const rows = [...state.users].sort(byStatusThenName).map((user) => userRow(user, me));
-  return `<section class="card"><h3>People · ${state.users.length} <span class="sort-note">(active first, then by name)</span></h3>${created}${rowsTable(
+  const people = state.users.filter((user) => !isPending(user));
+  const rows = [...people].sort(byStatusThenName).map((user) => userRow(user, me));
+  return `<section class="card"><h3>People · ${people.length} <span class="sort-note">(active first, then by name)</span></h3>${created}${rowsTable(
     [{ label: "Person" }, { label: "Roles" }, { label: "Status" }, { label: "Added" }, { label: "", sr: "Actions" }],
     rows,
     { cls: "pb-users" },
@@ -207,9 +234,10 @@ export function usersHtml() {
   const me = currentMe();
   const refused = reasonFor("GET", "/users");
   const mayAdd = !refused && !reasonFor("POST", "/users");
+  const org = me && me.organisation;
   const head = adminHead(
     "Users",
-    "Who can sign in and what each person may do. Every change here is written to the audit log.",
+    `${org ? `The people in ${org}: who` : "Who"} can sign in and what each person may do. Every change here is written to the audit log.`,
     refused
       ? ""
       : headActions({
@@ -224,7 +252,32 @@ export function usersHtml() {
         }),
   );
   if (refused) return `<main class="screen pb-screen">${head}${refusal(refused)}</main>`;
-  return `<main class="screen pb-screen">${head}<div class="stack">${signInOffNotice()}${listCard(me)}${addCard()}</div></main>`;
+  return `<main class="screen pb-screen">${head}<div class="stack">${signInOffNotice()}${orgCard(me)}${pendingCard()}${listCard(me)}${addCard()}</div></main>`;
+}
+
+/**
+ * The organisation everyone here belongs to: one installation is one organisation, so the people below are all
+ * its people. An Admin may rename it (`PUT /organisation`); nobody else sees the button.
+ */
+function orgCard(me) {
+  if (sessionStatus() !== "signed-in" || !me) return "";
+  const name = me.organisation || "";
+  const mayRename = can("PUT", "/organisation");
+  if (state.orgEditing && mayRename) {
+    return `<section class="card pb-org"><div class="card-body"><form id="pb-org-form" class="pb-form" novalidate>
+      <label class="pb-field"><span class="sub">Organisation name</span><span class="control"><input id="pb-org-name" maxlength="80" required value="${esc(
+        name,
+      )}"></span></label>
+      ${state.orgError ? errorBox(state.orgError, { title: state.orgError.message || null }) : ""}
+      <div class="actions"><button type="submit" class="btn primary">Save</button> <button type="button" class="btn secondary" data-org-cancel>Cancel</button></div>
+    </form></div></section>`;
+  }
+  const shown = name ? `<b>${esc(name)}</b>` : `<span class="muted">Not named yet</span>`;
+  return `<section class="card pb-org"><div class="card-body pb-org-row"><div><span class="sub">Organisation</span> ${shown}${
+    state.orgSaved ? ` <span class="field-ok" role="status">Saved</span>` : ""
+  }<p class="muted">Everyone below signs in to this organisation. Add people here; a different organisation needs its own installation.</p></div>${
+    mayRename ? `<button type="button" class="btn secondary sm" data-org-edit>${name ? "Rename" : "Name it"}</button>` : ""
+  }</div></section>`;
 }
 
 /** Load the list. Keeps the previous list on screen while it reloads. */
@@ -268,6 +321,22 @@ async function run(userId, action, repaint, notice) {
 }
 
 export function bindUsers(root, repaint) {
+  const orgForm = root.querySelector("#pb-org-form");
+  if (orgForm) {
+    orgForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      state.orgError = null;
+      try {
+        await putOrganisation(orgForm.querySelector("#pb-org-name").value);
+        state.orgEditing = false;
+        state.orgSaved = true;
+        await loadMe();
+      } catch (error) {
+        state.orgError = error;
+      }
+      repaint();
+    });
+  }
   const create = root.querySelector("#pb-create");
   if (create) {
     create.addEventListener("submit", async (event) => {
@@ -301,6 +370,21 @@ export function bindUsers(root, repaint) {
   main.addEventListener("click", (event) => {
     const target = event.target;
     if (!target || !target.closest) return;
+    if (target.closest("[data-org-edit]")) {
+      state.orgEditing = true;
+      state.orgSaved = false;
+      state.orgError = null;
+      repaint();
+      const field = document.getElementById("pb-org-name");
+      if (field) field.focus();
+      return;
+    }
+    if (target.closest("[data-org-cancel]")) {
+      state.orgEditing = false;
+      state.orgError = null;
+      repaint();
+      return;
+    }
     if (target.closest("#pb-add-open")) {
       state.adding = !state.adding;
       state.createError = null;
@@ -357,7 +441,10 @@ export function bindUsers(root, repaint) {
     event.preventDefault();
     if (state.busy) return;
     const userId = form.dataset.user;
-    if (form.dataset.form === "roles") {
+    if (form.dataset.form === "approve") {
+      const roles = selectedRoles(form, `pb-approve-${userId}`);
+      run(userId, () => patchUser(userId, { roles, disabled: false }), repaint, "Let in. They can sign in now.");
+    } else if (form.dataset.form === "roles") {
       const roles = selectedRoles(form, "pb-edit-role");
       run(userId, () => patchUser(userId, { roles }), repaint, "Roles saved; their sessions were signed out.");
     } else {
@@ -383,5 +470,8 @@ export function _resetUsersForTests() {
     rowError: null,
     rowNotice: null,
     busy: false,
+    orgEditing: false,
+    orgError: null,
+    orgSaved: false,
   });
 }

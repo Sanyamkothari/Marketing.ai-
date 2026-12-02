@@ -1,0 +1,55 @@
+# Campaign Manager.ai on a pretend AWS, on this laptop. See local/floci/README.md.
+#
+#   floci     the open-source AWS emulator (S3, KMS, SSM, Secrets Manager, SNS, ...), one port: 4566
+#   postgres  stands in for RDS for PostgreSQL 16 (Floci does not run a real database server)
+#
+# Both listen on 127.0.0.1 only, so nothing here is reachable from the office network.
+# Credentials are dummies; Floci accepts any key, and nothing here is a secret.
+#
+# `floci` is behind the `floci` profile: local/floci/up.sh starts it only when nothing is already
+# answering on port 4566 (another project may have one running, and one emulator is enough).
+
+name: marketing-ai-floci
+
+services:
+  floci:
+    profiles: ["floci"]
+    image: floci/floci:2.5.0@sha256:a0fbf944d7f338cc0856f1ef83831ea749ff2be71956eb7a7fce08fc21458e19
+    pull_policy: missing
+    ports:
+      - "127.0.0.1:${FLOCI_PORT:-4566}:4566"
+    environment:
+      AWS_DEFAULT_REGION: ap-south-1
+    volumes:
+      - floci-data:/app/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 10
+
+  postgres:
+    # Postgres 16, like the RDS instance infra/database.py creates. This image is plain Postgres 16
+    # with the pgvector extension added; override with POSTGRES_IMAGE=postgres:16-alpine if you like.
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg16}
+    pull_policy: missing
+    environment:
+      POSTGRES_USER: marketing
+      POSTGRES_PASSWORD: marketing-local-only
+      POSTGRES_DB: marketing
+    ports:
+      - "127.0.0.1:${FLOCI_POSTGRES_PORT:-55434}:5432"
+    volumes:
+      # Kept between restarts, unlike the throwaway test databases in the root docker-compose.yml:
+      # this is where the people, campaigns and runs of the Floci installation live.
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketing -d marketing"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  floci-data:
+  postgres-data:

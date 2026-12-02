@@ -90,6 +90,10 @@ dependencies = [
   # ---- END PLAN-M ----
   # ---- PLAN-O (Data Doctor) — append only below this line ----
   # ---- END PLAN-O ----
+  # Imported at runtime by engine/llm_http.py and engine/ai_service.py (the AI connections). It sat in
+  # the `dev` extra only, so the production image (no dev extra) crashed on start with
+  # ModuleNotFoundError: httpx - found on the first real deployment.
+  "httpx==0.28.1",
 ]
 
 [project.optional-dependencies]
@@ -120,7 +124,6 @@ dev = [
   "pytest==9.1.1",
   "pytest-xdist==3.8.0",                 # CI runs the fast suite on every core (`-n auto`, ci.yml); also registers xdist_group
   "hypothesis==6.168.0",
-  "httpx==0.28.1",
   "ruff==0.16.8",
   "black==26.5.1",
   "mypy==2.3.1",

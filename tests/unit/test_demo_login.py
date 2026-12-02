@@ -37,21 +37,21 @@ def test_no_file_no_demo_sign_in(data_dir: Path) -> None:
 
 
 def test_the_file_fills_the_sign_in_from_this_machine(data_dir: Path) -> None:
-    (data_dir / "demo-login.json").write_text(json.dumps({"username": "demo", "password": "demo-password-1"}))
+    (data_dir / "demo-login.json").write_text(json.dumps({"username": "demo", "password": "demo-EXAMPLE-1"}))
     status, body = _get()
     assert status == 200
-    assert body == {"username": "demo", "password": "demo-password-1"}
+    assert body == {"username": "demo", "password": "demo-EXAMPLE-1", "roles": []}
 
 
 def test_another_machine_gets_nothing(data_dir: Path) -> None:
-    (data_dir / "demo-login.json").write_text(json.dumps({"username": "demo", "password": "demo-password-1"}))
+    (data_dir / "demo-login.json").write_text(json.dumps({"username": "demo", "password": "demo-EXAMPLE-1"}))
     status, body = _get("203.0.113.7")
     assert status == 404
-    assert "demo-password-1" not in json.dumps(body)
+    assert "demo-EXAMPLE-1" not in json.dumps(body)
 
 
 def test_sign_in_off_gets_nothing(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    (data_dir / "demo-login.json").write_text(json.dumps({"username": "demo", "password": "demo-password-1"}))
+    (data_dir / "demo-login.json").write_text(json.dumps({"username": "demo", "password": "demo-EXAMPLE-1"}))
     monkeypatch.setenv("MARKETING_AI_AUTH_MODE", "off")
     status, _ = _get()
     assert status == 404
