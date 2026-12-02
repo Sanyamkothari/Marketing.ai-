@@ -311,3 +311,84 @@ def test_the_quiet_build_makes_no_feature_over_a_window_the_audience_empties(con
     for days in (14, 30, 90, 180, 365):
         short, long = feature_windows(days)
         assert days < short < long
+
+
+def invoice_lines(shoppers: int, seed: int = 3) -> pd.DataFrame:
+    """An order log named like the UCI Online Retail file: camelCase names, several lines per invoice."""
+    rng = np.random.default_rng(seed)
+    rows, invoice = [], 500_000
+    for shopper in range(shoppers):
+        first = int(rng.integers(0, 360))
+        for day in sorted({first, *map(int, rng.integers(first, 420, size=int(rng.integers(1, 5))))}):
+            invoice += 1
+            for _line in range(int(rng.integers(2, 9))):
+                rows.append(
+                    {
+                        "InvoiceNo": str(invoice),
+                        "StockCode": f"S{int(rng.integers(0, 40)):03d}",
+                        "Quantity": int(rng.integers(1, 5)),
+                        "InvoiceDate": (pd.Timestamp("2023-01-01") + pd.Timedelta(days=day)).strftime(
+                            "%Y-%m-%d"
+                        ),
+                        "UnitPrice": round(float(rng.uniform(1, 30)), 2),
+                        "CustomerID": str(12_000 + shopper),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def test_a_camel_case_invoice_number_is_read_as_the_order_of_each_line() -> None:
+    from engine.doctor.tools_facts import _hint
+
+    for name in ("InvoiceNo", "OrderID", "orderId", "TransactionNumber", "invoice_no", "Invoice No"):
+        assert _hint(name) == "id", name
+    for name in ("Country", "Description", "Quantity"):
+        assert _hint(name) != "id", name
+
+
+def test_orders_are_counted_as_invoices_not_as_invoice_lines(config_root: Path) -> None:
+    """A single invoice of many lines is one order: `orders_*d` counts distinct invoice numbers."""
+    from engine.agent.sql_step import MAX_COMPILED_SQL_CHARS, run_sql
+
+    frame = invoice_lines(1_500)
+    config = load_use_case(GOAL, config_root)
+    found = buildable_outcome([loaded(frame, config_root)], config, config_root)
+    assert found is not None and found.snapshot is not None
+    assert (found.entity_key, found.order_column) == ("CustomerID", "InvoiceNo")
+    sql, _description = compile_build(found, config, "t_orders", None)
+    built = run_sql(
+        sql, {"orders": frame}, output_name="t", as_of=found.snapshot, max_chars=MAX_COMPILED_SQL_CHARS
+    ).frame
+    days = pd.to_datetime(frame["InvoiceDate"])
+    cut = pd.Timestamp(found.snapshot)
+    longest = max((c for c in built.columns if c.startswith("orders_")), key=lambda c: int(c[7:-1]))
+    window = int(longest[7:-1])
+    seen = frame[(days <= cut) & (days > cut - pd.Timedelta(days=window))]
+    want = seen.groupby("CustomerID")["InvoiceNo"].nunique()
+    got = built.set_index("CustomerID")[longest]
+    assert (got.index.astype(str).map(want).fillna(0).astype(int).to_numpy() == got.to_numpy()).all()
+    assert int(got.max()) < int(seen.groupby("CustomerID").size().max()), "lines would count higher"
+
+
+def test_an_id_column_still_names_the_customer_beside_a_text_column_named_for_customers() -> None:
+    """`loyal_customer_band` repeats more than `card_no` and names customers, but it is a band, not an ID: the
+    ID-like column wins."""
+    from engine.doctor.buildable import _columns
+
+    rng = np.random.default_rng(5)
+    rows = []
+    for card in range(300):
+        band = ["gold", "silver", "bronze"][card % 3]
+        for day in rng.integers(0, 400, size=int(rng.integers(2, 6))):
+            rows.append(
+                {
+                    "card_no": f"{4000_0000 + card}",
+                    "loyal_customer_band": band,
+                    "txn_date": (pd.Timestamp("2023-01-01") + pd.Timedelta(days=int(day))).strftime(
+                        "%Y-%m-%d"
+                    ),
+                    "amount": round(float(rng.uniform(10, 900)), 2),
+                }
+            )
+    found = _columns(pd.DataFrame(rows))
+    assert found is not None and found[0] == "card_no"

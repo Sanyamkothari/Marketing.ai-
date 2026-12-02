@@ -122,6 +122,13 @@ DATE_HINT: Final[re.Pattern[str]] = re.compile(r"date|time|ordered|purchase|plac
 ID_HINT: Final[re.Pattern[str]] = re.compile(
     r"(^|[^a-z])(id|key|code|no|number)$|^(customer|client|user|account)", re.IGNORECASE
 )
+_CAMEL_BREAK: Final[re.Pattern[str]] = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+CUSTOMER_HINT: Final[re.Pattern[str]] = re.compile(
+    r"customer|client|user|account|member|shopper|buyer|subscriber|patient|person", re.IGNORECASE
+)
+ORDER_HINT: Final[re.Pattern[str]] = re.compile(
+    r"order|invoice|transaction|receipt|bill|basket", re.IGNORECASE
+)
 _PREFIXED: Final[re.Pattern[str]] = re.compile(r"^\s*[A-Za-z]{1,3}\d")
 MAX_COLUMNS: Final[int] = 60
 MAX_TEST_LEVELS: Final[int] = 10
@@ -187,7 +194,8 @@ def _share(parsed: pd.Series, raw: pd.Series) -> float:
 def _hint(name: str) -> str | None:
     if DATE_HINT.search(name):
         return "date"
-    if ID_HINT.search(name):
+    # camelCase reads as words: `InvoiceNo` and `OrderID` end in an ID word just as `invoice_no` does.
+    if ID_HINT.search(_CAMEL_BREAK.sub("_", name)):
         return "id"
     if QUANTITY_HINT.search(name) and not AMOUNT_HINT.search(name):
         return "quantity"

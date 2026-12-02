@@ -145,7 +145,7 @@ def snapshot_for(start: date, end: date, window_days: int) -> date | None:
 def _columns(frame: pd.DataFrame) -> tuple[str, str, str | None, str | None, str | None] | None:
     """(customer, date, amount, quantity, order) columns read on the first rows, or None when the frame is not an
     event table: the customer is read by name first, then by repeating values (`order_file_facts`)."""
-    from engine.doctor.tools_facts import order_file_facts
+    from engine.doctor.tools_facts import CUSTOMER_HINT, ORDER_HINT, order_file_facts
 
     sample = frame.head(_SAMPLE_ROWS)
     facts = order_file_facts("sample", sample)
@@ -162,7 +162,9 @@ def _columns(frame: pd.DataFrame) -> tuple[str, str, str | None, str | None, str
             and c.dates_share < _MIN_SHARE
             and (c.hint == "id" or c.numbers_share < _MIN_SHARE)
         ),
-        key=lambda c: (c.hint != "id", -c.rows_per_value),
+        # ID-like columns first; among them one named for a person, so a product or order code that repeats more
+        # (`StockCode`) never names the customer, and a text column such as `customer_city` never outranks an ID.
+        key=lambda c: (c.hint != "id", not CUSTOMER_HINT.search(c.column), -c.rows_per_value),
     )
     dates = [c for c in facts.columns if c.column in typed or c.dates_share >= _MIN_SHARE]
     if not keys or not dates:
@@ -176,9 +178,12 @@ def _columns(frame: pd.DataFrame) -> tuple[str, str, str | None, str | None, str
     ]
     quantity = next((c.column for c in numbers if c.hint == "quantity"), None)
     amount = next((c.column for c in numbers if c.hint == "amount"), None)
-    order = next(
-        (c.column for c in facts.columns if c.hint == "id" and c.column != key and c.rows_per_value > 1), None
-    )  # another ID that repeats: the order of a line
+    # Another ID that repeats is the order of a line; one named like an order or invoice is preferred, so a product
+    # code (`StockCode`) is never counted as orders when the file also has an invoice number.
+    repeating = [
+        c.column for c in facts.columns if c.hint == "id" and c.column != key and c.rows_per_value > 1
+    ]
+    order = next((c for c in repeating if ORDER_HINT.search(c)), repeating[0] if repeating else None)
     return key, when, amount, quantity, order
 
 

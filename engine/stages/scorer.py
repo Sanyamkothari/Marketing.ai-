@@ -89,6 +89,7 @@ __all__ = [
     "BASELINE_MODEL_NAME",
     "BASELINE_REGRESSION_DISPLAY_NAME",
     "MIN_CALIBRATION_ROWS",
+    "MIN_ISOTONIC_ROWS",
     "SCORER_FILENAME",
     "SCORER_SCHEMA_VERSION",
     "THRESHOLD_FALLBACK",
@@ -122,6 +123,13 @@ SCORER_SCHEMA_VERSION: Final[int] = 1
 
 MIN_CALIBRATION_ROWS: Final[int] = 50
 """Validation rows a calibrator needs. Below this a fitted curve describes noise, so none is fitted."""
+
+MIN_ISOTONIC_ROWS: Final[int] = 1000
+"""Validation rows isotonic calibration needs to keep customers apart. It is a step function: on a small split it
+collapses the scores into a handful of plateaus (506 test scores became 27 distinct values, 210 became 11 in the
+Online Retail runs), so customers tie and the ranking worsens (PR-AUC -0.024 and -0.051, both intervals clear of
+zero). scikit-learn's calibration guidance is the same: isotonic only with well over a thousand samples. Below this
+the monotone Platt curve is fitted instead; it cannot reorder customers, and the summary names the method that ran."""
 
 FIXED_THRESHOLD: Final[float] = 0.50
 """The `fixed` decision threshold, and the fallback whenever nothing can be chosen honestly."""
@@ -282,6 +290,14 @@ def fit_calibrator(
     if len(np.unique(actual)) < 2:
         return CalibratorState(), "the validation split holds one outcome only"
     targets = actual.astype(np.float64)
+    if method is Calibration.ISOTONIC and raw.size < MIN_ISOTONIC_ROWS:
+        _LOGGER.info(
+            "isotonic calibration needs at least %d validation rows to keep customers apart; this split has %d, "
+            "so Platt calibration is fitted instead",
+            MIN_ISOTONIC_ROWS,
+            raw.size,
+        )
+        method = Calibration.PLATT
     if method is Calibration.ISOTONIC:
         from sklearn.isotonic import IsotonicRegression
 

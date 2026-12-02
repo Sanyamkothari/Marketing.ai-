@@ -32,6 +32,7 @@ from engine.stages.evaluate import ClassificationScorer, RegressionScorer, Score
 from engine.stages.scorer import (
     BASELINE_DISPLAY_NAME,
     MIN_CALIBRATION_ROWS,
+    MIN_ISOTONIC_ROWS,
     SCORER_FILENAME,
     AutoGluonScorer,
     CalibratorState,
@@ -138,7 +139,8 @@ def make_state(**overrides: object) -> ScorerState:
 
 @pytest.fixture
 def validation() -> pd.DataFrame:
-    return make_frame(400, start=1000, seed=11)
+    # Isotonic calibration is only fitted on a split of at least `MIN_ISOTONIC_ROWS`; fewer rows get Platt.
+    return make_frame(MIN_ISOTONIC_ROWS + 200, start=1000, seed=11)
 
 
 @pytest.fixture
@@ -239,7 +241,7 @@ def test_can_score_names_the_columns_the_model_is_missing(validation) -> None:
 # ---------------------------------------------------------------------------
 # Calibration
 # ---------------------------------------------------------------------------
-def miscalibrated(rows: int = 600, seed: int = 5) -> tuple[np.ndarray, np.ndarray]:
+def miscalibrated(rows: int = MIN_ISOTONIC_ROWS + 200, seed: int = 5) -> tuple[np.ndarray, np.ndarray]:
     """Raw scores that rank well but are far too confident, which is what a calibrator is for."""
     rng = np.random.default_rng(seed)
     truth = rng.beta(2.0, 2.0, size=rows)
@@ -600,3 +602,55 @@ def test_a_calibrator_state_must_carry_what_its_method_needs() -> None:
         CalibratorState(method=Calibration.ISOTONIC)
     with pytest.raises(ValueError, match="Platt"):
         CalibratorState(method=Calibration.PLATT, coef=1.0)
+
+
+# ---------------------------------------------------------------------------
+# Isotonic only where the split can keep customers apart
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("rows", [MIN_CALIBRATION_ROWS, 210, 506, MIN_ISOTONIC_ROWS - 1])
+def test_a_small_split_gets_platt_which_never_reorders_customers(rows) -> None:
+    raw, actual = miscalibrated(rows=rows)
+    state, refused = fit_calibrator(raw, actual, Calibration.ISOTONIC)
+    assert refused is None
+    assert state.method is Calibration.PLATT, "the summary must name the method that ran"
+    calibrated = apply_calibrator(state, raw)
+    assert np.array_equal(np.argsort(calibrated, kind="stable"), np.argsort(raw, kind="stable"))
+    assert len(np.unique(np.round(calibrated, 9))) == len(np.unique(np.round(raw, 9))), "no scores tie"
+
+
+@pytest.mark.parametrize("rows", [MIN_ISOTONIC_ROWS, MIN_ISOTONIC_ROWS + 500])
+def test_a_large_split_keeps_isotonic(rows) -> None:
+    raw, actual = miscalibrated(rows=rows)
+    state, refused = fit_calibrator(raw, actual, Calibration.ISOTONIC)
+    assert refused is None and state.method is Calibration.ISOTONIC and state.x_thresholds
+
+
+def test_isotonic_on_a_small_split_is_what_made_scores_tie() -> None:
+    """The reason for the rule, in numbers: the same scores, calibrated both ways."""
+    from sklearn.isotonic import IsotonicRegression
+
+    raw, actual = miscalibrated(rows=500)
+    stepped = (
+        IsotonicRegression(out_of_bounds="clip", y_min=0.0, y_max=1.0)
+        .fit(raw, actual.astype(float))
+        .predict(raw)
+    )
+    state, _ = fit_calibrator(raw, actual, Calibration.ISOTONIC)
+    kept = apply_calibrator(state, raw)
+    assert len(np.unique(stepped)) < len(raw) // 4, "isotonic collapses the scores into a few plateaus"
+    assert len(np.unique(kept)) == len(raw), "the substitute keeps every customer apart"
+
+
+def test_the_summary_says_platt_when_isotonic_was_asked_for_on_a_small_split() -> None:
+    scorer = fit_scorer(
+        RecordingPredictor(),
+        make_recipe(),
+        EvaluationConfig(calibration=Calibration.ISOTONIC, threshold=ThresholdConfig()),
+        validation=make_frame(MIN_ISOTONIC_ROWS - 200, start=1000, seed=11),
+        display_name="LightGBM",
+        model_name="LightGBM",
+        family=ModelFamily.LIGHTGBM,
+        classes=(0, 1),
+    )
+    assert scorer.calibration is not None and scorer.calibration.method is Calibration.PLATT
+    assert scorer.state.calibrator.method is Calibration.PLATT

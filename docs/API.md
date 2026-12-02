@@ -2114,7 +2114,7 @@ Keys of the default document that no advanced-settings field renders, with their
 | `model_search.use_gpu` | bool; enable MPS/CUDA acceleration for supported models when available |
 | `evaluation` | [UI 5] Evaluation & explainability |
 | `evaluation.threshold` | DEC-006 |
-| `evaluation.threshold.max_flagged_rate` | float 0.01..1 \| null (config-only); auto falls back to the top decile (THRESHOLD_FALLBACK) above this share flagged |
+| `evaluation.threshold.max_flagged_rate` | float 0.01..1 \| null (config-only); auto falls back (THRESHOLD_FALLBACK) to the best cut flagging at most this share (the top decile only when no cut qualifies) |
 | `actions` | [UI 6] Actions & output |
 | `actions.score_field` | str; score column name in scores.csv |
 | `actions.bands` | list[Band]; strictly descending min_score, last must be 0.0, unique names (DEC-008) |

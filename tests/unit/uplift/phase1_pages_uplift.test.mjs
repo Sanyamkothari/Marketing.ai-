@@ -393,6 +393,28 @@ test("training Output: one lift tile in words and 'Score new customers with this
   assert.ok(!empty.includes(".json"));
 });
 
+test("Model: a fallback to a ceiling says the real share and the real reason, never a fixed top 10%", () => {
+  const evaluation = {
+    primary_metric: "roc_auc",
+    primary_metric_label: "ROC-AUC",
+    headline_score: 0.851,
+    rows_evaluated: 1056,
+    metrics: [{ id: "roc_auc", label: "ROC-AUC", value: 0.851 }],
+    threshold: 0.3548,
+    threshold_mode: "auto",
+    threshold_detail:
+      "Auto, fell back to the best cut that flags at most 30% of validation rows (THRESHOLD_FALLBACK: maximising F1 flags 41% of validation rows, above the 30% ceiling): 0.3548",
+  };
+  const art = { "evaluation.json": evaluation };
+  const seen = visible(pages.renderPage("model", telco, p1Train, art, "#"));
+  assert.match(seen, /The automatic cut-off was replaced by one that flags at most 30%/);
+  assert.match(seen, /maximising F1 flags 41% of validation rows, above the 30% ceiling/);
+  assert.match(seen, /used the best cut that flags at most 30% of validation rows instead/);
+  assert.match(seen, /Customers scoring 0\.35 or more are flagged/);
+  assert.ok(!/top 10%/.test(seen.split("Lift")[0]), "a 30% ceiling is never described as the top 10%");
+  assert.ok(!/almost everyone/.test(seen), "no fixed claim that everyone would be flagged");
+});
+
 test("Model: a verdict, the fallback cut-off by its title, a calm baseline warning, codes only in details", () => {
   const evaluation = {
     primary_metric: "roc_auc",

@@ -125,9 +125,9 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
 // module registers the catalogue (`registerGlossary`); the words are help.yaml's own.
 const FALLBACK_CODES = {
   THRESHOLD_FALLBACK: {
-    title: "The automatic cut-off was replaced by the top 10%",
+    title: "The automatic cut-off was replaced by a stricter one",
     meaning:
-      "The automatic way of choosing which customers to flag would have flagged almost everyone, so the platform flags the top 10% of scores instead.",
+      "The automatic way of choosing which customers to flag would have flagged too many of them, so the platform used a stricter cut-off instead.",
     fix: "Nothing is required. If a different share suits your campaign budget, set the cut-off in the settings.",
   },
   DRIFT_WATCH: {
@@ -735,9 +735,27 @@ function thresholdText(evaluation) {
   const detail = String(evaluation.threshold_detail || "");
   if (detail.includes("THRESHOLD_FALLBACK")) {
     const entry = codeEntry("THRESHOLD_FALLBACK");
+    // The engine's own line says which fallback ran and why: "Auto, fell back to <where> (THRESHOLD_FALLBACK:
+    // <reason>): <cut>". Say that, not a fixed "top 10%": with a ceiling set (the default) it is the best cut
+    // that flags at most that share, and only otherwise the top decile.
+    const said = /fell back to (.+?) \(THRESHOLD_FALLBACK: ([^)]+)\)/.exec(detail);
+    if (said) {
+      const where = said[1];
+      const reason = said[2];
+      const top = /^the top (\d+%)/.exec(where);
+      const most = /flags at most (\d+%)/.exec(where);
+      const short = top ? `the top ${top[1]}` : most ? `one that flags at most ${most[1]}` : "a stricter one";
+      return {
+        code: "THRESHOLD_FALLBACK",
+        title: `The automatic cut-off was replaced by ${short}`,
+        text:
+          `The automatic way of choosing which customers to flag was not used: ${reason}. ` +
+          `The platform used ${where} instead. Customers scoring ${cut} or more are flagged.`,
+      };
+    }
     return {
       code: "THRESHOLD_FALLBACK",
-      title: entry ? entry.title : "The automatic cut-off was replaced by the top 10%",
+      title: entry ? entry.title : "The automatic cut-off was replaced by a stricter one",
       text: `${entry && entry.meaning ? `${entry.meaning} ` : ""}Customers scoring ${cut} or more are flagged.`,
     };
   }

@@ -5390,8 +5390,8 @@
      "fix": "Check that the new file was exported the same way; if it was, retrain the model on recent data."
     },
     "THRESHOLD_FALLBACK": {
-     "title": "The automatic cut-off was replaced by the top 10%",
-     "meaning": "The automatic way of choosing which customers to flag would have flagged almost everyone, so the platform flags the top 10% of scores instead.",
+     "title": "The automatic cut-off was replaced by a stricter one",
+     "meaning": "The automatic way of choosing which customers to flag would have flagged too many of them, so the platform used a stricter cut-off instead.",
      "fix": "Nothing is required. If a different share suits your campaign budget, set the cut-off in the settings."
     },
     "PREFLIGHT_FILE_UNREADABLE": {
